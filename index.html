@@ -1,0 +1,3836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <title>TestingSatya - Playwright Test Failure Intelligence Platform</title>
+  <meta name="description" content="Your tests failed. TestingSatya helps you find out why and gives you the best possible solution. 100% local in-browser Playwright failure analysis with zero data stored.">
+  <meta property="og:title" content="TestingSatya - Playwright Test Failure Intelligence">
+  <meta property="og:description" content="Understand why Playwright tests failed, recover locators from HTML, detect flaky retries, and generate bug reports locally in your browser. No sign-up, zero storage.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://amol9patil.github.io/TestingSatya/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%2325c2a0%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Ccircle cx=%2711%27 cy=%2711%27 r=%277%27/%3E%3Cpath d=%27m21 21-4.35-4.35%27/%3E%3Cpath d=%27M9.5 9a1.75 1.75 0 0 1 3.3.8c0 1.2-1.8 1.5-1.8 2.7%27/%3E%3Ccircle cx=%2711%27 cy=%2715%27 r=%270.9%27 fill=%27%2325c2a0%27 stroke=%27none%27/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #1b1b1d;
+      --surface: #242526;
+      --surface2: #18191a;
+      --border: #36383b;
+      --text: #e6e8eb;
+      --muted: #a8adb5;
+      --accent: #25c2a0;
+      --accent-fg: #0d1f1a;
+      --accent-soft: rgba(37, 194, 160, 0.14);
+      --blue: #58a6ff;
+      --blue-btn: #1f6feb;
+      --blue-soft: rgba(88, 166, 255, 0.14);
+      --red: #ff7b72;
+      --red-soft: rgba(248, 81, 73, 0.14);
+      --amber: #e3b341;
+      --amber-soft: rgba(227, 179, 65, 0.14);
+      --purple: #c9a6ff;
+      --purple-soft: rgba(188, 140, 255, 0.14);
+      --code-bg: #111214;
+    }
+    body.light {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface2: #f0f2f5;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #57606a;
+      --accent: #1a7f37;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(26, 127, 55, 0.11);
+      --blue: #0969da;
+      --blue-btn: #0969da;
+      --blue-soft: rgba(9, 105, 218, 0.1);
+      --red: #cf222e;
+      --red-soft: rgba(207, 34, 46, 0.1);
+      --amber: #7d4e00;
+      --amber-soft: rgba(154, 103, 0, 0.12);
+      --purple: #6639ba;
+      --purple-soft: rgba(130, 80, 223, 0.1);
+      --code-bg: #f6f8fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Ubuntu, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 1420px; width: 100%; margin: 0 auto; padding: 18px 20px; flex: 1; }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 240px; }
+    .brand > div { min-width: 0; }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand p { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .trust-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 600px;
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      min-width: 0;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .modal-head h2 { font-size: 15px; font-weight: 700; color: var(--text); }
+    .modal-close {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 30px;
+      height: 30px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { border-color: var(--muted); }
+    .modal-body { padding: 12px 16px 16px; overflow-y: auto; font-size: 13px; color: var(--muted); min-width: 0; }
+    .howto-h { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text); margin: 12px 0 6px; }
+    .howto-h:first-child { margin-top: 2px; }
+    .modal-body ol { margin: 4px 0 8px 20px; display: flex; flex-direction: column; gap: 6px; }
+    .modal-body li { overflow-wrap: anywhere; }
+    .modal-body code {
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .howto-code-row { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; min-width: 0; }
+    .howto-code-row code.howto-code {
+      flex: 1;
+      min-width: 0;
+      display: block;
+      padding: 8px 10px;
+      margin: 0;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .howto-code-row .btn { flex-shrink: 0; }
+    .howto-note {
+      font-size: 12px;
+      color: var(--text);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 11px;
+      margin-top: 10px;
+      overflow-wrap: anywhere;
+    }
+    .upload-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 1050px) { .upload-bar { grid-template-columns: 1fr; } }
+    .drop-box {
+      border: 1.5px dashed var(--border);
+      background: var(--surface2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: 0.15s;
+      min-width: 0;
+    }
+    .drop-box.drag { border-color: var(--accent); }
+    .drop-box.locked { opacity: 0.75; }
+    .drop-box > div { min-width: 0; flex: 1; }
+    .drop-box label { font-size: 13px; font-weight: 600; display: block; }
+    .drop-box small {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: 0.12s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn:focus-visible, .tab:focus-visible, .f-btn:focus-visible, .item-card:focus-visible, .att-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+    .btn-accent { background: var(--accent); color: var(--accent-fg); }
+    .btn-accent:hover { filter: brightness(1.06); }
+    .btn-blue { background: var(--blue-btn); color: #ffffff; }
+    .btn-blue:hover { filter: brightness(1.08); }
+    .btn-sec { background: var(--surface2); color: var(--text); border-color: var(--border); }
+    .btn-sec:hover { border-color: var(--muted); }
+    .btn-sec:disabled { color: var(--muted); background: var(--surface2); border-color: var(--border); opacity: 0.45; }
+    .btn-danger { background: var(--surface2); color: var(--red); border-color: var(--border); }
+    .btn-danger:hover { background: var(--red-soft); border-color: var(--red); }
+    .btn-danger:disabled { color: var(--muted); background: var(--surface2); border-color: var(--border); opacity: 0.45; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .notice {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      flex-wrap: wrap;
+    }
+    .notice.err { display: flex; background: var(--red-soft); border-color: var(--red); color: var(--red); }
+    .notice.info { display: flex; background: var(--blue-soft); border-color: var(--blue); color: var(--blue); }
+    .empty {
+      padding: 8px 0 12px;
+      background: transparent;
+      border: none;
+    }
+    .empty-hero {
+      text-align: center;
+      padding: 32px 24px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .empty-hero h2 {
+      font-size: clamp(22px, 2.6vw, 28px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--text);
+      margin-bottom: 10px;
+      text-wrap: balance;
+    }
+    .empty-hero p {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 640px;
+      margin: 0 auto 22px;
+    }
+    .empty-cta {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Core Features Section (Compact) */
+    .features-section {
+      max-width: 1120px;
+      margin: 0 auto 8px;
+    }
+
+    /* 3 on row 1, 2 centered on row 2 (6-column grid) */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+    .feature-card {
+      grid-column: span 2;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+      transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .feature-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+    body.light .feature-card:hover {
+      box-shadow: 0 6px 16px rgba(31, 35, 40, 0.07);
+    }
+    .feature-card:nth-child(4) {
+      grid-column: 2 / span 2;
+    }
+    .feature-card:nth-child(5) {
+      grid-column: 4 / span 2;
+    }
+    .feature-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .feature-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .feature-card h4 {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: var(--text);
+      margin: 0;
+    }
+    .feature-desc {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Responsive Feature Grid */
+    @media (max-width: 1024px) {
+      .features-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .feature-card,
+      .feature-card:nth-child(4) {
+        grid-column: span 2;
+      }
+      .feature-card:nth-child(5) {
+        grid-column: 2 / span 2;
+      }
+    }
+    @media (max-width: 680px) {
+      .empty-hero {
+        padding: 26px 16px 24px;
+        margin-bottom: 16px;
+      }
+      .features-section {
+        margin-bottom: 8px;
+      }
+      .features-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .feature-card,
+      .feature-card:nth-child(4),
+      .feature-card:nth-child(5) {
+        grid-column: span 1;
+        padding: 14px 16px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .feature-card {
+        transition: none;
+      }
+      .feature-card:hover {
+        transform: none;
+      }
+    }
+    
+    .run-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin-bottom: 10px;
+    }
+    .run-meta-items { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .run-meta strong { color: var(--text); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      min-width: 0;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.15s;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .kpi:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .kpi:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .kpi.kpi-active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); background: var(--surface2); }
+    .kpi small { font-size: 11px; color: var(--muted); display: block; font-weight: 600; }
+    .kpi strong { font-size: 22px; font-weight: 700; display: block; margin-top: 2px; }
+    .kpi-sub { font-size: 10px; color: var(--muted); display: block; margin-top: 2px; }
+    .kpi.k-green strong { color: var(--accent); }
+    .kpi.k-red strong { color: var(--red); }
+    .kpi.k-amber strong { color: var(--amber); }
+    .kpi.k-purple strong { color: var(--purple); }
+    .kpi.k-blue strong { color: var(--blue); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 7px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .tab:hover { color: var(--text); background: var(--surface); }
+    .tab.active { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .f-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .f-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 700; }
+    .search-wrap { display: flex; align-items: center; gap: 6px; }
+    .search {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      min-width: 220px;
+    }
+    .split { display: grid; grid-template-columns: 410px 1fr; gap: 14px; align-items: start; }
+    .split > * { min-width: 0; }
+    .list-pane { display: flex; flex-direction: column; gap: 8px; max-height: 780px; overflow-y: auto; padding-right: 4px; min-width: 0; }
+    @media (max-width: 980px) {
+      .split { grid-template-columns: 1fr; }
+      .list-pane { max-height: 300px; }
+    }
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: 0.12s;
+      min-width: 0;
+    }
+    .item-card:hover { border-color: var(--accent); }
+    .item-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 5px; flex-wrap: wrap; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+    .b-pass { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+    .b-bug { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); }
+    .b-auto { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+    .b-flaky { background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple); }
+    .b-env { background: var(--blue-soft); color: var(--blue); border: 1px solid var(--blue); }
+    .b-known { background: var(--surface2); color: var(--muted); border: 1px solid var(--border); }
+    .b-dom { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
+    .item-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; overflow-wrap: anywhere; }
+    .item-meta { font-size: 11px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 10px; overflow-wrap: anywhere; }
+    .inspector { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; min-width: 0; }
+    .sec { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); min-width: 0; }
+    .sec:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .sec h3 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .verdict-bar {
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .v-bug { background: var(--red-soft); border: 1px solid var(--red); color: var(--red); }
+    .v-auto { background: var(--amber-soft); border: 1px solid var(--amber); color: var(--amber); }
+    .v-flaky { background: var(--purple-soft); border: 1px solid var(--purple); color: var(--purple); }
+    .v-env { background: var(--blue-soft); border: 1px solid var(--blue); color: var(--blue); }
+    .v-known { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }
+    .att-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .att-btn {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .att-btn.active { border-color: var(--accent); color: var(--text); }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .detail-grid > * { min-width: 0; }
+    @media (max-width: 750px) { .detail-grid { grid-template-columns: 1fr; } }
+    .detail-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 11px; min-width: 0; }
+    .detail-box small { font-size: 11px; color: var(--muted); display: block; margin-bottom: 3px; font-weight: 600; }
+    .detail-box p { font-size: 13px; overflow-wrap: anywhere; }
+    .page-ev {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1.5px solid var(--red);
+      border-left: 4px solid var(--red);
+      background: var(--red-soft);
+    }
+    .page-ev small { color: var(--red); font-weight: 700; margin-bottom: 2px; }
+    .page-ev strong { color: var(--text); font-size: 12px; font-weight: 700; display: block; overflow-wrap: anywhere; }
+    .diff-side { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .diff-side > * { min-width: 0; }
+    @media (max-width: 640px) { .diff-side { grid-template-columns: 1fr; } }
+    .diff-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 11px; min-width: 0; }
+    .diff-box.diff-exp { border-left: 3px solid var(--blue); }
+    .diff-box.diff-act { border-left: 3px solid var(--red); }
+    .diff-box small { font-size: 11px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 4px; }
+    .diff-box p { font-size: 13px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+    code { overflow-wrap: anywhere; word-break: break-word; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      max-height: 240px;
+      overflow-y: auto;
+      max-width: 100%;
+    }
+    .loc-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 11px; margin-bottom: 8px; min-width: 0; }
+    .loc-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+    .loc-head span { min-width: 0; overflow-wrap: anywhere; }
+    .loc-code {
+      font-family: monospace;
+      font-size: 12px;
+      color: var(--accent);
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      padding: 8px;
+      border-radius: 6px;
+      display: block;
+      overflow-x: auto;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .step-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .step-list li {
+      font-size: 12px;
+      background: var(--surface2);
+      padding: 8px 11px;
+      border-radius: 6px;
+      border-left: 3px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .step-list li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+    .step-list li.step-bdd { border-left-color: var(--blue); }
+    .step-list li.step-fail { border-left-color: var(--red); background: var(--red-soft); color: var(--red); font-weight: 600; }
+    .step-list li.step-fix { border-left-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .fix-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; min-width: 0; }
+    .card h4 { font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+    .bar-row { margin-bottom: 10px; }
+    .bar-lbl { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 4px; flex-wrap: wrap; }
+    .bar-track { height: 8px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--surface2);
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow-wrap: anywhere;
+    }
+    .release-box {
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .rel-go { background: var(--accent-soft); border: 1px solid var(--accent); }
+    .rel-warn { background: var(--amber-soft); border: 1px solid var(--amber); }
+    .rel-hold { background: var(--red-soft); border: 1px solid var(--red); }
+    .site-footer {
+      max-width: 1420px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .footer-copy { text-align: center; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .site-footer a { color: var(--accent); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+    @media (max-width: 520px) {
+      .wrap { padding: 12px 10px; }
+      .trust-pill { white-space: normal; font-size: 11px; }
+      .nav { padding: 12px; }
+      .modal-backdrop { padding: 10px; }
+      .modal-card { max-height: 88vh; }
+      .modal-head { padding: 11px 12px; }
+      .modal-body { padding: 10px 12px 14px; }
+      .drop-box { flex-wrap: wrap; }
+      .drop-box > div { width: 100%; }
+      .actions { width: 100%; }
+      .actions .btn { flex: 1 1 auto; }
+      .empty { padding: 4px 0 20px; }
+      .search-wrap { width: 100%; }
+      .search { flex: 1; min-width: 0; width: 100%; }
+      .inspector { padding: 13px; }
+      .step-list li { flex-wrap: wrap; align-items: flex-start; }
+      .site-footer { padding: 12px 10px 20px; justify-content: center; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+    .mgr-sum-card { margin-bottom: 12px; }
+    .mgr-sum-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mgr-sum-head h4 { margin: 0; font-size: 15px; }
+    .mgr-sum-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .mgr-sum-body { display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 1.55; color: var(--text); min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+    .mgr-sum-body p { margin: 0; overflow-wrap: anywhere; }
+    .mgr-sum-sub { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin: 0 0 6px; }
+    .mgr-sum-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+    .mgr-sum-list li { overflow-wrap: anywhere; }
+    .mgr-sum-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 0; overflow-wrap: anywhere; }
+    .mgr-sum-assess { border-left: 3px solid var(--amber); background: var(--amber-soft); color: var(--text); font-weight: 600; }
+    .mgr-sum-assess.clean { border-left-color: var(--accent); background: var(--accent-soft); }
+    .icon-btn { width: 30px; height: 30px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .who-tbl-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; min-width: 0; margin-top: 4px; }
+    .who-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .who-tbl th, .who-tbl td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+    .who-tbl tr:last-child td { border-bottom: none; }
+    .who-tbl thead th { background: var(--surface2); color: var(--text); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+    .who-tbl tbody td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; width: 185px; }
+    .who-tbl tbody td:last-child { color: var(--muted); }
+    @media (max-width: 520px) {
+      .mgr-sum-actions { width: 100%; }
+      .mgr-sum-actions .btn { flex: 1 1 auto; }
+      .who-tbl thead { display: none; }
+      .who-tbl, .who-tbl tbody, .who-tbl tr, .who-tbl td { display: block; width: 100%; }
+      .who-tbl tbody tr { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+      .who-tbl tbody tr:last-child { border-bottom: none; }
+      .who-tbl tbody td { border: none; padding: 0; white-space: normal; }
+      .who-tbl tbody td:first-child { width: auto; margin-bottom: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="nav">
+      <div class="brand">
+        <div class="logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m21 21-4.35-4.35"></path>
+            <path d="M9.5 9a1.75 1.75 0 0 1 3.3.8c0 1.2-1.8 1.5-1.8 2.7"></path>
+            <circle cx="11" cy="15" r="0.9" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1>TestingSatya</h1>
+          <p>Your tests failed. TestingSatya helps you find out why and gives you the best possible solution.</p>
+        </div>
+      </div>
+      <div class="nav-right">
+        <span class="trust-pill">100% Local &middot; Zero Storage &middot; No Sign-up</span>
+        <button type="button" class="btn btn-sec btn-sm" id="whoBtn">Who Benefits?</button>
+        <button type="button" class="btn btn-sec btn-sm" id="howtoBtn">How to use</button>
+        <button type="button" class="btn btn-sec btn-sm icon-btn" id="themeBtn" aria-label="Switch to light mode" title="Switch to light mode">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path><path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path><path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="upload-bar">
+      <div class="drop-box" id="jsonDropBox">
+        <div>
+          <label for="jsonFile">1. Playwright JSON Report</label>
+          <small id="jsonStatus">Select or drop testingsatya-report.json</small>
+        </div>
+        <input type="file" id="jsonFile" accept=".json,application/json" style="display:none">
+        <button type="button" class="btn btn-sec btn-sm" id="uploadJsonBtn">Upload JSON</button>
+      </div>
+      <div class="drop-box" id="htmlDropBox">
+        <div>
+          <label for="htmlFile">2. Playwright HTML Report (Default)</label>
+          <small id="htmlStatus">Select or drop report or page HTML</small>
+        </div>
+        <input type="file" id="htmlFile" accept=".html,.htm,text/html" style="display:none">
+        <button type="button" class="btn btn-sec btn-sm" id="uploadHtmlBtn">Upload HTML</button>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-accent" id="analyseBtn">Analyze test results</button>
+        <button type="button" class="btn btn-blue" id="loadSampleBtn">Load Sample</button>
+        <button type="button" class="btn btn-danger" id="clearBtn" disabled>Clear</button>
+      </div>
+    </div>
+
+    <div id="notice" class="notice" role="status" aria-live="polite">
+      <span id="noticeTxt"></span>
+      <button type="button" class="btn btn-sec btn-sm" id="noticeClose">Dismiss</button>
+    </div>
+
+    <div class="empty" id="emptyState">
+      <div class="empty-hero">
+        <h2>Playwright Test Failure Intelligence</h2>
+        <p>Upload your Playwright JSON report and optional application HTML above, then click <strong>Analyze test results</strong>. Everything runs locally in your browser&mdash;no sign-up required and zero report data stored.</p>
+        <div class="empty-cta">
+          <button type="button" class="btn btn-sec" id="emptyUploadBtn">Upload JSON</button>
+          <button type="button" class="btn btn-accent" id="emptyAnalyseBtn">Analyze test results</button>
+          <button type="button" class="btn btn-blue" id="emptySampleBtn">Load Sample</button>
+        </div>
+      </div>
+
+      <section class="features-section" aria-label="Core Features">
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-head">
+              <span class="feature-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2 2 7l10 5 10-5-10-5z"></path>
+                  <path d="m2 17 10 5 10-5"></path>
+                  <path d="m2 12 10 5 10-5"></path>
+                </svg>
+              </span>
+              <h4>Intelligent Failure Classification</h4>
+            </div>
+            <p class="feature-desc">Separates product defects, locators, scripts, hooks, and network issues using execution evidence.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-head">
+              <span class="feature-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <line x1="22" y1="12" x2="18" y2="12"></line>
+                  <line x1="6" y1="12" x2="2" y2="12"></line>
+                  <line x1="12" y1="6" x2="12" y2="2"></line>
+                  <line x1="12" y1="22" x2="12" y2="18"></line>
+                  <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+              </span>
+              <h4>Smart Locator Recovery</h4>
+            </div>
+            <p class="feature-desc">Finds broken segments in chained selectors and validates unique replacements from your page HTML.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-head">
+              <span class="feature-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                  <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                  <path d="M16 16h5v5"></path>
+                </svg>
+              </span>
+              <h4>Flaky Test Detection</h4>
+            </div>
+            <p class="feature-desc">Flags fail-then-pass retry patterns and highlights unstable tests across the suite.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-head">
+              <span class="feature-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                </svg>
+              </span>
+              <h4>Structured Bug Report Generator</h4>
+            </div>
+            <p class="feature-desc">Turns genuine app defects into Jira/GitHub-ready tickets with steps, errors, and environment details.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-head">
+              <span class="feature-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10"></line>
+                  <line x1="12" y1="20" x2="12" y2="4"></line>
+                  <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+              </span>
+              <h4>Test Suite Health &amp; Analytics</h4>
+            </div>
+            <p class="feature-desc">Shows pass/fail/skip totals, failure breakdowns, recurring patterns, and suite stability indicators.</p>
+          </article>
+        </div>
+      </section>
+    </div><div id="dashboard" style="display:none">
+      <div class="run-meta" id="runMeta"></div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Report Views">
+        <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="eng">Failure Triage</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="qa">Bug Reports</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="mgr">Manager Summary</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="arch">Suite Health</button>
+      </div>
+
+      <div id="tab-eng" role="tabpanel">
+        <div class="toolbar">
+          <div class="filters" id="filterBar">
+            <button type="button" class="f-btn active" data-filter="ALL">All</button>
+            <button type="button" class="f-btn" data-filter="auto">Fix Automation</button>
+            <button type="button" class="f-btn" data-filter="bug">Raise Bug</button>
+            <button type="button" class="f-btn" data-filter="flaky">Flaky</button>
+            <button type="button" class="f-btn" data-filter="env">Network / Env</button>
+            <button type="button" class="f-btn" data-filter="testdata">Test Data</button>
+            <button type="button" class="f-btn" data-filter="unknown">Needs Triage</button>
+            <button type="button" class="f-btn" data-filter="known">Expected</button>
+          </div>
+          <div class="filters" id="projFilterBar"></div>
+          <div class="search-wrap">
+            <input type="text" class="search" id="searchInput" aria-label="Search failures" placeholder="Filter by feature, scenario, file, or selector ( / )">
+            <button type="button" class="btn btn-sec btn-sm" id="searchBtn">Search</button>
+          </div>
+        </div>
+        <div class="split">
+          <div class="list-pane" id="failureList" role="listbox" aria-label="Tests and Failures"></div>
+          <div class="inspector" id="inspector"></div>
+        </div>
+      </div>
+
+      <div id="tab-qa" role="tabpanel" style="display:none"></div>
+      <div id="tab-mgr" role="tabpanel" style="display:none"></div>
+      <div id="tab-arch" role="tabpanel" style="display:none"></div>
+    </div>
+  </div>
+
+  <div id="howtoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="howtoTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="howtoTitle">How to use</h2>
+        <button type="button" class="modal-close" id="howtoCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="howto-h">Option 1 &mdash; One-command CLI</div>
+        <div class="howto-code-row">
+          <code class="howto-code" id="howtoCliCode">PLAYWRIGHT_JSON_OUTPUT_NAME=testingsatya-report.json npx playwright test --reporter=json</code>
+          <button type="button" class="btn btn-sec btn-sm" id="howtoCopyCliBtn">Copy</button>
+        </div>
+        <div class="howto-h">Option 2 &mdash; Set up in playwright.config.ts</div>
+        <ol>
+          <li>Add this line to the <code>reporter</code> section of your <code>playwright.config.ts</code>:
+            <div class="howto-code-row">
+              <code class="howto-code" id="howtoCfgCode">['json', { outputFile: 'testingsatya-report.json' }],</code>
+              <button type="button" class="btn btn-sec btn-sm" id="howtoCopyBtn">Copy</button>
+            </div>
+          </li>
+          <li>Run your test suite, for example with <code>npx playwright test</code> (use your own test command if it differs).</li>
+        </ol>
+        <div class="howto-h">Upload and analyze</div>
+        <ol>
+          <li>Upload the JSON file under <strong>Playwright JSON Report</strong>. This is the only required file.</li>
+          <li>Optional: upload <code>playwright-report/index.html</code> under <strong>Playwright HTML Report</strong> to see more of the test code. Create it by also keeping <code>['html']</code> in your reporters.</li>
+          <li>Click <strong>Analyze test results</strong>.</li>
+        </ol>
+        <div class="howto-h">Review the results</div>
+        <ol>
+          <li>Check <strong>Failure Triage</strong>, then <strong>Bug Reports</strong>, <strong>Manager Summary</strong> and <strong>Suite Health</strong>.</li>
+          <li><strong>Execution Steps</strong> shows your <code>test.step</code> entries. Without them, it shows the failed line and code.</li>
+          <li>If the full test is not shown, click <strong>Add spec file</strong> and select the file named there.</li>
+        </ol>
+        <div class="howto-h">Optional &mdash; Better locator suggestions</div>
+        <p>Suggestions need the HTML of the page at the moment of failure. The Playwright report does not contain it in a readable form, so attach it once in your shared fixture file:</p>
+        <div class="howto-code-row">
+          <code class="howto-code">testingsatyaDom: [async ({ page }, use, testInfo) =&gt; {
+  await use();
+  if (testInfo.status !== testInfo.expectedStatus) {
+    const html = await page.content().catch(() =&gt; null);
+    if (html) await testInfo.attach('testingsatya-dom', { body: html, contentType: 'text/html' });
+  }
+}, { auto: true }],</code>
+        </div>
+        <p>Add it inside <code>base.extend({ ... })</code>. Alternatively, upload the saved application page's HTML in the HTML box instead of the report.</p>
+        <div class="howto-note">Always verify a suggested locator before using it. Page snapshots can contain personal data, so check reports before sharing them.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="whoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="whoTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="whoTitle">Who Benefits?</h2>
+        <button type="button" class="modal-close" id="whoCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="who-tbl-wrap">
+          <table class="who-tbl">
+            <thead>
+              <tr><th>User</th><th>Problem solved by TestingSatya</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Automation Engineer</td><td>Understand failures and find possible automation fixes faster.</td></tr>
+              <tr><td>Manual Tester</td><td>Convert genuine application failures into structured bug reports.</td></tr>
+              <tr><td>Test Manager</td><td>Understand failure patterns, flaky tests and recurring root causes.</td></tr>
+              <tr><td>Test Architect</td><td>Identify framework stability and automation maintenance issues.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span><strong>TestingSatya</strong> &middot; Playwright Test Failure Intelligence Platform</span>
+    <span class="footer-copy">&copy; 2027 Amol Patil. All rights reserved.</span>
+    <span class="footer-links">
+      <a href="https://www.linkedin.com/in/amol9patilap/" target="_blank" rel="noopener noreferrer">Contact</a> &middot;
+      <span>Email: <a href="mailto:amol9patilap@gmail.com">amol9patilap@gmail.com</a></span> &middot;
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2qIkmOuDR7kE0fbaPUSShZvb47J2xQ_LRs7IPympZfLZ5mg/viewform" target="_blank" rel="noopener noreferrer">Send feedback</a>
+    </span>
+  </footer>
+
+  <script>
+    const NL = String.fromCharCode(10);
+    const DQ = String.fromCharCode(34);
+    const SQ = String.fromCharCode(39);
+    const ESC = String.fromCharCode(27);
+    const BS = String.fromCharCode(92);
+    const LB = String.fromCharCode(91);
+
+    let copyBank = [];
+    const domCache = new Map();
+    const locCache = new Map();
+    const pageErrCache = new Map();
+
+    let state = {
+      rawJson: '',
+      rawJsonName: '',
+      reportName: '',
+      pwVersion: '',
+      workers: 0,
+      suiteDurationMs: 0,
+      tests: [],
+      issues: [],
+      flaky: [],
+      groups: [],
+      projects: [],
+      htmlText: '',
+      htmlName: '',
+      testIdAttr: 'data-testid',
+      selectedId: null,
+      selectedAttempt: 0,
+      kpiCard: null,
+      totalExpandedId: null,
+      filter: 'ALL',
+      projFilter: 'ALL',
+      search: '',
+      activeTab: 'eng',
+      qaIncludeEnv: false,
+      skippedCount: 0
+    };
+
+    function clearCaches() {
+      domCache.clear();
+      locCache.clear();
+      pageErrCache.clear();
+    }
+
+    function hashStr(s) {
+      let h = 2166136261;
+      const str = String(s || '');
+      const step = str.length > 4000 ? Math.floor(str.length / 2000) : 1;
+      for (let i = 0; i < str.length; i += step) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return str.length + ':' + (h >>> 0).toString(36);
+    }
+
+    function getParsedDoc(html) {
+      if (!html || !String(html).trim()) return null;
+      const key = hashStr(html);
+      if (domCache.has(key)) return domCache.get(key);
+      if (domCache.size > 16) domCache.clear();
+      try {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        domCache.set(key, doc);
+        return doc;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function escCss(val) {
+      const s = String(val || '');
+      if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') return CSS.escape(s);
+      return s.replace(/[^a-zA-Z0-9_-]/g, function (ch) { return BS + ch; });
+    }
+
+    function toFiniteNum(v, fallback) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : (fallback || 0);
+    }
+
+    function setJsonUploadDisabled(dis) {
+      document.getElementById('uploadJsonBtn').disabled = dis;
+      document.getElementById('emptyUploadBtn').disabled = dis;
+      document.getElementById('jsonDropBox').classList.toggle('locked', dis);
+    }
+
+    function setHtmlUploadDisabled(dis) {
+      document.getElementById('uploadHtmlBtn').disabled = dis;
+      document.getElementById('htmlDropBox').classList.toggle('locked', dis);
+    }
+
+    function updateClearBtn() {
+      document.getElementById('clearBtn').disabled = !(state.rawJson || state.htmlText);
+    }
+
+    function openHowto() {
+      const m = document.getElementById('howtoModal');
+      m.classList.add('open');
+      document.getElementById('howtoCloseBtn').focus();
+    }
+
+    function closeHowto() {
+      const m = document.getElementById('howtoModal');
+      if (!m.classList.contains('open')) return;
+      m.classList.remove('open');
+      document.getElementById('howtoBtn').focus();
+    }
+
+    function openWho() {
+      const m = document.getElementById('whoModal');
+      m.classList.add('open');
+      document.getElementById('whoCloseBtn').focus();
+    }
+
+    function closeWho() {
+      const m = document.getElementById('whoModal');
+      if (!m.classList.contains('open')) return;
+      m.classList.remove('open');
+      document.getElementById('whoBtn').focus();
+    }
+
+    function trapModalFocus(e, modalId) {
+      const m = document.getElementById(modalId);
+      if (!m.classList.contains('open') || e.key !== 'Tab') return;
+      const focusables = Array.from(m.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    function showNotice(msg, kind) {
+      const n = document.getElementById('notice');
+      document.getElementById('noticeTxt').textContent = msg;
+      n.className = 'notice ' + (kind || 'info');
+    }
+
+    function hideNotice() {
+      document.getElementById('notice').className = 'notice';
+    }
+
+    function stripAnsi(s) {
+      if (!s) return '';
+      return String(s).replace(new RegExp(ESC + BS + LB + '[0-9;]*m', 'g'), '');
+    }
+
+    function normPath(p) {
+      return String(p || '').split(BS).join('/');
+    }
+
+    function escHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/'/g, '&#39;')
+        .replace(new RegExp(DQ, 'g'), '&quot;');
+    }
+
+    function maskSecrets(str) {
+      if (!str) return '';
+      let s = String(str);
+      const kw = '(?:password|passwd|pwd|passphrase|secret|access_token|auth_token|refresh_token|id_token|token|api_key|api-key|apikey|api key|access_key|client_secret|private_key)';
+      s = s.replace(new RegExp('(authorization[ ]*:[ ]*)(bearer[ ]+|basic[ ]+)?[^' + NL + ',;' + DQ + SQ + ']+', 'gi'), '$1***');
+      s = s.replace(new RegExp('(bearer|basic)[ ]+[A-Za-z0-9_./+=-]{8,}', 'gi'), '$1 ***');
+      s = s.replace(new RegExp('(' + kw + '[ ]*(?:[:=]|is|as)?[ ]*)' + DQ + '[^' + DQ + NL + ']+' + DQ, 'gi'), '$1' + DQ + '***' + DQ);
+      s = s.replace(new RegExp('(' + kw + '[ ]*(?:[:=]|is|as)?[ ]*)' + SQ + '[^' + SQ + NL + ']+' + SQ, 'gi'), '$1' + SQ + '***' + SQ);
+      s = s.replace(new RegExp('(^|[?& ,;({])(' + kw + ')[ ]*[:=][ ]*[^' + DQ + SQ + ' &),;}' + NL + ']+', 'gi'), '$1$2=***');
+      s = s.replace(/eyJ[A-Za-z0-9_-]{6,}[.][A-Za-z0-9_-]{6,}[.][A-Za-z0-9_-]{6,}/g, '***');
+      s = s.replace(/(?:ghp_|gho_|ghs_|github_pat_|sk_live_|sk_test_|pk_live_|pk_test_|xoxb-|xoxp-|AKIA|AIza)[A-Za-z0-9_-]{8,}/g, '***');
+      s = s.replace(/sk-[A-Za-z0-9_-]{16,}/g, '***');
+      return s;
+    }
+
+    function fmtMs(ms) {
+      const n = Math.max(0, toFiniteNum(ms, 0));
+      if (!n) return '0ms';
+      return n >= 1000 ? (n / 1000).toFixed(2) + 's' : Math.round(n) + 'ms';
+    }
+
+    function decodeB64(b64) {
+      if (!b64) return '';
+      try {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function regCopy(txt) {
+      const id = copyBank.length;
+      copyBank.push(txt);
+      return id;
+    }
+
+    function copyTextValue(txt, btn) {
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+      } else {
+        fallbackCopy(txt, done);
+      }
+    }
+
+    function copyFromBank(id, btn) {
+      copyTextValue(copyBank[id] || '', btn);
+    }
+
+    function fallbackCopy(txt, done) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function downloadText(filename, content, mime) {
+      const blob = new Blob([content], { type: mime || 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function normalizeSig(msg) {
+      const clean = maskSecrets(stripAnsi(msg)).split(NL).slice(0, 2).join(' ').replace(/[0-9]+/g, '#').replace(/ +/g, ' ').trim();
+      return clean.slice(0, 150) || 'Execution error';
+    }
+
+    function bigrams(str) {
+      const s = String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const out = [];
+      for (let i = 0; i < s.length - 1; i++) out.push(s.slice(i, i + 2));
+      return out;
+    }
+
+    function diceSim(a, b) {
+      const bg1 = bigrams(a);
+      const bg2 = bigrams(b);
+      if (!bg1.length || !bg2.length) return 0;
+      const map = {};
+      bg1.forEach(x => { map[x] = (map[x] || 0) + 1; });
+      let hits = 0;
+      bg2.forEach(x => { if (map[x] > 0) { hits++; map[x]--; } });
+      return (2 * hits) / (bg1.length + bg2.length);
+    }
+
+    function isFileLevelSuite(title, file) {
+      if (!title) return true;
+      const nt = normPath(title).toLowerCase();
+      const nf = normPath(file || '').toLowerCase();
+      if (nf && nt === nf) return true;
+      return nt.endsWith('.spec.js') || nt.endsWith('.spec.ts') || nt.endsWith('.test.js') || nt.endsWith('.test.ts') || nt.endsWith('.js') || nt.endsWith('.ts');
+    }
+
+    function parseTitleHierarchy(trail, specTitle) {
+      const cleanTitle = String(specTitle || 'Untitled Test').trim();
+      if (!trail || !trail.length) {
+        return { feature: '', scenario: cleanTitle, display: cleanTitle };
+      }
+      const feat = trail[0];
+      if (cleanTitle.indexOf('Example #') === 0 && cleanTitle.indexOf(':') !== -1) {
+        const ex = cleanTitle.slice(cleanTitle.indexOf(':') + 1).trim();
+        const scen = trail.length >= 2 ? (trail.slice(1).join(' - ') + ' (' + ex + ')') : ('(' + ex + ')');
+        return { feature: feat, scenario: scen, display: feat + (trail.length >= 2 ? (' - ' + scen) : (' (' + ex + ')')) };
+      }
+      const scen = trail.slice(1).concat([cleanTitle]).join(' - ');
+      return { feature: feat, scenario: scen, display: feat + ' - ' + scen };
+    }
+
+    function parseCallLog(msg) {
+      const clean = maskSecrets(stripAnsi(msg));
+      const lines = clean.split(NL).map(l => l.trim()).filter(Boolean);
+      let selector = '';
+      let expected = '';
+      let received = '';
+      let strictCount = 0;
+
+      lines.forEach(l => {
+        const low = l.toLowerCase();
+        if (!selector && (low.indexOf('waiting for') !== -1 || low.indexOf('locator:') === 0)) {
+          selector = l.replace(/^- /, '').replace(/.*waiting for /i, '').replace(/^locator:[ ]*/i, '').trim();
+        }
+        if (!selector && low.indexOf('strict mode violation:') !== -1) {
+          const sm = l.match(/strict mode violation:\s*(.+?)\s+resolved to\s+(\d+)\s+element/i);
+          if (sm) {
+            selector = sm[1].trim();
+            strictCount = toFiniteNum(sm[2], 0);
+          }
+        }
+        if (!strictCount) {
+          const rm = l.match(/resolved to\s+(\d+)\s+element/i);
+          if (rm) strictCount = toFiniteNum(rm[1], 0);
+        }
+        if (!expected && /^expected[^:]*:[ ]*/i.test(l)) {
+          const val = l.replace(/^expected[^:]*:[ ]*/i, '').trim().toLowerCase();
+          if (['visible', 'hidden', 'attached', 'detached', 'enabled', 'disabled', 'checked', 'editable', 'focused'].indexOf(val) === -1) {
+            expected = l;
+          }
+        }
+        if (!received && /^received[^:]*:[ ]*/i.test(l)) {
+          received = l;
+        }
+      });
+
+      return { selector: selector, expected: expected, received: received, strictCount: strictCount };
+    }
+
+    function extractPageErrors(html) {
+      if (!html || !String(html).trim()) return [];
+      const key = hashStr(html);
+      if (pageErrCache.has(key)) return pageErrCache.get(key);
+      if (pageErrCache.size > 30) pageErrCache.clear();
+      const doc = getParsedDoc(html);
+      if (!doc) return [];
+      try {
+        const els = doc.querySelectorAll('.error, .errors, [role="alert"], .alert-danger, .error-message, .invalid-feedback, .toast-error');
+        const out = [];
+        const seen = new Set();
+        els.forEach(el => {
+          if (out.length >= 2) return;
+          const raw = (el.textContent || '').replace(/[ ]+/g, ' ').trim();
+          if (!raw) return;
+          const masked = maskSecrets(raw).slice(0, 200);
+          if (!seen.has(masked)) {
+            seen.add(masked);
+            out.push(masked);
+          }
+        });
+        pageErrCache.set(key, out);
+        return out;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function detectDuplicatePageError(html) {
+      const msgs = extractPageErrors(html);
+      if (!msgs.length) return '';
+      const combined = msgs.join(' | ');
+      const low = combined.toLowerCase();
+      if (
+        low.indexOf('already exists') !== -1 ||
+        low.indexOf('already taken') !== -1 ||
+        low.indexOf('already registered') !== -1 ||
+        low.indexOf('already in use') !== -1 ||
+        low.indexOf('duplicate') !== -1
+      ) {
+        return combined;
+      }
+      return '';
+    }
+
+    function ensurePagePrefix(expr) {
+      let s = String(expr || '').trim();
+      while (s.startsWith('this.page.') || s.startsWith('page.')) {
+        s = s.startsWith('this.page.') ? s.slice(10) : s.slice(5);
+      }
+      return 'page.' + s;
+    }
+
+    function splitLocatorChain(sel) {
+      let s = String(sel || '').trim();
+      while (s.startsWith('this.page.') || s.startsWith('page.')) {
+        s = s.startsWith('this.page.') ? s.slice(10) : s.slice(5);
+      }
+      const parts = [];
+      let cur = '';
+      let depth = 0;
+      let q = '';
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (q) {
+          cur += ch;
+          if (ch === q && s[i - 1] !== BS) q = '';
+        } else if (ch === SQ || ch === DQ) {
+          q = ch;
+          cur += ch;
+        } else if (ch === '(' || ch === '{') {
+          depth++;
+          cur += ch;
+        } else if (ch === ')' || ch === '}') {
+          depth = Math.max(0, depth - 1);
+          cur += ch;
+        } else if (ch === '.' && depth === 0) {
+          if (cur.trim()) parts.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur.trim()) parts.push(cur.trim());
+      return parts;
+    }
+
+    function fixFilterPrefix(seg) {
+      let out = String(seg || '');
+      ['getByTestId(', 'getByRole(', 'getByText(', 'getByLabel(', 'getByPlaceholder(', 'getByAltText(', 'getByTitle(', 'locator('].forEach(fn => {
+        out = out.split('has: ' + fn).join('has: page.' + fn);
+        out = out.split('has:' + fn).join('has: page.' + fn);
+        out = out.split('hasNot: ' + fn).join('hasNot: page.' + fn);
+        out = out.split('hasNot:' + fn).join('hasNot: page.' + fn);
+      });
+      out = out.split('this.page.').join('page.');
+      while (out.indexOf('page.page.') !== -1) {
+        out = out.split('page.page.').join('page.');
+      }
+      return out;
+    }
+
+    function extractQuotedList(str) {
+      const out = [];
+      let q = '';
+      let cur = '';
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        if (q) {
+          if (ch === q && str[i - 1] !== BS) {
+            out.push(cur);
+            cur = '';
+            q = '';
+          } else {
+            cur += ch;
+          }
+        } else if (ch === SQ || ch === DQ) {
+          q = ch;
+          cur = '';
+        }
+      }
+      return out;
+    }
+
+    function getImplicitRole(el) {
+      const explicit = el.getAttribute('role');
+      if (explicit) return explicit;
+      const tag = el.tagName.toLowerCase();
+      const type = (el.getAttribute('type') || '').toLowerCase();
+      if (tag === 'button' || type === 'submit' || type === 'button' || type === 'reset') return 'button';
+      if (tag === 'a' && el.hasAttribute('href')) return 'link';
+      if (/^h[1-6]$/.test(tag)) return 'heading';
+      if (tag === 'select') return 'combobox';
+      if (tag === 'textarea') return 'textbox';
+      if (tag === 'input') {
+        if (type === 'checkbox') return 'checkbox';
+        if (type === 'radio') return 'radio';
+        return 'textbox';
+      }
+      return '';
+    }
+
+    function getAccessibleName(el, doc) {
+      const aria = el.getAttribute('aria-label') || '';
+      if (aria) return aria.trim();
+      const id = el.getAttribute('id') || '';
+      if (id && doc) {
+        try {
+          const lbl = doc.querySelector('label[for="' + escCss(id) + '"]');
+          if (lbl && lbl.textContent) return lbl.textContent.replace(/[ ]+/g, ' ').trim();
+        } catch (e) {}
+      }
+      const type = (el.getAttribute('type') || '').toLowerCase();
+      const val = type === 'password' ? '' : (el.getAttribute('value') || '');
+      const alt = el.getAttribute('alt') || '';
+      const titleAttr = el.getAttribute('title') || '';
+      const txt = (el.textContent || '').replace(/[ ]+/g, ' ').trim();
+      const img = el.querySelector('img[alt], img[title]');
+      const imgName = img ? (img.getAttribute('alt') || img.getAttribute('title') || '') : '';
+      return (txt.length < 140 ? txt : '') || val || alt || titleAttr || imgName;
+    }
+
+    function parseNameRegex(str) {
+      const m = String(str).match(/name:\s*\/((?:\\.|[^\/\\])+)\/([a-z]*)/);
+      if (!m) return null;
+      try { return new RegExp(m[1], m[2].replace(/[gy]/g, '')); } catch (e) { return null; }
+    }
+
+    function evalSegment(doc, roots, seg, tidAttr) {
+      const p1 = seg.indexOf('(');
+      const p2 = seg.lastIndexOf(')');
+      if (p1 === -1 || p2 === -1) return [];
+      const fn = seg.slice(0, p1).trim();
+      const args = seg.slice(p1 + 1, p2).trim();
+      const qList = extractQuotedList(args);
+      const arg1 = qList[0] || '';
+      const exact = args.indexOf('exact: true') !== -1 || args.indexOf('exact:true') !== -1;
+
+      if (fn === 'first') return roots.length ? [roots[0]] : [];
+      if (fn === 'last') return roots.length ? [roots[roots.length - 1]] : [];
+      if (fn === 'nth') {
+        const idx = parseInt(args, 10);
+        return (!isNaN(idx) && roots[idx]) ? [roots[idx]] : [];
+      }
+      if (fn === 'filter') {
+        const hasIdx = args.indexOf('has:');
+        const hasNotIdx = args.indexOf('hasNot:');
+        if (hasIdx !== -1 || hasNotIdx !== -1) {
+          const isNot = hasNotIdx !== -1;
+          const start = isNot ? hasNotIdx + 7 : hasIdx + 4;
+          let inner = args.slice(start).trim();
+          if (inner.endsWith('}')) inner = inner.slice(0, -1).trim();
+          return roots.filter(r => {
+            const hits = evalChain(doc, Array.from(r.querySelectorAll('*')), inner, tidAttr, true);
+            return isNot ? hits.length === 0 : hits.length > 0;
+          });
+        }
+        if (args.indexOf('hasText:') !== -1 && arg1) {
+          return roots.filter(r => ((r.textContent || '').indexOf(arg1) !== -1));
+        }
+        return roots;
+      }
+
+      const out = [];
+      const seen = new Set();
+      roots.forEach(r => {
+        let list = [];
+        if (fn === 'getByTestId' && arg1) {
+          try {
+            const safeVal = escCss(arg1);
+            const safeAttr = escCss(tidAttr);
+            list = Array.from(r.querySelectorAll('[' + safeAttr + '="' + safeVal + '"],[data-testid="' + safeVal + '"]'));
+          } catch (e) { list = []; }
+        } else if (fn === 'getByText' && arg1) {
+          const all = Array.from(r.querySelectorAll('*'));
+          list = all.filter(el => {
+            const t = (el.textContent || '').replace(/[ ]+/g, ' ').trim();
+            const m = exact ? (t === arg1) : (t.toLowerCase().indexOf(arg1.toLowerCase()) !== -1);
+            if (!m) return false;
+            return !Array.from(el.children).some(ch => {
+              const ct = (ch.textContent || '').replace(/[ ]+/g, ' ').trim();
+              return exact ? (ct === arg1) : (ct.toLowerCase().indexOf(arg1.toLowerCase()) !== -1);
+            });
+          });
+        } else if (fn === 'getByRole' && arg1) {
+          let nameVal = '';
+          const nIdx = args.indexOf('name:');
+          if (nIdx !== -1) {
+            const nq = extractQuotedList(args.slice(nIdx));
+            nameVal = nq[0] || '';
+          }
+          list = Array.from(r.querySelectorAll('*')).filter(el => {
+            if (getImplicitRole(el) !== arg1) return false;
+            const nameRe = parseNameRegex(args);
+            if (nameRe) return nameRe.test(getAccessibleName(el, doc));
+            if (!nameVal) return true;
+            const acc = getAccessibleName(el, doc);
+            return exact ? (acc === nameVal) : (acc.toLowerCase().indexOf(nameVal.toLowerCase()) !== -1);
+          });
+        } else if (fn === 'getByLabel' && arg1) {
+          list = Array.from(r.querySelectorAll('input,select,textarea,button')).filter(el => {
+            const acc = getAccessibleName(el, doc);
+            return exact ? (acc === arg1) : (acc.toLowerCase().indexOf(arg1.toLowerCase()) !== -1);
+          });
+        } else if (fn === 'getByPlaceholder' && arg1) {
+          list = Array.from(r.querySelectorAll('[placeholder]')).filter(el => {
+            const ph = el.getAttribute('placeholder') || '';
+            return exact ? (ph === arg1) : (ph.toLowerCase().indexOf(arg1.toLowerCase()) !== -1);
+          });
+        } else if (fn === 'getByAltText' && arg1) {
+          list = Array.from(r.querySelectorAll('[alt]')).filter(el => {
+            const a = el.getAttribute('alt') || '';
+            return exact ? (a === arg1) : (a.toLowerCase().indexOf(arg1.toLowerCase()) !== -1);
+          });
+        } else if (fn === 'getByTitle' && arg1) {
+          list = Array.from(r.querySelectorAll('[title]')).filter(el => {
+            const ti = el.getAttribute('title') || '';
+            return exact ? (ti === arg1) : (ti.toLowerCase().indexOf(arg1.toLowerCase()) !== -1);
+          });
+        } else if (fn === 'locator' && arg1) {
+          try {
+            list = Array.from(r.querySelectorAll(arg1));
+          } catch (e) { list = []; }
+        }
+
+        list.forEach(el => {
+          if (!seen.has(el)) {
+            seen.add(el);
+            out.push(el);
+          }
+        });
+      });
+      return out;
+    }
+
+    function evalChain(doc, initialRoots, chainStr, tidAttr, directSelf) {
+      const segs = splitLocatorChain(chainStr);
+      if (!segs.length) return [];
+      let cur = initialRoots;
+      for (let i = 0; i < segs.length; i++) {
+        if (directSelf && i === 0) {
+          const s = segs[0];
+          const p1 = s.indexOf('(');
+          const fn = p1 !== -1 ? s.slice(0, p1).trim() : '';
+          if (fn === 'getByText') {
+            const args = s.slice(p1 + 1, s.lastIndexOf(')'));
+            const q = extractQuotedList(args)[0] || '';
+            const ex = args.indexOf('exact: true') !== -1 || args.indexOf('exact:true') !== -1;
+            cur = cur.filter(el => {
+              const t = (el.textContent || '').replace(/[ ]+/g, ' ').trim();
+              return ex ? (t === q) : (t.toLowerCase().indexOf(q.toLowerCase()) !== -1);
+            });
+            continue;
+          }
+        }
+        cur = evalSegment(doc, cur, segs[i], tidAttr);
+        if (!cur.length) return [];
+      }
+      return cur;
+    }
+
+    function extractHints(msg) {
+      const clean = stripAnsi(msg);
+      const phrases = [];
+      extractQuotedList(clean).forEach(p => {
+        if (p.length > 1 && p.length < 90) phrases.push(p);
+      });
+      const re = parseNameRegex(clean);
+      if (re) phrases.push(re.source.replace(/[\\^$]/g, ''));
+      const ignore = ['button', 'heading', 'link', 'textbox', 'checkbox', 'combobox', 'locator', 'name', 'true', 'false', 'has', 'text', 'getbyrole', 'getbytestid', 'exact'];
+      const filtered = phrases.filter(p => ignore.indexOf(p.toLowerCase()) === -1);
+      const words = [];
+      filtered.forEach(t => {
+        t.toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(' ').forEach(w => {
+          if (w.length >= 2 && ignore.indexOf(w) === -1) words.push(w);
+        });
+      });
+      return { phrases: Array.from(new Set(filtered)), words: Array.from(new Set(words)) };
+    }
+
+    function suggestForScope(doc, roots, hintText, tidAttr) {
+      // Attribute selectors such as [data-test="x"]: compare only values of that same attribute
+      const am = String(hintText).match(/\[(data-[\w-]+)\s*=\s*["']([^"'\]]+)["']\s*\]/);
+      if (am) {
+        const attr = am[1];
+        const found = new Map();
+        roots.forEach(r => r.querySelectorAll('[' + attr + ']').forEach(el => {
+          const v = el.getAttribute(attr) || '';
+          const sim = diceSim(am[2], v);
+          if (sim < 0.5 || found.has(v) || v.indexOf(SQ) !== -1 || v.indexOf(DQ) !== -1) return;
+          const byId = attr === tidAttr;
+          found.set(v, {
+            score: Math.round(sim * 100),
+            priority: byId ? 'getByTestId' : 'CSS',
+            summary: maskSecrets('<' + el.tagName.toLowerCase() + ' ' + attr + '=' + v + '>'),
+            seg: byId ? 'getByTestId(' + SQ + v + SQ + ')' : 'locator(' + SQ + '[' + attr + '=' + DQ + v + DQ + ']' + SQ + ')',
+            altSeg: '',
+            reason: Math.round(sim * 100) + '% match to ' + am[2],
+            matchedText: ''
+          });
+        }));
+        return Array.from(found.values()).sort((x, y) => y.score - x.score);
+      }
+      const hints = extractHints(hintText);
+      const lowMsg = hintText.toLowerCase();
+      const wantsHeading = lowMsg.indexOf('heading') !== -1;
+      const wantsTestId = lowMsg.indexOf('getbytestid') !== -1;
+      const syn = {
+        login: ['sign in', 'signin', 'log in', 'auth'],
+        signin: ['login', 'log in'],
+        logout: ['sign out', 'signout'],
+        submit: ['save', 'confirm', 'continue', 'send'],
+        signup: ['register', 'create account'],
+        checkout: ['place order', 'finish', 'continue'],
+        cart: ['bag', 'basket', 'shopping'],
+        remove: ['delete', 'remove']
+      };
+      const expanded = hints.words.slice();
+      hints.words.forEach(w => {
+        if (syn[w]) syn[w].forEach(s => expanded.push(s));
+      });
+      const safeTidAttr = escCss(tidAttr);
+      const sel = 'button,a,input,select,textarea,img,h1,h2,h3,h4,h5,h6,[role],[title],[' + safeTidAttr + '],[data-testid]';
+      const seenEl = new Set();
+      const els = [];
+      roots.forEach(r => {
+        try {
+          r.querySelectorAll(sel).forEach(el => {
+            if (!seenEl.has(el)) { seenEl.add(el); els.push(el); }
+          });
+        } catch (e) {}
+      });
+
+      const cands = [];
+      const seenRec = new Set();
+      els.forEach(el => {
+        const tag = el.tagName.toLowerCase();
+        const role = getImplicitRole(el);
+        const text = (el.textContent || '').replace(/[ ]+/g, ' ').trim();
+        const id = el.getAttribute('id') || '';
+        const tid = el.getAttribute(tidAttr) || el.getAttribute('data-testid') || '';
+        const aria = el.getAttribute('aria-label') || '';
+        const ph = el.getAttribute('placeholder') || '';
+        const alt = el.getAttribute('alt') || '';
+        const titleAttr = el.getAttribute('title') || '';
+        const name = el.getAttribute('name') || '';
+        const type = (el.getAttribute('type') || '').toLowerCase();
+        const val = type === 'password' ? '' : (el.getAttribute('value') || '');
+        let assocLabel = '';
+        if (id) {
+          try {
+            const lbl = doc.querySelector('label[for="' + escCss(id) + '"]');
+            if (lbl) assocLabel = (lbl.textContent || '').trim();
+          } catch (e) {}
+        }
+        const labelTxt = (text.length < 120 ? text : '') || aria || assocLabel || val
+          || getAccessibleName(el, doc);
+        const blob = (labelTxt + ' ' + id + ' ' + tid + ' ' + ph + ' ' + alt + ' ' + titleAttr + ' ' + name).toLowerCase();
+        let score = 0;
+        const reasons = [];
+
+        hints.phrases.forEach(phStr => {
+          const simTid = tid ? diceSim(phStr, tid) : 0;
+          const simTxt = labelTxt ? diceSim(phStr, labelTxt) : 0;
+          const best = Math.max(simTid, simTxt);
+          if (best >= 0.45) {
+            score += Math.round(best * 100);
+            reasons.push(Math.round(best * 100) + '% match to ' + phStr);
+          }
+          if (text && text.toLowerCase().indexOf(phStr.toLowerCase()) !== -1) {
+            score += 22;
+            reasons.push('Contains ' + phStr);
+          }
+        });
+
+        expanded.forEach(w => {
+          if (blob.indexOf(w) !== -1) {
+            score += tid.toLowerCase().indexOf(w) !== -1 ? 30 : 22;
+            reasons.push('Matched ' + w);
+          }
+        });
+
+        if (wantsHeading && role === 'heading') score += 30;
+        if (wantsTestId && tid) score += 20;
+
+        if (score > 0) {
+          let seg = '';
+          let priority = '';
+          if (wantsTestId && tid) {
+            priority = 'getByTestId';
+            seg = 'getByTestId(' + SQ + tid + SQ + ')';
+          } else if (role && labelTxt) {
+            priority = 'getByRole';
+            seg = 'getByRole(' + SQ + role + SQ + ', { name: ' + SQ + labelTxt + SQ + ' })';
+          } else if (assocLabel || aria) {
+            priority = 'getByLabel';
+            seg = 'getByLabel(' + SQ + (assocLabel || aria) + SQ + ')';
+          } else if (ph) {
+            priority = 'getByPlaceholder';
+            seg = 'getByPlaceholder(' + SQ + ph + SQ + ')';
+          } else if (alt) {
+            priority = 'getByAltText';
+            seg = 'getByAltText(' + SQ + alt + SQ + ')';
+          } else if (titleAttr) {
+            priority = 'getByTitle';
+            seg = 'getByTitle(' + SQ + titleAttr + SQ + ')';
+          } else if (tid) {
+            priority = 'getByTestId';
+            seg = 'getByTestId(' + SQ + tid + SQ + ')';
+          } else if (labelTxt) {
+            priority = 'getByText';
+            seg = 'getByText(' + SQ + labelTxt + SQ + ')';
+          } else if (id) {
+            priority = 'CSS';
+            seg = 'locator(' + SQ + '#' + id + SQ + ')';
+          } else {
+            priority = 'CSS';
+            seg = 'locator(' + SQ + tag + (name ? '[name=' + name + ']' : '') + SQ + ')';
+          }
+
+          if (seenRec.has(seg)) return;
+          seenRec.add(seg);
+          const altSeg = (tid && priority !== 'getByTestId')
+            ? ('getByTestId(' + SQ + tid + SQ + ')')
+            : (role && labelTxt && priority === 'getByTestId'
+              ? ('getByRole(' + SQ + role + SQ + ', { name: ' + SQ + labelTxt + SQ + ' })')
+              : '');
+
+          cands.push({
+            score: score,
+            priority: priority,
+            summary: maskSecrets('<' + tag + (tid ? ' ' + tidAttr + '=' + tid : '') + (id ? ' id=' + id : '') + '> ' + (labelTxt || ph || alt || titleAttr || name || tid)),
+            seg: seg,
+            altSeg: altSeg,
+            reason: Array.from(new Set(reasons)).slice(0, 2).join(', '),
+            matchedText: maskSecrets(labelTxt)
+          });
+        }
+      });
+
+      cands.sort((a, b) => b.score - a.score);
+      return cands;
+    }
+
+    function suggestLocators(html, errMsg) {
+      if (!html || !html.trim()) return [];
+      const cacheKey = hashStr(html) + '|' + hashStr(errMsg || '') + '|' + (state.testIdAttr || 'data-testid');
+      if (locCache.has(cacheKey)) return locCache.get(cacheKey);
+      if (locCache.size > 120) locCache.clear();
+
+      const doc = getParsedDoc(html);
+      if (!doc) return [];
+      try {
+        const tidAttr = state.testIdAttr || 'data-testid';
+        const rawSel = parseCallLog(errMsg).selector;
+        const segs = rawSel ? splitLocatorChain(rawSel) : [];
+        let results = [];
+
+        if (segs.length > 1) {
+          let curRoots = [doc];
+          let brokenIdx = -1;
+          for (let i = 0; i < segs.length; i++) {
+            const next = evalSegment(doc, curRoots, segs[i], tidAttr);
+            if (!next.length) {
+              brokenIdx = i;
+              break;
+            }
+            curRoots = next;
+          }
+          if (brokenIdx !== -1) {
+            const cands = suggestForScope(doc, curRoots, segs[brokenIdx], tidAttr);
+            results = cands.map(c => {
+              const fullRec = ensurePagePrefix(segs.map((s, idx) => idx === brokenIdx ? c.seg : fixFilterPrefix(s)).join('.'));
+              const fullAlt = c.altSeg ? ensurePagePrefix(segs.map((s, idx) => idx === brokenIdx ? c.altSeg : fixFilterPrefix(s)).join('.')) : '';
+              const matches = evalChain(doc, [doc], fullRec, tidAttr, false);
+              return {
+                score: c.score,
+                priority: c.priority,
+                summary: c.summary,
+                rec: fullRec,
+                alt: fullAlt,
+                reason: c.reason,
+                matchedText: c.matchedText,
+                matchCount: toFiniteNum(matches.length, 0)
+              };
+            });
+          }
+        }
+
+        if (!results.length) {
+          const cands = suggestForScope(doc, [doc], rawSel || errMsg, tidAttr);
+          results = cands.map(c => {
+            const fullRec = ensurePagePrefix(c.seg);
+            const fullAlt = c.altSeg ? ensurePagePrefix(c.altSeg) : '';
+            const matches = evalChain(doc, [doc], fullRec, tidAttr, false);
+            return {
+              score: c.score,
+              priority: c.priority,
+              summary: c.summary,
+              rec: fullRec,
+              alt: fullAlt,
+              reason: c.reason,
+              matchedText: c.matchedText,
+              matchCount: toFiniteNum(matches.length, 0)
+            };
+          });
+        }
+
+        results.sort((a, b) => {
+          const aRank = a.matchCount === 1 ? 2 : (a.matchCount > 0 ? 1 : 0);
+          const bRank = b.matchCount === 1 ? 2 : (b.matchCount > 0 ? 1 : 0);
+          if (aRank !== bRank) return bRank - aRank;
+          return b.score - a.score;
+        });
+
+        const top2 = results.slice(0, 2);
+        locCache.set(cacheKey, top2);
+        return top2;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function buildSuggestedStepLine(stepTitle, locs) {
+      if (!locs || !locs.length) return null;
+      const top = locs[0];
+      if (top.matchedText) {
+        const dqParts = stepTitle.split(DQ);
+        for (let i = 1; i < dqParts.length; i += 2) {
+          const q = dqParts[i];
+          if (q.toLowerCase() !== top.matchedText.toLowerCase() && diceSim(q, top.matchedText) >= 0.45) {
+            const fixed = stepTitle.split(DQ + q + DQ).join(DQ + top.matchedText + DQ);
+            return { kind: 'step', label: 'Should be: ' + fixed, copyText: fixed, tag: 'SHOULD BE THIS' };
+          }
+        }
+        const sqParts = stepTitle.split(SQ);
+        for (let i = 1; i < sqParts.length; i += 2) {
+          const q = sqParts[i];
+          if (q.toLowerCase() !== top.matchedText.toLowerCase() && diceSim(q, top.matchedText) >= 0.45) {
+            const fixed = stepTitle.split(SQ + q + SQ).join(SQ + top.matchedText + SQ);
+            return { kind: 'step', label: 'Should be: ' + fixed, copyText: fixed, tag: 'SHOULD BE THIS' };
+          }
+        }
+      }
+      return { kind: 'locator', label: 'Should use: ' + top.rec, copyText: top.rec, tag: 'SHOULD BE THIS' };
+    }
+
+    function detectThenStep(steps) {
+      let kw = '';
+      for (let i = 0; i < steps.length; i++) {
+        const t = (steps[i].title || '').trim();
+        const low = t.toLowerCase();
+        if (low.indexOf('given ') === 0) kw = 'given';
+        else if (low.indexOf('when ') === 0) kw = 'when';
+        else if (low.indexOf('then ') === 0) kw = 'then';
+        if (steps[i].failed) {
+          return { failedStep: steps[i], isThen: (kw === 'then' || low.indexOf('then ') === 0) };
+        }
+      }
+      return { failedStep: null, isThen: false };
+    }
+
+    function isFeatureTextAssertion(item) {
+      const info = detectThenStep(item.steps);
+      const low = item.errorMsg.toLowerCase();
+      if (!info.isThen || !info.failedStep) return null;
+      if (low.indexOf('expect(') === -1) return null;
+      if (low.indexOf('locator.click') !== -1 || low.indexOf('locator.fill') !== -1) return null;
+      const stepQuotes = extractQuotedList(info.failedStep.title).map(x => x.trim()).filter(Boolean);
+      if (!stepQuotes.length) return null;
+      const segs = item.selector ? splitLocatorChain(item.selector) : [];
+      const firstSeg = segs[0] || '';
+      const fLow = firstSeg.toLowerCase();
+      if (fLow.indexOf('getbyrole(') === 0 || fLow.indexOf('getbytext(') === 0) {
+        const segQuotes = extractQuotedList(firstSeg).map(x => x.trim());
+        const matchVal = stepQuotes.find(sq => segQuotes.some(lq => lq.toLowerCase() === sq.toLowerCase()));
+        if (matchVal) return matchVal;
+      }
+      return null;
+    }
+
+    function cleanStepPhrase(title) {
+      let p = maskSecrets(String(title || ''));
+      p = p.split(DQ).join('').split(SQ).join('').trim();
+      p = p.replace(/^(Given|When|Then|And|But)[ ]+/i, '').trim();
+      p = p.replace(/^(the user|user)[ ]+/i, '').trim();
+      p = p.replace(/^(should be able to|is able to|can)[ ]+/i, '').trim();
+      p = p.replace(/^[: ]+/, '').trim();
+      if (p) p = p.charAt(0).toLowerCase() + p.slice(1);
+      return p;
+    }
+
+    function getExpectedActualTexts(it, locs) {
+      let exp = '';
+      let act = '';
+      if (it.cls && it.cls.expectedText) exp = it.cls.expectedText;
+      if (!exp && it.callLog && it.callLog.expected) {
+        exp = it.callLog.expected.replace(/^expected[^:]*:[ ]*/i, '').trim();
+      }
+      if (!exp && it.cls && it.cls.verdictType === 'bug') {
+        const fs = it.steps && it.steps.find(s => s.failed);
+        if (fs) {
+          const fq = extractQuotedList(fs.title);
+          if (fq.length) exp = DQ + fq[0] + DQ;
+        }
+      }
+      if (it.callLog && it.callLog.received) {
+        act = it.callLog.received.replace(/^received[^:]*:[ ]*/i, '').trim();
+      }
+      if (!act && locs && locs.length && locs[0].matchedText) {
+        act = locs[0].matchedText;
+      }
+      if (exp && !act) {
+        act = 'Matching text not found on page';
+      }
+      return { expected: maskSecrets(exp), actual: maskSecrets(act) };
+    }
+
+    function classifyItem(item, pageHtml) {
+      const msg = (item.errorMsg || '').toLowerCase();
+      const rawSteps = item.steps || [];
+      const failedStepTitles = rawSteps.filter(s => s.failed).map(s => s.title.toLowerCase()).join(' | ');
+      const knownTags = ['@quarantine', '@known', '@expected-failure'];
+      const isTaggedKnown = item.tags.some(t => knownTags.indexOf(String(t || '').toLowerCase()) !== -1);
+      const hasExplicitExpRec = !!(item.callLog && item.callLog.expected && item.callLog.received);
+      const useHtml = pageHtml !== undefined ? pageHtml : (item.embeddedHtml || state.htmlText);
+
+      if (item.expectedFail || isTaggedKnown) {
+        return {
+          category: 'Known / Expected Failure',
+          overviewCat: 'Expected Failure',
+          conclusion: 'Known Expected Failure',
+          verdictType: 'known',
+          badgeClass: 'b-known',
+          bannerClass: 'v-known',
+          shouldRaiseBug: false,
+          confidence: 99,
+          why: 'Scenario is marked with test.fail() or an exact known-failure tag (@quarantine, @known, @expected-failure).',
+          action: 'Keep tracked in known issues; no new bug ticket needed.'
+        };
+      }
+
+      if (item.isFlaky) {
+        return {
+          category: 'Flaky Test',
+          overviewCat: 'Flaky Test',
+          conclusion: 'Flaky test — Stabilize Script',
+          verdictType: 'flaky',
+          badgeClass: 'b-flaky',
+          bannerClass: 'v-flaky',
+          shouldRaiseBug: false,
+          confidence: 95,
+          why: 'Failed on an earlier attempt and passed on retry, pointing to a timing race or transient lag.',
+          action: 'Use web-first assertions like await expect(locator).toBeVisible() or wait for the triggering network response.'
+        };
+      }
+
+      // 1. Browser launch / process crash
+      if (msg.indexOf('browsertype.launch') !== -1 || msg.indexOf('executable doesn') !== -1 || msg.indexOf('page crashed') !== -1 || msg.indexOf('browser closed unexpectedly') !== -1) {
+        return {
+          category: 'Configuration / Browser Crash',
+          overviewCat: 'Configuration / Browser Issue',
+          conclusion: 'Configuration / Browser Crash — check Playwright setup',
+          verdictType: 'auto',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 92,
+          why: 'Browser launch or renderer process crashed before normal step execution could complete.',
+          action: 'Verify Playwright browser binaries, project configuration, and CI container resources.'
+        };
+      }
+
+      // 2. Hook / Fixture failures
+      if (/"(beforeeach|aftereach|beforeall|afterall)" hook/i.test(item.errorMsg) || /\b(beforeeach|aftereach|beforeall|afterall|worker teardown)\b/i.test(item.errorMsg) || /\bfixture:\b/i.test(item.errorMsg) || /\b(before hooks|after hooks)\b/i.test(failedStepTitles)) {
+        return {
+          category: 'Hook / Fixture Failure',
+          overviewCat: 'Automation Script Issue',
+          conclusion: 'Automation Issue: Hook / Fixture Failed',
+          verdictType: 'auto',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 90,
+          why: 'A lifecycle hook (beforeEach/afterEach/beforeAll/afterAll) or test fixture failed or timed out during setup/teardown.',
+          action: 'Fix the shared setup, login helper, fixture, or teardown timeout before modifying individual test assertions.'
+        };
+      }
+
+      // 3. JS runtime / module resolution errors
+      if (/\b(referenceerror|typeerror|syntaxerror)\b/i.test(item.errorMsg) || msg.indexOf('cannot find module') !== -1 || msg.indexOf('err_module_not_found') !== -1) {
+        return {
+          category: 'Automation Script Error',
+          overviewCat: 'Automation Script Issue',
+          conclusion: 'Automation Issue: Fix Test Code Error',
+          verdictType: 'auto',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 94,
+          why: 'The test or helper code threw a JavaScript runtime or module resolution error.',
+          action: 'Fix the ReferenceError, TypeError, SyntaxError, or missing import path in the test code.'
+        };
+      }
+
+      // 4. Auth / Access (401 / 403)
+      if (/\b(401|403)\b/.test(msg) && (msg.indexOf('status') !== -1 || msg.indexOf('unauthorized') !== -1 || msg.indexOf('forbidden') !== -1 || msg.indexOf('tobeok') !== -1 || msg.indexOf('api') !== -1)) {
+        return {
+          category: 'Auth / Access Issue',
+          overviewCat: 'Network / Environment Issue',
+          conclusion: 'Environment Issue — Check Auth / Permissions',
+          verdictType: 'env',
+          badgeClass: 'b-env',
+          bannerClass: 'v-env',
+          shouldRaiseBug: false,
+          confidence: 88,
+          why: 'HTTP 401/403 authorization failure occurred (expired token, invalid credentials, or insufficient role permissions).',
+          action: 'Verify test credentials, storageState/auth setup, and environment permissions before raising an application bug.'
+        };
+      }
+
+      // 5. Network / DNS / SSL / 5xx / Navigation timeouts
+      if (
+        msg.indexOf('err_connection_refused') !== -1 ||
+        msg.indexOf('err_name_not_resolved') !== -1 ||
+        msg.indexOf('err_timed_out') !== -1 ||
+        msg.indexOf('err_aborted') !== -1 ||
+        msg.indexOf('err_cert_') !== -1 ||
+        msg.indexOf('err_ssl_') !== -1 ||
+        msg.indexOf('econnrefused') !== -1 ||
+        msg.indexOf('enotfound') !== -1 ||
+        msg.indexOf('etimedout') !== -1 ||
+        /status\s+(500|502|503|504)\b/.test(msg) ||
+        msg.indexOf('network error') !== -1 ||
+        (msg.indexOf('page.goto') !== -1 && msg.indexOf('timeout') !== -1) ||
+        (msg.indexOf('waitforurl') !== -1 && msg.indexOf('timeout') !== -1)
+      ) {
+        return {
+          category: 'Network / Environment',
+          overviewCat: 'Network / Environment Issue',
+          conclusion: 'Environment Issue — Check Infra & Navigation',
+          verdictType: 'env',
+          badgeClass: 'b-env',
+          bannerClass: 'v-env',
+          shouldRaiseBug: false,
+          confidence: 92,
+          why: 'The browser encountered a connection/DNS/SSL failure, a 5xx server response, or a page navigation timeout.',
+          action: 'Verify application server availability, target URL, SSL/DNS, and API logs before editing test code.'
+        };
+      }
+
+      // 6. API / Backend failures (APIRequestContext / toBeOK)
+      if (msg.indexOf('tobeok') !== -1 || msg.indexOf('apirequestcontext') !== -1 || (msg.indexOf('response.status') !== -1 && hasExplicitExpRec)) {
+        const is5xx = /\b50[0-4]\b/.test(msg);
+        return {
+          category: is5xx ? 'Network / Environment' : 'API / Backend Defect',
+          overviewCat: is5xx ? 'Network / Environment Issue' : 'Product / Application Bug',
+          conclusion: is5xx ? 'Environment Issue — Backend 5xx Error' : 'Application Issue: API Defect — Raise bug',
+          verdictType: is5xx ? 'env' : 'bug',
+          badgeClass: is5xx ? 'b-env' : 'b-bug',
+          bannerClass: is5xx ? 'v-env' : 'v-bug',
+          shouldRaiseBug: !is5xx,
+          confidence: 86,
+          why: is5xx ? 'The backend API returned a 5xx server error.' : 'The APIRequestContext call or toBeOK() assertion failed with an unexpected HTTP response.',
+          action: is5xx ? 'Verify backend server health and API logs.' : 'Verify the request payload and endpoint contract; raise a backend bug with status and response details if the endpoint failed.'
+        };
+      }
+
+      // 7. Strict mode violations
+      if (msg.indexOf('strict mode violation') !== -1) {
+        const cnt = item.callLog && item.callLog.strictCount ? item.callLog.strictCount : 0;
+        return {
+          category: 'Locator / Selector Issue',
+          overviewCat: 'Automation Script Issue',
+          conclusion: 'Automation Issue: Strict Mode Violation',
+          verdictType: 'auto',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 96,
+          why: 'Playwright strict mode failed because the locator resolved to ' + (cnt ? cnt + ' elements' : 'multiple elements') + ' instead of a single unique element.',
+          action: 'Narrow the selector using { exact: true }, .filter({ hasText: ... }), a parent container, or a unique ' + (state.testIdAttr || 'data-testid') + '.'
+        };
+      }
+
+      // 8. Visible alert/error duplicate test data check (after core infra/script/strict-mode rules)
+      const dupMsg = useHtml ? detectDuplicatePageError(useHtml) : '';
+      if (dupMsg) {
+        return {
+          category: 'Test Data',
+          overviewCat: 'Test Data Issue',
+          conclusion: 'Automation Issue: Test data',
+          verdictType: 'testdata',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 92,
+          why: 'A visible alert/error element on the page reported duplicate data ("' + dupMsg.slice(0, 140) + '").',
+          action: 'Generate unique test data for each run or clean up created records in afterEach.'
+        };
+      }
+
+      // 9. Assertion mismatches
+      if ((msg.indexOf('expect(') !== -1 || msg.indexOf('tohavetext') !== -1 || msg.indexOf('tocontaintext') !== -1 || msg.indexOf('tobe(') !== -1 || msg.indexOf('toequal') !== -1) && (msg.indexOf('expected') !== -1 && msg.indexOf('received') !== -1)) {
+        return {
+          category: 'Product defect',
+          overviewCat: 'Product / Application Bug',
+          conclusion: 'Application Issue: Raise bug',
+          verdictType: 'bug',
+          badgeClass: 'b-bug',
+          bannerClass: 'v-bug',
+          shouldRaiseBug: true,
+          confidence: 91,
+          why: 'The target element rendered, but the actual application behavior or text differed from expected requirements.',
+          action: 'Compare the expected and actual text side by side. If the displayed page text is incorrect, raise a bug. If the text was intentionally changed, update the expected value in the feature file.'
+        };
+      }
+
+      // 10. BDD Then text assertion
+      const expectedFeatureText = isFeatureTextAssertion(item);
+      if (expectedFeatureText) {
+        return {
+          category: 'Product defect',
+          overviewCat: 'Product / Application Bug',
+          conclusion: 'Application Issue: Raise bug',
+          verdictType: 'bug',
+          badgeClass: 'b-bug',
+          bannerClass: 'v-bug',
+          shouldRaiseBug: true,
+          confidence: 90,
+          expectedText: expectedFeatureText,
+          why: 'The Then/assertion step expected ' + DQ + expectedFeatureText + DQ + ', but that text was not shown on the page.',
+          action: 'Compare the expected and actual text side by side. If the displayed page text is incorrect, raise a bug. If the text was intentionally changed, update the expected value in the feature file.'
+        };
+      }
+
+      // 11. Timing / Synchronization / Timeout teardown
+      if (msg.indexOf('not stable') !== -1 || msg.indexOf('detached') !== -1 || msg.indexOf('intercept') !== -1 || msg.indexOf('target page, context or browser has been closed') !== -1 || (msg.indexOf('timeout') !== -1 && msg.indexOf('waiting for') === -1)) {
+        return {
+          category: 'Timing / Synchronization',
+          overviewCat: 'Automation Script Issue',
+          conclusion: 'Fix automation — timing issue (do not raise bug)',
+          verdictType: 'auto',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 86,
+          why: 'Playwright actionability check failed because the element was animating, obscured, detached, or test execution timed out and closed the page.',
+          action: 'Wait for transitions or loading indicators to finish with web-first assertions before interacting.'
+        };
+      }
+
+      // 12. Locator / Selector Issue
+      if (msg.indexOf('waiting for') !== -1 || msg.indexOf('locator(') !== -1 || msg.indexOf('getby') !== -1 || msg.indexOf('element(s) not found') !== -1) {
+        return {
+          category: 'Locator / Selector Issue',
+          overviewCat: 'Automation Script Issue',
+          conclusion: 'Automation Issue: Change locator',
+          verdictType: 'auto',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 95,
+          why: 'Playwright could not uniquely locate the element in the DOM (text, attribute, or test ID changed).',
+          action: 'Update the selector using Playwright-recommended locators from the application HTML below.'
+        };
+      }
+
+      // 13. Honest Unknown / Needs Triage fallback
+      return {
+        category: 'Unknown / Needs Triage',
+        overviewCat: 'Unknown / Insufficient Evidence',
+        conclusion: 'Need to Review Unknown Issue',
+        verdictType: 'unknown',
+        badgeClass: 'b-known',
+        bannerClass: 'v-known',
+        shouldRaiseBug: false,
+        confidence: 55,
+        why: 'Test terminated with an error that did not match a specific locator, hook, script, network, or assertion rule.',
+        action: 'Review the failed step and execution error manually to decide if this is an automation issue or a product defect.'
+      };
+    }
+
+    function reclassifyAll() {
+      state.issues.forEach(it => {
+        it.cls = classifyItem(it, it.embeddedHtml || state.htmlText);
+      });
+      const grpMap = {};
+      state.issues.filter(x => !x.isKnown).forEach(it => {
+        if (!grpMap[it.signature]) grpMap[it.signature] = { signature: it.signature, cls: it.cls, items: [] };
+        grpMap[it.signature].items.push(it);
+      });
+      state.groups = Object.values(grpMap).sort((a, b) => b.items.length - a.items.length);
+    }
+
+    function flattenSteps(steps, out, statsObj) {
+      if (!Array.isArray(steps)) return;
+      steps.forEach(s => {
+        if (!s || typeof s !== 'object') {
+          if (statsObj) statsObj.skipped++;
+          return;
+        }
+        const t = maskSecrets(String(s.title || ''));
+        if (t) {
+          out.push({ title: t, failed: !!s.error, duration: Math.max(0, toFiniteNum(s.duration, 0)) });
+        }
+        if (Array.isArray(s.steps) && !s.error) flattenSteps(s.steps, out, statsObj);
+      });
+    }
+
+    function extractTags(spec, test, fullTitle) {
+      const raw = [];
+      if (spec && Array.isArray(spec.tags)) spec.tags.forEach(t => { if (t !== null && t !== undefined) raw.push(String(t)); });
+      if (test && Array.isArray(test.tags)) test.tags.forEach(t => { if (t !== null && t !== undefined) raw.push(String(t)); });
+      String(fullTitle || '').split(' ').forEach(w => { if (w.startsWith('@') && w.length > 1) raw.push(w); });
+      return Array.from(new Set(raw.map(t => t.startsWith('@') ? t : '@' + t)));
+    }
+
+    function flattenSuites(suites, trail, out, statsObj) {
+      if (!Array.isArray(suites)) return;
+      const knownTags = ['@quarantine', '@known', '@expected-failure'];
+      suites.forEach(su => {
+        if (!su || typeof su !== 'object') { statsObj.skipped++; return; }
+        const nextTrail = isFileLevelSuite(su.title, su.file) ? trail : trail.concat([String(su.title)]);
+        if (Array.isArray(su.specs)) {
+          su.specs.forEach(sp => {
+            if (!sp || typeof sp !== 'object') { statsObj.skipped++; return; }
+            const titleInfo = parseTitleHierarchy(nextTrail, sp.title);
+            const displayName = maskSecrets(titleInfo.display);
+            const featureName = maskSecrets(titleInfo.feature || parseMgrSuiteFromFile(sp.file));
+            const scenarioName = maskSecrets(titleInfo.scenario);
+            const tests = Array.isArray(sp.tests) ? sp.tests : [];
+            tests.forEach(t => {
+              if (!t || typeof t !== 'object') { statsObj.skipped++; return; }
+              const rawResults = Array.isArray(t.results) ? t.results : [];
+              const results = [];
+              rawResults.forEach(r => {
+                if (!r || typeof r !== 'object') statsObj.skipped++;
+                else results.push(r);
+              });
+              const finalR = results[results.length - 1] || {};
+              const tags = extractTags(sp, t, displayName);
+              const isTaggedKnown = tags.some(tg => knownTags.indexOf(String(tg || '').toLowerCase()) !== -1);
+              const hasFail = results.some(r => r.status === 'failed' || r.status === 'timedOut' || r.status === 'interrupted');
+              const passedRetry = results.some(r => r.status === 'passed' && toFiniteNum(r.retry, 0) > 0);
+              const isSkipped = (t.expectedStatus !== 'failed') && (finalR.status === 'skipped' || t.status === 'skipped');
+              const isKnown = !isSkipped && (t.expectedStatus === 'failed' || isTaggedKnown);
+              const isFlaky = !isSkipped && !isKnown && ((t.status === 'flaky') || (hasFail && passedRetry));
+              const isFailed = !isSkipped && !isKnown && !isFlaky && (finalR.status === 'failed' || finalR.status === 'timedOut' || finalR.status === 'interrupted' || t.status === 'unexpected');
+              const isPassed = !isSkipped && !isKnown && !isFlaky && !isFailed;
+
+              const mappedAttempts = results.map(r => {
+                const rawErrMsg = (r.error && typeof r.error === 'object' && r.error.message) || (Array.isArray(r.errors) && r.errors[0] && typeof r.errors[0] === 'object' && r.errors[0].message) || '';
+                const rMsg = maskSecrets(stripAnsi(rawErrMsg));
+                const rSteps = [];
+                flattenSteps(r.steps || [], rSteps, statsObj);
+                const rAtts = Array.isArray(r.attachments) ? r.attachments : [];
+                const domAtt = rAtts.find(a => a && typeof a === 'object' && (a.name === 'testingsatya-dom' || a.name === 'ghanta-dom' || a.name === 'satyasense-dom' || a.name === 'whyfail-dom' || a.contentType === 'text/html') && a.body);
+                return {
+                  retry: Math.max(0, Math.floor(toFiniteNum(r.retry, 0))),
+                  status: String(r.status || 'unknown'),
+                  duration: Math.max(0, toFiniteNum(r.duration, 0)),
+                  errorMsg: rMsg,
+                  callLog: parseCallLog(rMsg),
+                  steps: rSteps,
+                  stack: maskSecrets(stripAnsi((r.error && r.error.stack) || '')),
+                  failAt: r.errorLocation || (r.error && r.error.location) || null,
+                  snippet: maskSecrets(stripAnsi((r.error && r.error.snippet) || (Array.isArray(r.errors) && r.errors[0] && r.errors[0].codeframe) || '')),
+                  embeddedHtml: domAtt ? decodeB64(domAtt.body) : ''
+                };
+              });
+
+              const firstErrIdx = Math.max(0, mappedAttempts.findIndex(a => !!a.errorMsg));
+              const primary = mappedAttempts[firstErrIdx] || { errorMsg: '', callLog: { selector: '', expected: '', received: '', strictCount: 0 }, steps: [], embeddedHtml: '' };
+              const totalDur = results.reduce((a, b) => a + Math.max(0, toFiniteNum(b.duration, 0)), 0);
+              const retryWaste = isFlaky ? results.filter(r => r.status !== 'passed').reduce((a, b) => a + Math.max(0, toFiniteNum(b.duration, 0)), 0) : 0;
+
+              const item = {
+                id: toFiniteNum(out.length + 1, 1),
+                title: displayName,
+                fullTitle: displayName,
+                featureName: featureName,
+                scenarioName: scenarioName,
+                file: maskSecrets(normPath(sp.file || 'test.spec.ts')),
+                line: Math.max(0, Math.floor(toFiniteNum(sp.line, 1))),
+                project: String(t.projectName || 'chromium'),
+                attempts: mappedAttempts,
+                attemptCount: Math.max(1, Math.floor(toFiniteNum(mappedAttempts.length, 1))),
+                defaultAttempt: firstErrIdx,
+                expectedFail: (t.expectedStatus === 'failed'),
+                isKnown: isKnown,
+                isSkipped: isSkipped,
+                isFlaky: isFlaky,
+                isFailed: isFailed,
+                isPassed: isPassed,
+                duration: totalDur,
+                retryWaste: retryWaste,
+                errorMsg: primary.errorMsg,
+                callLog: primary.callLog,
+                selector: primary.callLog.selector,
+                signature: normalizeSig(primary.errorMsg),
+                steps: primary.steps,
+                embeddedHtml: primary.embeddedHtml,
+                tags: tags
+              };
+
+              if (item.isFailed || item.isFlaky || item.isKnown) {
+                item.cls = classifyItem(item, item.embeddedHtml || state.htmlText);
+              }
+              out.push(item);
+            });
+          });
+        }
+        if (Array.isArray(su.suites)) flattenSuites(su.suites, nextTrail, out, statsObj);
+      });
+    }
+
+    function runAnalysis() {
+      hideNotice();
+      if (!state.rawJson) {
+        showNotice('Please upload a Playwright JSON report first, or click Load Sample.', 'err');
+        return;
+      }
+      let parsed = null;
+      try {
+        parsed = JSON.parse(state.rawJson);
+      } catch (e) {
+        showNotice('Invalid JSON file. Please upload a valid Playwright JSON report.', 'err');
+        return;
+      }
+      if (!parsed || typeof parsed !== 'object') {
+        showNotice('Invalid JSON structure. Expected a Playwright JSON report object.', 'err');
+        return;
+      }
+
+      clearCaches();
+      let tidAttr = 'data-testid';
+      let pwVer = '';
+      let workers = 0;
+      let suiteDur = 0;
+      try {
+        const cfg = parsed.config || {};
+        if (cfg.version) pwVer = String(cfg.version);
+        const usedWorkers = (cfg.metadata && cfg.metadata.actualWorkers) || cfg.workers;
+        if (usedWorkers) workers = Math.max(0, Math.floor(toFiniteNum(usedWorkers, 0)));
+        if (parsed.stats && parsed.stats.duration) suiteDur = Math.max(0, toFiniteNum(parsed.stats.duration, 0));
+        const fp = (cfg.filteredProjects && cfg.filteredProjects[0]) || (cfg.projects && cfg.projects[0]);
+        if (fp && fp.use && fp.use.testIdAttribute) tidAttr = String(fp.use.testIdAttribute);
+      } catch (e) {}
+
+      state.testIdAttr = tidAttr;
+      state.pwVersion = maskSecrets(pwVer);
+      state.workers = workers;
+      state.suiteDurationMs = suiteDur;
+      state.reportName = extractReportName(parsed);
+
+      const all = [];
+      const statsObj = { skipped: 0 };
+      if (Array.isArray(parsed.suites)) flattenSuites(parsed.suites, [], all, statsObj);
+      else if (Array.isArray(parsed.tests)) flattenSuites([{ title: '', specs: [{ title: 'Imported Tests', file: 'report.json', line: 1, tests: parsed.tests }] }], [], all, statsObj);
+
+      state.skippedCount = statsObj.skipped;
+      if (!all.length) {
+        showNotice('No valid Playwright test cases found in this JSON report' + (statsObj.skipped ? ' (skipped ' + statsObj.skipped + ' invalid/null entries).' : '.'), 'err');
+        return;
+      }
+
+      state.tests = all;
+      state.issues = all.filter(x => x.isFailed || x.isFlaky || x.isKnown);
+      state.flaky = all.filter(x => x.isFlaky);
+      state.projects = Array.from(new Set(all.map(x => x.project)));
+      state.projFilter = 'ALL';
+      state.kpiCard = null;
+      state.totalExpandedId = null;
+
+      const grpMap = {};
+      state.issues.filter(x => !x.isKnown).forEach(it => {
+        if (!grpMap[it.signature]) grpMap[it.signature] = { signature: it.signature, cls: it.cls, items: [] };
+        grpMap[it.signature].items.push(it);
+      });
+      state.groups = Object.values(grpMap).sort((a, b) => b.items.length - a.items.length);
+
+      state.selectedId = state.issues.length ? state.issues[0].id : (all.length ? all[0].id : null);
+      state.selectedAttempt = state.issues.length ? state.issues[0].defaultAttempt : 0;
+
+      document.getElementById('jsonStatus').textContent = 'Analysed: ' + state.rawJsonName + ' (' + all.length + ' tests' + (statsObj.skipped ? ', ' + statsObj.skipped + ' skipped' : '') + ')';
+      if (statsObj.skipped > 0) {
+        showNotice('Skipped ' + statsObj.skipped + ' invalid or null entry(s) while parsing ' + state.rawJsonName + '.', 'info');
+      }
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      render();
+    }
+
+    function clearAll() {
+      hideNotice();
+      copyBank = [];
+      clearCaches();
+      state = {
+        rawJson: '',
+        rawJsonName: '',
+        reportName: '',
+        pwVersion: '',
+        workers: 0,
+        suiteDurationMs: 0,
+        tests: [],
+        issues: [],
+        flaky: [],
+        groups: [],
+        projects: [],
+        htmlText: '',
+        htmlName: '',
+        testIdAttr: 'data-testid',
+        selectedId: null,
+        selectedAttempt: 0,
+        kpiCard: null,
+        totalExpandedId: null,
+        filter: 'ALL',
+        projFilter: 'ALL',
+        search: '',
+        activeTab: 'eng',
+        qaIncludeEnv: false,
+        skippedCount: 0
+      };
+      setJsonUploadDisabled(false);
+      setHtmlUploadDisabled(false);
+      updateClearBtn();
+      document.getElementById('jsonFile').value = '';
+      document.getElementById('htmlFile').value = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('jsonStatus').textContent = 'Select or drop testingsatya-report.json';
+      document.getElementById('htmlStatus').textContent = 'Select or drop report or page HTML';
+      document.getElementById('dashboard').style.display = 'none';
+      document.getElementById('emptyState').style.display = 'block';
+      document.querySelectorAll('#filterBar .f-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-filter') === 'ALL'));
+      setActiveTab('eng');
+    }
+
+    function setActiveTab(tabKey) {
+      state.activeTab = tabKey;
+      document.querySelectorAll('.tab').forEach(t => {
+        const isAct = t.getAttribute('data-tab') === tabKey;
+        t.classList.toggle('active', isAct);
+        t.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+      ['eng', 'qa', 'mgr', 'arch'].forEach(k => {
+        document.getElementById('tab-' + k).style.display = k === tabKey ? 'block' : 'none';
+      });
+    }
+
+    function isDraftEligible(it) {
+      return !!(it && it.cls && it.cls.verdictType === 'bug');
+    }
+
+    function buildBugData(it, locs, activeHtml) {
+      const failedStep = it.steps.find(s => s.failed);
+      const lastStep = it.steps.length ? it.steps[it.steps.length - 1] : null;
+      const refStep = failedStep || lastStep;
+      const bugTitle = maskSecrets(failedStep ? (it.title + ' — ' + failedStep.title) : it.title);
+      const hasExplicitDiff = !!((it.cls && it.cls.expectedText) || (it.callLog && it.callLog.expected && it.callLog.received));
+      let exp = '';
+      let act = '';
+      if (hasExplicitDiff) {
+        const diff = getExpectedActualTexts(it, locs);
+        exp = diff.expected;
+        act = diff.actual;
+      } else {
+        const phrase = cleanStepPhrase(refStep ? refStep.title : it.title);
+        exp = 'User should be able to ' + phrase;
+        act = 'User is not able to ' + phrase;
+      }
+      const firstErrLine = maskSecrets((it.errorMsg || '').split(NL).map(l => l.trim()).find(Boolean) || it.signature || '');
+      if (firstErrLine) act += NL + 'Error message: ' + firstErrLine;
+      const pageMsgs = extractPageErrors(activeHtml || it.embeddedHtml || state.htmlText);
+      if (pageMsgs.length) act += NL + 'Page showed: ' + pageMsgs.join(' | ');
+      const stepsArr = it.steps.length
+        ? it.steps.map((s, i) => (i + 1) + '. ' + maskSecrets(s.title) + (s.failed ? ' [FAILED HERE]' : ''))
+        : ['1. ' + maskSecrets(it.title)];
+
+      const envParts = [
+        'Browser: ' + maskSecrets(it.project),
+        'File: ' + it.file + ':' + toFiniteNum(it.line, 1)
+      ];
+      if (state.pwVersion) envParts.push('Playwright: v' + state.pwVersion);
+      if (it.tags && it.tags.length) envParts.push('Tags: ' + maskSecrets(it.tags.join(', ')));
+
+      return {
+        title: bugTitle,
+        feature: it.featureName || 'General',
+        scenario: it.scenarioName || it.title,
+        environment: envParts.join(' | '),
+        steps: stepsArr,
+        expected: maskSecrets(exp),
+        actual: maskSecrets(act),
+        errorDetails: maskSecrets(it.errorMsg || it.signature || ''),
+        recommendedNextStep: maskSecrets(it.cls ? it.cls.action : ''),
+        conclusion: it.cls ? it.cls.conclusion : '',
+        category: it.cls ? it.cls.category : ''
+      };
+    }
+
+    function buildBugText(it, locs, activeHtml) {
+      if (!isDraftEligible(it) && !(state.qaIncludeEnv && it.cls && it.cls.verdictType === 'env')) {
+        return 'No product bug draft is needed for this conclusion (' + (it.cls ? it.cls.conclusion : 'Pass') + ').';
+      }
+      const b = buildBugData(it, locs, activeHtml);
+      return maskSecrets(
+        'Title: ' + b.title + NL +
+        'Feature / Suite: ' + b.feature + NL +
+        'Scenario: ' + b.scenario + NL +
+        'Environment: ' + b.environment + NL + NL +
+        'Steps to Reproduce:' + NL +
+        b.steps.join(NL) + NL + NL +
+        'Expected Behaviour:' + NL +
+        b.expected + NL + NL +
+        'Actual Behaviour:' + NL + b.actual
+      );
+    }
+
+    function render() {
+      copyBank = [];
+      renderRunMeta();
+      renderKpis();
+      renderProjFilters();
+      renderEng();
+      renderQa();
+      renderMgr();
+      renderArch();
+    }
+
+    function renderRunMeta() {
+      const el = document.getElementById('runMeta');
+      const totalDur = state.suiteDurationMs || state.tests.reduce((a, b) => a + toFiniteNum(b.duration, 0), 0);
+      const retryWaste = state.flaky.reduce((a, b) => a + toFiniteNum(b.retryWaste, 0), 0);
+      const items = [
+        '<span>File: <strong>' + escHtml(state.rawJsonName || 'Report') + '</strong></span>',
+        state.reportName ? '<span>Suite: <strong>' + escHtml(state.reportName) + '</strong></span>' : '',
+        state.pwVersion ? '<span>Playwright: <strong>v' + escHtml(state.pwVersion) + '</strong></span>' : '',
+        state.workers ? '<span>Workers: <strong>' + escHtml(state.workers) + '</strong></span>' : '',
+        '<span>Duration: <strong>' + escHtml(fmtMs(totalDur)) + '</strong></span>',
+        retryWaste > 0 ? '<span>Retry Overhead: <strong>' + escHtml(fmtMs(retryWaste)) + '</strong></span>' : '',
+        '<span>HTML Status: <strong>' + escHtml(state.htmlText ? (state.htmlName || 'Attached') : 'Not attached') + '</strong></span>'
+      ].filter(Boolean);
+      el.innerHTML = '<div class="run-meta-items">' + items.join('') + '</div>';
+    }
+
+    function renderKpis() {
+      const total = toFiniteNum(state.tests.length, 0);
+      const passed = toFiniteNum(state.tests.filter(x => x.isPassed).length, 0);
+      const failed = toFiniteNum(state.tests.filter(x => x.isFailed).length, 0);
+      const flaky = toFiniteNum(state.flaky.length, 0);
+      const known = toFiniteNum(state.tests.filter(x => x.isKnown).length, 0);
+      const skipped = toFiniteNum(state.tests.filter(x => x.isSkipped).length, 0);
+      const pwExpected = passed + known;
+      const expTip = 'Playwright expected total (' + pwExpected + ') includes ' + known + ' known expected failure(s) (test.fail / known tags).';
+      const mkCard = (key, cls, label, val, sub, tip) => {
+        const act = state.kpiCard === key ? ' kpi-active' : '';
+        return '<button type="button" class="kpi ' + cls + act + '" data-kpi="' + key + '" aria-pressed="' + (state.kpiCard === key ? 'true' : 'false') + '"' + (tip ? ' title="' + escHtml(tip) + '"' : '') + '>' +
+          '<small>' + label + '</small><strong>' + val + '</strong>' +
+          (sub ? '<span class="kpi-sub">' + sub + '</span>' : '') +
+          '</button>';
+      };
+      document.getElementById('kpiGrid').innerHTML =
+        mkCard('TOTAL', '', 'Total', total, 'All tests') +
+        mkCard('PASSED', 'k-green', 'Passed', passed, 'Clean passes') +
+        mkCard('FAILED', 'k-red', 'Failed', failed, 'Excl. known & flaky') +
+        mkCard('FLAKY', 'k-purple', 'Flaky', flaky, 'Passed on retry') +
+        mkCard('KNOWN', 'k-blue', 'Known / expected', known, 'Includes test.fail()', expTip) +
+        mkCard('SKIPPED', '', 'Skipped', skipped, 'Not executed');
+    }
+
+    function renderProjFilters() {
+      const el = document.getElementById('projFilterBar');
+      if (state.projects.length <= 1) {
+        el.innerHTML = '';
+        return;
+      }
+      el.innerHTML = ['ALL'].concat(state.projects).map(p =>
+        '<button type="button" class="f-btn' + (state.projFilter === p ? ' active' : '') + '" data-proj="' + escHtml(p) + '">' + (p === 'ALL' ? 'All Browsers' : escHtml(p)) + '</button>'
+      ).join('');
+    }
+
+    function getDisplayedList() {
+      if (state.kpiCard === 'TOTAL') return state.tests;
+      if (state.kpiCard === 'PASSED') return state.tests.filter(x => x.isPassed);
+      if (state.kpiCard === 'FAILED') return state.tests.filter(x => x.isFailed);
+      if (state.kpiCard === 'FLAKY') return state.tests.filter(x => x.isFlaky);
+      if (state.kpiCard === 'KNOWN') return state.tests.filter(x => x.isKnown);
+      if (state.kpiCard === 'SKIPPED') return state.tests.filter(x => x.isSkipped);
+      const q = state.search.toLowerCase();
+      return state.issues.filter(it => {
+        const vt = it.cls ? it.cls.verdictType : 'unknown';
+        const fOk = state.filter === 'ALL' || vt === state.filter;
+        const pOk = state.projFilter === 'ALL' || it.project === state.projFilter;
+        const sOk = !q || (it.title.toLowerCase().indexOf(q) !== -1 || it.file.toLowerCase().indexOf(q) !== -1 || it.errorMsg.toLowerCase().indexOf(q) !== -1 || it.selector.toLowerCase().indexOf(q) !== -1);
+        return fOk && pOk && sOk;
+      });
+    }
+
+    function getItemBadgeInfo(it) {
+      if (it.isPassed) return { cls: 'b-pass', label: 'Passed' };
+      if (it.isSkipped) return { cls: 'b-known', label: 'Skipped' };
+      return { cls: it.cls ? it.cls.badgeClass : 'b-known', label: it.cls ? it.cls.category : 'Issue' };
+    }
+
+    function renderSimpleTestView(it, isPromptOpen) {
+      const inspEl = document.getElementById('inspector');
+      const bi = getItemBadgeInfo(it);
+      const msg = it.isPassed
+        ? ('Passed in ' + fmtMs(it.duration) + '. No diagnosis needed.')
+        : (it.isSkipped
+          ? 'Skipped. No diagnosis needed.'
+          : (isPromptOpen ? 'Click this failed test again in the list to open its full diagnosis.' : 'Select a test to view details.'));
+      inspEl.innerHTML =
+        '<div class="sec">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+            '<strong style="font-size:15px;">' + escHtml(it.title) + '</strong>' +
+            '<span class="badge ' + escHtml(bi.cls) + '">' + escHtml(bi.label) + '</span>' +
+          '</div>' +
+          '<div class="detail-grid">' +
+            '<div class="detail-box"><small>Feature &amp; Scenario</small><p>' + escHtml(it.featureName || 'General') + ' &mdash; ' + escHtml(it.scenarioName || it.title) + '</p></div>' +
+            '<div class="detail-box"><small>File, Duration &amp; Browser</small><p>' + escHtml(it.file) + ':' + escHtml(toFiniteNum(it.line, 1)) + ' &middot; ' + escHtml(fmtMs(it.duration)) + ' &middot; ' + escHtml(it.project) + '</p></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="note">' + escHtml(msg) + '</div>';
+    }
+
+    function renderEng() {
+      const listEl = document.getElementById('failureList');
+      const inspEl = document.getElementById('inspector');
+      const filtered = getDisplayedList();
+      if (!filtered.length) {
+        const emptyMsg = state.kpiCard === 'PASSED' ? 'No passed tests in this report.'
+          : (state.kpiCard === 'FAILED' ? 'No failed tests in this report.'
+            : (state.kpiCard === 'FLAKY' ? 'No flaky tests detected in this report.'
+              : (state.kpiCard === 'KNOWN' ? 'No known / expected failures in this report.'
+                : (state.kpiCard === 'SKIPPED' ? 'No skipped tests in this report.' : 'No failures match this filter.'))));
+        listEl.innerHTML = '<div class="note">' + escHtml(emptyMsg) + '</div>';
+        inspEl.innerHTML = '<div class="note">' + escHtml(emptyMsg) + '</div>';
+        return;
+      }
+      if (!filtered.some(x => x.id === state.selectedId)) {
+        state.selectedId = filtered[0].id;
+        state.selectedAttempt = filtered[0].defaultAttempt || 0;
+      }
+      listEl.innerHTML = filtered.map(it => {
+        const bi = getItemBadgeInfo(it);
+        const sel = it.id === state.selectedId;
+        return '<div class="item-card' + (sel ? ' selected' : '') + '" data-id="' + escHtml(toFiniteNum(it.id, 0)) + '" tabindex="0" role="option" aria-selected="' + (sel ? 'true' : 'false') + '">' +
+          '<div class="item-top"><span class="badge ' + escHtml(bi.cls) + '">' + escHtml(bi.label) + '</span><span style="font-size:11px;color:var(--muted);">' + escHtml(it.project) + '</span></div>' +
+          '<div class="item-title">' + escHtml(it.title) + '</div>' +
+          '<div class="item-meta"><span>' + escHtml(it.file) + ':' + escHtml(toFiniteNum(it.line, 1)) + '</span><span>Attempts: ' + escHtml(toFiniteNum(it.attemptCount, 1)) + '</span><span>' + escHtml(fmtMs(it.duration)) + '</span></div>' +
+        '</div>';
+      }).join('');
+      const active = filtered.find(x => x.id === state.selectedId) || filtered[0];
+      if (active.isPassed || active.isSkipped) {
+        renderSimpleTestView(active, false);
+      } else if (state.kpiCard === 'TOTAL' && state.totalExpandedId !== active.id) {
+        renderSimpleTestView(active, true);
+      } else {
+        renderInspector(active);
+      }
+    }
+
+    // The Playwright HTML report embeds a zip holding the source around each error
+    async function readReportSources(html) {
+      const out = {};
+      const m = String(html).match(/data:application\/zip;base64,([A-Za-z0-9+\/=]+)/);
+      if (!m || typeof DecompressionStream === 'undefined') return out;
+      try {
+        const bin = atob(m[1]);
+        const b = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+        const v = new DataView(b.buffer);
+        let end = b.length - 22;
+        while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+        if (end < 0) return out;
+        let pos = v.getUint32(end + 16, true);
+        for (let n = v.getUint16(end + 10, true); n > 0; n--) {
+          const method = v.getUint16(pos + 10, true);
+          const size = v.getUint32(pos + 20, true);
+          const local = v.getUint32(pos + 42, true);
+          const from = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+          pos += 46 + v.getUint16(pos + 28, true) + v.getUint16(pos + 30, true) + v.getUint16(pos + 32, true);
+          let data = b.subarray(from, from + size);
+          if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+          const json = JSON.parse(new TextDecoder().decode(data));
+          (json.tests || []).forEach(t => (t.results || []).forEach(r => (r.errors || []).forEach(e => {
+            if (e.codeframe && t.location) out[normPath(t.location.file) + ':' + t.location.line] = stripAnsi(e.codeframe);
+          })));
+        }
+      } catch (e) {}
+      return out;
+    }
+
+    // Keep only the lines of one test: from its first line to the matching closing bracket
+    function cutToTest(frame, startLine, failLine) {
+      const rows = [];
+      String(frame || '').split(NL).forEach(l => {
+        const m = l.match(/^[ >]*([0-9]+) [|]( ?)(.*)$/);
+        if (m) rows.push({ no: Number(m[1]), code: m[3] });
+      });
+      const from = rows.findIndex(r => r.no >= startLine);
+      if (from === -1) return null;
+      const indent = rows[from].code.search(/[^ \t]/);
+      const out = [];
+      let complete = false;
+      for (let i = from; i < rows.length; i++) {
+        out.push(rows[i]);
+        const c = rows[i].code;
+        if (i > from && c.search(/[^ \t]/) === indent && c.trim().indexOf('}') === 0 && c.trim().slice(-2) === ');') { complete = true; break; }
+      }
+      return {
+        complete: complete && rows[from].no === startLine,
+        text: maskSecrets(out.map(r => (r.no === failLine ? '> ' : '  ') + String(r.no).padStart(3) + ' | ' + r.code).join(NL))
+      };
+    }
+
+    // Used when the report has no test.step entries: show where the test failed
+    // Optional spec upload: cut this test out of the file the user added
+    function testFromSpec(att, it) {
+      const src = (state.specs || {})[it.file.split('/').pop()];
+      if (!src) return null;
+      const rows = src.split(NL).map((l, i) => (i + 1) + ' | ' + l.split(String.fromCharCode(13)).join(''));
+      const at = att.failAt;
+      let mark = (at && normPath(at.file).endsWith(it.file)) ? at.line : 0;
+      if (!mark) {
+        const hit = normPath(att.stack).split(NL).find(l => l.indexOf(it.file + ':') !== -1);
+        if (hit) mark = parseInt(hit.slice(hit.indexOf(it.file + ':') + it.file.length + 1), 10) || 0;
+      }
+      if (!/(^|[^A-Za-z])(test|it)([.(])/.test(rows[it.line - 1] || '')) return null;
+      const code = cutToTest(rows.join(NL), it.line, mark);
+      return code && code.complete ? code : null;
+    }
+
+    function pickSpecFile(name) {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.ts,.js,.mjs,.cjs';
+      input.addEventListener('change', () => {
+        const f = input.files[0];
+        if (!f) return;
+        if (f.name.replace(/ [(][0-9]+[)](?=[.])/, '') !== name) {
+          showNotice('Please select ' + name + ' (you selected ' + f.name + ').', 'err');
+          return;
+        }
+        const r = new FileReader();
+        r.onload = ev => {
+          hideNotice();
+          state.specs = state.specs || {};
+          state.specs[name] = String(ev.target.result);
+          const t = state.tests.find(x => x.id === state.selectedId);
+          if (t && !testFromSpec(t.attempts[state.selectedAttempt] || t.attempts[0], t)) {
+            showNotice('This test was not found at line ' + t.line + ' of ' + name + '. Use the file version that produced the report.', 'err');
+          }
+          render();
+        };
+        r.readAsText(f);
+      });
+      input.click();
+    }
+
+    function buildFailPoint(att, it) {
+      const at = att.failAt;
+      const first = String(att.errorMsg || '').split(NL)[0];
+      if (!at && !att.snippet && !first) return '<div class="note">No steps recorded in report.</div>';
+      const where = at ? normPath(at.file).split('/').pop() + ':' + toFiniteNum(at.line, 0) : '';
+      const sameFile = at && normPath(at.file).endsWith(it.file);
+      let code = null;
+      if (sameFile) {
+        const full = cutToTest((state.sources || {})[it.file + ':' + it.line], it.line, at.line);
+        code = (full && full.complete) ? full : cutToTest(att.snippet, it.line, at.line);
+      }
+      const spec = (code && code.complete) ? null : testFromSpec(att, it);
+      if (spec) code = spec;
+      const shown = code ? code.text : att.snippet;
+      const specName = it.file.split('/').pop();
+      const ask = (code && code.complete) ? '' : '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0;padding:10px 12px;border:1px solid var(--border);border-left:4px solid var(--amber);border-radius:6px;background:var(--amber-soft);"><span style="font-size:13px;"><strong>Want to see the full test?</strong><br><span style="color:var(--muted);">Add ' + escHtml(specName) + '. It stays in your browser.</span></span><button type="button" class="btn btn-accent btn-sm spec-btn" data-spec="' + escHtml(specName) + '">Add spec file</button></div>';
+      const note = code && !code.complete ? '<div class="note" style="margin-top:8px;">Showing part of the test. Upload the Playwright HTML report or the spec file to see more.</div>' : '';
+      return '<ul class="step-list"><li class="step-fail"><span>Failed' + (where ? ' at ' + escHtml(where) : '') + (first ? ' &mdash; ' + escHtml(first) : '') + '</span></li></ul>' +
+        ask + (shown ? '<pre style="margin-top:8px;white-space:pre;overflow:auto;max-height:420px;">' + escHtml(shown) + '</pre>' : '') + note;
+    }
+
+    function renderInspector(it) {
+      const inspEl = document.getElementById('inspector');
+      const att = it.attempts[state.selectedAttempt] || it.attempts[0] || {
+        errorMsg: it.errorMsg,
+        callLog: it.callLog,
+        steps: it.steps,
+        embeddedHtml: it.embeddedHtml,
+        status: 'failed',
+        retry: 0,
+        duration: it.duration
+      };
+      const activeHtml = att.embeddedHtml || it.embeddedHtml || state.htmlText;
+      const errForLoc = att.errorMsg || it.errorMsg;
+
+      const attItem = (att.errorMsg && att.errorMsg !== it.errorMsg)
+        ? Object.assign({}, it, {
+            errorMsg: att.errorMsg,
+            callLog: att.callLog,
+            selector: att.callLog.selector,
+            steps: att.steps.length ? att.steps : it.steps
+          })
+        : it;
+      const cls = (att.errorMsg && att.errorMsg !== it.errorMsg) ? classifyItem(attItem, activeHtml) : it.cls;
+
+      const showLocSection = (cls.verdictType === 'auto' && cls.category.indexOf('Locator') !== -1);
+      const locs = activeHtml ? suggestLocators(activeHtml, errForLoc) : [];
+      const pageMsgs = extractPageErrors(activeHtml);
+      const pageEvHtml = pageMsgs.length
+        ? '<div class="page-ev"><small>Page showed</small><strong>' + pageMsgs.map(m => escHtml(m)).join(' | ') + '</strong></div>'
+        : '';
+
+      const draftOk = cls.verdictType === 'bug';
+      const bugTxt = buildBugText(attItem, locs, activeHtml);
+      const bugCopyId = draftOk ? regCopy(bugTxt) : -1;
+
+      const attTabsHtml = it.attemptCount > 1
+        ? '<div class="att-tabs">' + it.attempts.map((a, idx) => {
+            const rNum = toFiniteNum(a.retry, 0);
+            return '<button type="button" class="att-btn' + (idx === state.selectedAttempt ? ' active' : '') + '" data-att="' + escHtml(toFiniteNum(idx, 0)) + '">' + (rNum > 0 ? 'Retry #' + escHtml(rNum) : 'Attempt #1') + ' (' + escHtml(a.status) + ')</button>';
+          }).join('') + '</div>'
+        : '';
+
+      const diff = getExpectedActualTexts(attItem, locs);
+      const hasCallLogDiff = !!(att.callLog && att.callLog.expected && att.callLog.received);
+      const diffHtml = (diff.expected && (cls.verdictType === 'bug' || hasCallLogDiff))
+        ? '<div class="sec"><h3>Expected vs. Actual</h3><div class="diff-side"><div class="diff-box diff-exp"><small>Expected</small><p>' + escHtml(diff.expected) + '</p></div><div class="diff-box diff-act"><small>Actual</small><p>' + escHtml(diff.actual) + '</p></div></div></div>'
+        : '';
+
+      let locHtml = '';
+      if (showLocSection) {
+        if (!activeHtml) {
+          locHtml = '<div class="note">Upload page HTML above and click Analyze test results to get alternative Playwright locators.</div>';
+        } else if (!locs.length) {
+          locHtml = '<div class="note">No matching interactive element found in the HTML snapshot.</div>';
+        } else {
+          locHtml = locs.map((l, idx) => {
+            const cid = regCopy(l.rec);
+            const mc = toFiniteNum(l.matchCount, 0);
+            const uTxt = mc === 1 ? 'Matches 1 element' : ('Matches ' + mc + ' elements — verify uniqueness');
+            return '<div class="loc-card">' +
+              '<div class="loc-head"><span><strong>Option ' + escHtml(idx + 1) + '</strong>' + (mc === 1 ? '' : ' &middot; ' + escHtml(uTxt)) + '</span>' +
+              '<button type="button" class="btn btn-sec btn-sm copy-btn" data-copy-id="' + escHtml(cid) + '">Copy Locator</button></div>' +
+              '<code class="loc-code">' + escHtml(l.rec) + '</code>' +
+              (l.alt ? '<div style="font-size:11px;color:var(--muted);margin-top:6px;">Alt: <code>' + escHtml(l.alt) + '</code></div>' : '') +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      const stepsToShow = att.steps.length ? att.steps : it.steps;
+      const stepsHtml = stepsToShow.length
+        ? '<ul class="step-list">' + stepsToShow.map(s => {
+            let row = '<li class="' + (s.failed ? 'step-fail' : 'step-bdd') + '"><span>' + escHtml(maskSecrets(s.title)) + (s.failed ? ' [FAILED]' : '') + '</span><span style="opacity:0.7;">' + escHtml(fmtMs(s.duration)) + '</span></li>';
+            if (s.failed && showLocSection) {
+              const fix = buildSuggestedStepLine(maskSecrets(s.title), locs);
+              if (fix) {
+                const fcid = regCopy(fix.copyText);
+                row += '<li class="step-fix"><span>' + escHtml(fix.label) + '</span><span class="fix-actions"><span class="badge b-dom">' + escHtml(fix.tag) + '</span><button type="button" class="btn btn-sec btn-sm copy-btn" data-copy-id="' + escHtml(fcid) + '">Copy</button></span></li>';
+              }
+            }
+            return row;
+          }).join('') + '</ul>'
+        : buildFailPoint(att, it);
+
+      const bugSecHtml = draftOk
+        ? '<div class="sec"><h3>Bug Description <button type="button" class="btn btn-accent btn-sm copy-btn" data-copy-id="' + escHtml(bugCopyId) + '">Copy Bug Report</button></h3><pre>' + escHtml(bugTxt) + '</pre></div>'
+        : '<div class="sec"><h3>Bug Description</h3><div class="note">' + escHtml(bugTxt) + '</div></div>';
+
+      const activeSelector = (att.callLog && att.callLog.selector) || it.selector;
+      const strictCount = (att.callLog && att.callLog.strictCount) || (it.callLog && it.callLog.strictCount) || 0;
+
+      inspEl.innerHTML =
+        attTabsHtml +
+        '<div class="verdict-bar ' + escHtml(cls.bannerClass) + '">' +
+          '<span>Conclusion: ' + escHtml(cls.conclusion) + '</span>' +
+          '<span>' + escHtml(it.project) + '</span>' +
+        '</div>' +
+        '<div class="sec">' +
+          '<div class="detail-grid">' +
+            '<div class="detail-box"><small>What Failed</small><p><strong>Feature:</strong> ' + escHtml(it.featureName || 'General') + '<br><strong>Scenario:</strong> ' + escHtml(it.scenarioName || it.title) + '<br>' + escHtml(it.file) + ':' + escHtml(toFiniteNum(it.line, 1)) + (activeSelector ? '<br>Selector: <code>' + escHtml(maskSecrets(activeSelector)) + '</code>' : '') + (strictCount ? '<br>Strict Mode Matches: <strong>' + escHtml(strictCount) + ' elements</strong>' : '') + '</p></div>' +
+            '<div class="detail-box"><small>Why It Failed</small><p>' + escHtml(maskSecrets(cls.why)) + '</p>' + pageEvHtml + '</div>' +
+            '<div class="detail-box" style="grid-column:1 / -1;"><small>Recommended Fix</small><p>' + escHtml(maskSecrets(cls.action)) + '</p></div>' +
+          '</div>' +
+        '</div>' +
+        diffHtml +
+        (showLocSection ? '<div class="sec"><h3>Locator Suggestions</h3>' + locHtml + '</div>' : '') +
+        '<div class="sec"><h3>Execution Steps</h3>' + stepsHtml + '</div>' +
+        bugSecHtml;
+    }
+
+    function renderQa() {
+      const el = document.getElementById('tab-qa');
+      const bugList = state.issues.filter(x => isDraftEligible(x));
+      if (!bugList.length) {
+        el.innerHTML = '<div class="note">No application defects detected in this report.</div>';
+        return;
+      }
+      el.innerHTML = '<div class="grid-cards">' + bugList.map(it => {
+        const aHtml = it.embeddedHtml || state.htmlText;
+        const locs = aHtml ? suggestLocators(aHtml, it.errorMsg) : [];
+        const diff = getExpectedActualTexts(it, locs);
+        const diffBox = diff.expected
+          ? '<div class="diff-side" style="margin-bottom:10px;"><div class="diff-box diff-exp"><small>Expected (feature file)</small><p>' + escHtml(diff.expected) + '</p></div><div class="diff-box diff-act"><small>Actual (page)</small><p>' + escHtml(diff.actual) + '</p></div></div>'
+          : '';
+        const txt = buildBugText(it, locs, aHtml);
+        const cid = regCopy(txt);
+        return '<div class="card">' +
+          '<h4><span>' + escHtml(it.title) + '</span><span class="badge ' + escHtml(it.cls.badgeClass) + '">' + escHtml(it.cls.category) + '</span></h4>' +
+          diffBox +
+          '<pre style="margin-bottom:10px;">' + escHtml(txt) + '</pre>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-accent btn-sm qa-copy" data-copy-id="' + escHtml(cid) + '">Copy Bug Report</button></div>' +
+        '</div>';
+      }).join('') + '</div>';
+      el.querySelectorAll('.qa-copy').forEach(b => b.addEventListener('click', () => copyFromBank(Number(b.getAttribute('data-copy-id')), b)));
+    }    function wireQaChk() {
+      const chk = document.getElementById('qaEnvChk');
+      if (chk) chk.addEventListener('change', e => { state.qaIncludeEnv = e.target.checked; renderQa(); });
+    }
+
+    function extractReportName(parsed) {
+      if (!parsed || typeof parsed !== 'object') return '';
+      const cfg = (parsed.config && typeof parsed.config === 'object') ? parsed.config : {};
+      const meta = (cfg.metadata && typeof cfg.metadata === 'object') ? cfg.metadata : {};
+      const pick = v => (typeof v === 'string' && v.trim()) ? v.trim() : '';
+      const direct = pick(meta.appName) || pick(meta.application) || pick(meta.projectName) || pick(meta.project) || pick(meta.name) || pick(parsed.application) || pick(parsed.appName) || pick(parsed.projectName) || pick(parsed.name);
+      if (direct) return maskSecrets(direct);
+      const browserNames = ['chromium', 'mobile-chrome', 'mobile-safari', 'firefox', 'webkit', 'chrome', 'google chrome', 'msedge', 'edge', 'microsoft edge', 'safari', 'mobile chrome', 'mobile safari', 'desktop chrome', 'desktop firefox', 'desktop safari', 'desktop edge'];
+      const projs = [].concat(Array.isArray(cfg.filteredProjects) ? cfg.filteredProjects : [], Array.isArray(cfg.projects) ? cfg.projects : []);
+      const named = [];
+      const seen = new Set();
+      projs.forEach(p => {
+        const nm = (p && typeof p === 'object') ? pick(p.name) : '';
+        if (nm && browserNames.indexOf(nm.toLowerCase()) === -1 && !seen.has(nm)) {
+          seen.add(nm);
+          named.push(nm);
+        }
+      });
+      return named.length === 1 ? maskSecrets(named[0]) : '';
+    }
+
+    function parseMgrSuiteFromFile(file) {
+      let base = normPath(file || '').split('/').pop() || '';
+      base = base.replace(/\.feature\.(spec|test)\.(ts|js|mjs|cjs)$/i, '').replace(/\.(spec|test)\.(ts|js|mjs|cjs)$/i, '').replace(/\.(feature|ts|js|mjs|cjs)$/i, '');
+      return base.replace(/[_-]+/g, ' ').trim() || 'General';
+    }
+
+    function stripMgrTestId(text, testId) {
+      const escRe = testId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return String(text || '')
+        .replace(new RegExp('\\[' + escRe + '\\]\\s*[:\u2013\u2014-]?\\s*', 'g'), ' ')
+        .replace(new RegExp('\\(' + escRe + '\\)\\s*', 'g'), ' ')
+        .replace(new RegExp('\\b' + escRe + '\\b\\s*[:\u2013\u2014-]?\\s*', 'g'), ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function parseMgrIssueParts(it) {
+      const rawTitle = maskSecrets(String((it && it.title) || 'Untitled Test')).trim();
+      const sepIdx = rawTitle.indexOf(' - ');
+      let suite = '';
+      let scenario = rawTitle;
+      if (sepIdx !== -1) {
+        suite = rawTitle.slice(0, sepIdx).trim();
+        scenario = rawTitle.slice(sepIdx + 3).trim();
+      } else {
+        suite = maskSecrets(parseMgrSuiteFromFile(it && it.file));
+      }
+      const idRe = /(?:^|[\s\[(])([A-Z]{2,6}(?:-[A-Z0-9]{1,8})*-\d{1,6})(?=[\s\])\-:,.]|$)/;
+      let testId = '';
+      let m = scenario.match(idRe);
+      if (m) {
+        testId = m[1];
+        scenario = stripMgrTestId(scenario, testId);
+      } else {
+        m = rawTitle.match(idRe);
+        if (m) {
+          testId = m[1];
+          if (suite.indexOf(testId) !== -1) {
+            suite = stripMgrTestId(suite, testId) || maskSecrets(parseMgrSuiteFromFile(it && it.file));
+          }
+          scenario = stripMgrTestId(scenario, testId);
+        }
+      }
+      if (!scenario) scenario = rawTitle;
+      return { testId: testId, scenario: scenario, suite: suite || 'General' };
+    }
+
+    function formatMgrNaturalList(arr) {
+      const list = arr.filter(Boolean);
+      if (!list.length) return '';
+      if (list.length === 1) return list[0];
+      if (list.length === 2) return list[0] + ' and ' + list[1];
+      return list.slice(0, -1).join(', ') + ', and ' + list[list.length - 1];
+    }
+
+    function formatMgrCatList(entries) {
+      const active = entries.filter(e => e.n > 0);
+      if (!active.length) return '';
+      const parts = active.map((e, i) => i === 0 ? (e.n + ' categorized as ' + e.label) : (e.n + ' as ' + e.label));
+      if (parts.length === 1) return parts[0];
+      if (parts.length === 2) return parts[0] + ' and ' + parts[1];
+      return parts.slice(0, -1).join(', ') + ', and ' + parts[parts.length - 1];
+    }
+
+    function buildManagerSummary() {
+      const total = toFiniteNum(state.tests.length, 0);
+      const passed = toFiniteNum(state.tests.filter(x => x.isPassed).length, 0);
+      const failed = toFiniteNum(state.tests.filter(x => x.isFailed).length, 0);
+      const skipped = toFiniteNum(state.tests.filter(x => x.isSkipped).length, 0);
+      const known = toFiniteNum(state.tests.filter(x => x.isKnown).length, 0);
+      const flakyCount = toFiniteNum(state.flaky.length, 0);
+      const executed = passed + failed + flakyCount + known;
+      const passRateStr = executed > 0 ? (Math.round(((passed + flakyCount) / executed) * 100) + '% (' + (passed + flakyCount) + '/' + executed + ' executed)') : 'N/A (0 executed)';
+
+      const bugItems = state.issues.filter(x => isDraftEligible(x));
+      const testDataItems = state.issues.filter(x => x.cls && x.cls.verdictType === 'testdata');
+      const autoItems = state.issues.filter(x => x.cls && x.cls.verdictType === 'auto');
+      const envItems = state.issues.filter(x => x.cls && x.cls.verdictType === 'env');
+      const unknownItems = state.issues.filter(x => x.cls && x.cls.verdictType === 'unknown');
+
+      const bugCount = toFiniteNum(bugItems.length, 0);
+      const testDataCount = toFiniteNum(testDataItems.length, 0);
+      const autoCount = toFiniteNum(autoItems.length, 0);
+      const envCount = toFiniteNum(envItems.length, 0);
+      const unknownCount = toFiniteNum(unknownItems.length, 0);
+      const needsAttention = testDataCount + bugCount + autoCount + envCount + unknownCount + flakyCount;
+      const appName = maskSecrets(state.reportName || 'test');
+
+      const catEntries = [
+        { n: testDataCount, label: 'Test Data' },
+        { n: bugCount, label: 'Suspected Application Bugs' },
+        { n: autoCount, label: 'Automation issues (locator, hook, script, or timing)' },
+        { n: envCount, label: 'Environment / Auth issues' },
+        { n: unknownCount, label: 'Needs Triage' },
+        { n: flakyCount, label: 'Flaky retries' }
+      ];
+
+      const tcWord = total === 1 ? 'test case' : 'test cases';
+      const p1BasePlain = 'The ' + appName + ' execution completed with ' + total + ' ' + tcWord + ' in the report. ' + passed + ' passed, ' + failed + ' failed, ' + known + ' known/expected, and ' + skipped + ' were skipped.';
+      const p1BaseHtml = 'The ' + escHtml(appName) + ' execution completed with ' + escHtml(String(total)) + ' ' + escHtml(tcWord) + ' in the report. ' + escHtml(String(passed)) + ' passed, ' + escHtml(String(failed)) + ' failed, ' + escHtml(String(known)) + ' known/expected, and ' + escHtml(String(skipped)) + ' were skipped.';
+
+      let attnPlain = '';
+      let attnHtml = '';
+      if (failed === 0 && needsAttention === 0) {
+        attnPlain = 'No tests failed and no test cases need attention.';
+        attnHtml = escHtml(attnPlain);
+      } else {
+        const attnWord = needsAttention === 1 ? 'test case needs' : 'test cases need';
+        const pre = failed === 0 ? 'No tests failed. ' : '';
+        attnPlain = pre + needsAttention + ' ' + attnWord + ' attention: ' + formatMgrCatList(catEntries) + '.';
+        attnHtml = escHtml(pre) + escHtml(String(needsAttention)) + ' ' + escHtml(attnWord) + ' attention: ' + formatMgrCatList(catEntries.map(e => ({ n: escHtml(String(e.n)), label: escHtml(e.label) }))) + '.';
+      }
+
+      const p1Plain = p1BasePlain + ' ' + attnPlain;
+      const p1Html = p1BaseHtml + ' ' + attnHtml;
+      const p2Plain = bugCount > 0 ? ('The ' + bugCount + ' ' + (bugCount === 1 ? 'application-related issue requires' : 'application-related issues require') + ' further investigation and validation before release approval.') : '';
+      const p2Html = p2Plain ? escHtml(p2Plain) : '';
+
+      const findings = [
+        { label: 'Total tests in report', val: String(total), always: true },
+        { label: 'Executed pass rate', val: passRateStr, always: true },
+        { label: 'Test Data issues', val: String(testDataCount), show: testDataCount > 0 },
+        { label: 'Suspected Application Bugs', val: String(bugCount), show: bugCount > 0 },
+        { label: 'Automation issues (locator, hook, script, timing)', val: String(autoCount), show: autoCount > 0 },
+        { label: 'Environment / Auth issues', val: String(envCount), show: envCount > 0 },
+        { label: 'Needs Triage (unclassified)', val: String(unknownCount), show: unknownCount > 0 },
+        { label: 'Known / Expected failures', val: String(known), show: known > 0 },
+        { label: 'Flaky retries', val: flakyCount > 0 ? String(flakyCount) : 'None detected', always: true }
+      ].filter(r => r.always || r.show);
+
+      const appIssueParts = bugItems.map(it => parseMgrIssueParts(it));
+      const appIssuesPlain = appIssueParts.map(p => p.testId ? (p.testId + ': ' + p.scenario + ' (' + p.suite + ').') : (p.scenario + ' (' + p.suite + ').'));
+      const appIssuesHtml = appIssueParts.map(p => p.testId ? ('<strong>' + escHtml(p.testId) + '</strong>: ' + escHtml(p.scenario) + ' (' + escHtml(p.suite) + ').') : (escHtml(p.scenario) + ' (' + escHtml(p.suite) + ').'));
+
+      let tdPlain = '';
+      let tdHtml = '';
+      if (testDataCount > 0) {
+        const tdSuites = [];
+        const tdSuiteSeen = new Set();
+        const tdScens = [];
+        const tdScenSeen = new Set();
+        testDataItems.forEach(it => {
+          const p = parseMgrIssueParts(it);
+          if (p.suite && !tdSuiteSeen.has(p.suite)) { tdSuiteSeen.add(p.suite); tdSuites.push(p.suite); }
+          if (p.scenario && !tdScenSeen.has(p.scenario)) { tdScenSeen.add(p.scenario); tdScens.push(p.scenario); }
+        });
+        const hasMore = tdScens.length > 7;
+        const shown = tdScens.slice(0, 7);
+        const suitePlain = formatMgrNaturalList(tdSuites);
+        const suiteHtml = formatMgrNaturalList(tdSuites.map(escHtml));
+        const scenPlain = hasMore ? (shown.join(', ') + ', and others') : formatMgrNaturalList(shown);
+        const scenHtml = hasMore ? (shown.map(escHtml).join(', ') + ', and others') : formatMgrNaturalList(shown.map(escHtml));
+        const oneTd = testDataCount === 1;
+        const oneSc = tdScens.length === 1 && !hasMore;
+        tdPlain = testDataCount + ' ' + (oneTd ? 'test was' : 'tests were') + ' categorized under Test Data ' + (tdSuites.length === 1 ? 'in ' : 'across ') + suitePlain + '. ' + (oneSc ? 'This includes ' : 'These include ') + scenPlain + '.';
+        tdHtml = escHtml(String(testDataCount)) + ' ' + (oneTd ? 'test was' : 'tests were') + ' categorized under Test Data ' + (tdSuites.length === 1 ? 'in ' : 'across ') + suiteHtml + '. ' + (oneSc ? 'This includes ' : 'These include ') + scenHtml + '.';
+      }
+
+      const relRecs = [];
+      if (bugCount > 0) relRecs.push('The ' + bugCount + ' ' + (bugCount === 1 ? 'application-related issue' : 'application-related issues') + ' should be investigated and validated before the final release decision.');
+      if (unknownCount > 0) relRecs.push('The ' + unknownCount + ' unclassified ' + (unknownCount === 1 ? 'failure' : 'failures') + ' should be triaged manually.');
+      if (testDataCount > 0) relRecs.push('The ' + testDataCount + ' ' + (testDataCount === 1 ? 'Test Data failure' : 'Test Data failures') + ' should ' + (bugCount > 0 ? 'also ' : '') + 'be reviewed to determine whether they are caused by test data configuration or other test execution dependencies.');
+      if (!relRecs.length) relRecs.push('No failures need attention in this report.');
+
+      const hasIssuesForOverall = (bugCount > 0 || failed > 0);
+      const overall = hasIssuesForOverall
+        ? 'Further review is required before release approval.'
+        : 'No issues found in this report. Release approval is a human decision.';
+
+      const lines = ['Manager Summary', '', p1Plain];
+      if (p2Plain) lines.push('', p2Plain);
+      lines.push('', 'Key Findings:');
+      findings.forEach(f => lines.push('- ' + f.label + ': ' + f.val));
+      if (appIssuesPlain.length) {
+        lines.push('', 'Application Issues Requiring Review:');
+        appIssuesPlain.forEach((t, i) => lines.push((i + 1) + '. ' + t));
+      }
+      if (tdPlain) lines.push('', 'Recurring Test Data Issues:', tdPlain);
+      lines.push('', 'Release Recommendation:');
+      relRecs.forEach(r => lines.push('- ' + r));
+      lines.push('', 'Overall Assessment:', overall);
+      const plainText = lines.join(NL);
+
+      const htmlParts = ['<p>' + p1Html + '</p>'];
+      if (p2Html) htmlParts.push('<p>' + p2Html + '</p>');
+      htmlParts.push('<div><div class="mgr-sum-sub">Key Findings</div><ul class="mgr-sum-list">' + findings.map(f => '<li>' + escHtml(f.label) + ': <strong>' + escHtml(f.val) + '</strong></li>').join('') + '</ul></div>');
+      if (appIssuesHtml.length) htmlParts.push('<div><div class="mgr-sum-sub">Application Issues Requiring Review</div><ol class="mgr-sum-list">' + appIssuesHtml.map(t => '<li>' + t + '</li>').join('') + '</ol></div>');
+      if (tdHtml) htmlParts.push('<div><div class="mgr-sum-sub">Recurring Test Data Issues</div><p>' + tdHtml + '</p></div>');
+      htmlParts.push('<div class="mgr-sum-box"><div class="mgr-sum-sub">Release Recommendation</div>' + relRecs.map(r => '<p>' + escHtml(r) + '</p>').join('') + '</div>');
+      htmlParts.push('<div class="mgr-sum-box mgr-sum-assess' + (hasIssuesForOverall ? '' : ' clean') + '"><div class="mgr-sum-sub">Overall Assessment</div><p>' + escHtml(overall) + '</p></div>');
+
+      return { plainText: plainText, bodyHtml: htmlParts.join('') };
+    }
+
+    function renderMgr() {
+      const el = document.getElementById('tab-mgr');
+      const sum = buildManagerSummary();
+      const mgrCopyId = regCopy(sum.plainText);
+      const cats = {};
+      state.issues.filter(x => !x.isKnown).forEach(i => {
+        cats[i.cls.category] = (cats[i.cls.category] || 0) + 1;
+      });
+      const maxCat = Math.max(1, ...Object.values(cats));
+      const catBars = Object.keys(cats).map(k =>
+        '<div class="bar-row"><div class="bar-lbl"><span>' + escHtml(k) + '</span><strong>' + escHtml(toFiniteNum(cats[k], 0)) + '</strong></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round((toFiniteNum(cats[k], 0) / maxCat) * 100) + '%"></div></div></div>'
+      ).join('') || '<div class="note">No failures recorded.</div>';
+
+      const grpHtml = state.groups.map(g =>
+        '<div class="note" style="margin-bottom:8px;"><strong>' + escHtml(toFiniteNum(g.items.length, 0)) + ' test(s)</strong> &middot; ' + escHtml(g.cls.category) + '<br><span>' + g.items.map(i => escHtml(i.title)).join(', ') + '</span></div>'
+      ).join('') || '<div class="note">No recurring failures.</div>';
+
+      const flakyHtml = state.flaky.length
+        ? state.flaky.map(f => '<div class="note" style="margin-bottom:8px;"><strong>' + escHtml(f.title) + '</strong> (' + escHtml(f.project) + ') &mdash; ' + escHtml(toFiniteNum(f.attemptCount, 1)) + ' attempts, retry cost ' + escHtml(fmtMs(f.retryWaste)) + '<br>' + escHtml(f.signature) + '</div>').join('')
+        : '<div class="note">No flaky retries detected.</div>';
+
+      const sumCard = '<div class="card mgr-sum-card"><div class="mgr-sum-head"><h4>Manager Summary</h4><div class="mgr-sum-actions"><button type="button" class="btn btn-accent btn-sm" id="mgrCopyBtn" data-copy-id="' + toFiniteNum(mgrCopyId, 0) + '">Copy Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrCsvBtn">Export CSV</button></div></div><div class="mgr-sum-body">' + sum.bodyHtml + '</div></div>';
+      el.innerHTML = sumCard + '<div class="grid-cards"><div class="card"><h4>Failure Breakdown</h4>' + catBars + '</div><div class="card"><h4>Recurring Issues</h4>' + grpHtml + '</div><div class="card"><h4>Flaky Tests</h4>' + flakyHtml + '</div></div>';
+
+      document.getElementById('mgrCopyBtn').addEventListener('click', function () {
+        copyFromBank(Number(this.getAttribute('data-copy-id')), this);
+      });
+      document.getElementById('mgrCsvBtn').addEventListener('click', () => {
+        const rows = ['Title,Browser,File,Category,Conclusion,RaiseBug,DurationMs,Attempts'];
+        state.issues.forEach(i => rows.push([
+          DQ + maskSecrets(i.title).split(DQ).join(SQ) + DQ,
+          DQ + maskSecrets(i.project).split(DQ).join(SQ) + DQ,
+          DQ + maskSecrets(i.file).split(DQ).join(SQ) + DQ,
+          DQ + i.cls.category + DQ,
+          DQ + i.cls.conclusion + DQ,
+          i.cls.shouldRaiseBug,
+          toFiniteNum(i.duration, 0),
+          toFiniteNum(i.attemptCount, 1)
+        ].join(',')));
+        downloadText('testingsatya-summary.csv', rows.join(NL), 'text/csv');
+      });
+    }
+
+    function renderArch() {
+      const el = document.getElementById('tab-arch');
+      const totalTests = toFiniteNum(state.tests.length, 0);
+      const passedTests = toFiniteNum(state.tests.filter(x => x.isPassed).length, 0);
+      const failedTests = toFiniteNum(state.tests.filter(x => x.isFailed).length, 0);
+      const flakyLen = toFiniteNum(state.flaky.length, 0);
+      const knownLen = toFiniteNum(state.tests.filter(x => x.isKnown).length, 0);
+      const executed = passedTests + failedTests + flakyLen + knownLen;
+      const cleanPassPct = executed > 0 ? Math.round((passedTests / executed) * 100) : null;
+
+      const bugCnt = toFiniteNum(state.issues.filter(x => x.cls && x.cls.verdictType === 'bug').length, 0);
+      const activeIssueCnt = toFiniteNum(state.issues.filter(x => !x.isKnown).length, 0);
+      const locCnt = toFiniteNum(state.issues.filter(x => x.cls.category.indexOf('Locator') !== -1).length, 0);
+      const dataCnt = toFiniteNum(state.issues.filter(x => x.cls.category === 'Test Data').length, 0);
+      const timeCnt = toFiniteNum(state.issues.filter(x => x.cls.category.indexOf('Timing') !== -1).length, 0);
+      const hookCnt = toFiniteNum(state.issues.filter(x => x.cls.category.indexOf('Hook') !== -1).length, 0);
+      const scriptCnt = toFiniteNum(state.issues.filter(x => x.cls.category === 'Automation Script Error').length, 0);
+      const maintIssues = locCnt + dataCnt + timeCnt + hookCnt + scriptCnt + flakyLen;
+      const maintShareTxt = activeIssueCnt > 0
+        ? (Math.round((maintIssues / activeIssueCnt) * 100) + '% (' + maintIssues + '/' + activeIssueCnt + ' active issues)')
+        : 'N/A (0 active issues)';
+
+      let relClass = 'rel-go';
+      let relMsg = 'Suite Health: Clean — 0 unexpected failures.';
+      if (bugCnt > 0 || failedTests > 0) {
+        relClass = bugCnt > 0 ? 'rel-hold' : 'rel-warn';
+        relMsg = bugCnt > 0
+          ? ('Suite Health: Attention Needed — ' + bugCnt + ' suspected product bug(s), ' + failedTests + ' failing test(s).')
+          : ('Suite Health: Review Required — ' + failedTests + ' failing test(s) (automation/env/triage).');
+      } else if (flakyLen > 0) {
+        relClass = 'rel-warn';
+        relMsg = 'Suite Health: Passed with Flakiness — ' + flakyLen + ' test(s) passed on retry.';
+      }
+
+      const browsers = {};
+      state.tests.forEach(t => {
+        if (!browsers[t.project]) browsers[t.project] = { pass: 0, fail: 0, flaky: 0, known: 0, skip: 0 };
+        if (t.isPassed) browsers[t.project].pass++;
+        else if (t.isFlaky) browsers[t.project].flaky++;
+        else if (t.isKnown) browsers[t.project].known++;
+        else if (t.isSkipped) browsers[t.project].skip++;
+        else if (t.isFailed) browsers[t.project].fail++;
+      });
+      const bRows = Object.keys(browsers).map(b => {
+        const d = browsers[b];
+        const tot = d.pass + d.fail + d.flaky + d.known;
+        return '<div class="bar-row"><div class="bar-lbl"><span>' + escHtml(b) + '</span><span>Pass: ' + escHtml(d.pass) + ' | Fail: ' + escHtml(d.fail) + ' | Flaky: ' + escHtml(d.flaky) + ' | Known: ' + escHtml(d.known) + ' | Skip: ' + escHtml(d.skip) + '</span></div>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + (tot ? Math.round(((d.pass + d.flaky) / tot) * 100) : 0) + '%"></div></div></div>';
+      }).join('');
+
+      const files = {};
+      state.issues.filter(x => !x.isKnown).forEach(i => { files[i.file] = (files[i.file] || 0) + 1; });
+      const maxF = Math.max(1, ...Object.values(files));
+      const fRows = Object.keys(files).map(f =>
+        '<div class="bar-row"><div class="bar-lbl"><span>' + escHtml(f) + '</span><strong>' + escHtml(toFiniteNum(files[f], 0)) + ' issue(s)</strong></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="background:var(--amber);width:' + Math.round((toFiniteNum(files[f], 0) / maxF) * 100) + '%"></div></div></div>'
+      ).join('') || '<div class="note">No failing files.</div>';
+
+      const recs = [];
+      if (locCnt > 0) recs.push('Use role/label/test-id locators (getByRole / getByLabel / getByTestId) to fix ' + locCnt + ' selector failure(s).');
+      if (hookCnt > 0) recs.push('Stabilize beforeEach/afterEach hooks or fixtures for ' + hookCnt + ' setup/teardown issue(s).');
+      if (scriptCnt > 0) recs.push('Fix ' + scriptCnt + ' test script runtime/import error(s).');
+      if (dataCnt > 0) recs.push('Generate isolated/unique test data per run to prevent ' + dataCnt + ' duplicate test-data failure(s).');
+      if (timeCnt > 0 || flakyLen > 0) recs.push('Replace transient waits with web-first assertions for ' + (timeCnt + flakyLen) + ' test(s).');
+      if (!recs.length) recs.push('No locator, hook, script, or synchronization maintenance debt detected.');
+
+      el.innerHTML =
+        '<div class="release-box ' + relClass + '">' +
+          '<div><strong>' + escHtml(relMsg) + '</strong></div>' +
+          '<div style="font-size:12px;color:var(--muted);">Pass Rate: <strong>' + (cleanPassPct !== null ? escHtml(cleanPassPct + '%') : 'N/A') + '</strong> (' + escHtml(passedTests) + '/' + escHtml(executed) + ' executed; ' + escHtml(totalTests) + ' total)</div>' +
+        '</div>' +
+        '<div class="grid-cards">' +
+          '<div class="card">' +
+            '<h4>Maintenance Share</h4>' +
+            '<p style="font-size:22px;font-weight:700;color:var(--amber);margin-bottom:6px;">' + escHtml(maintShareTxt) + '</p>' +
+            '<p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Active failures caused by locators, hooks, script errors, test data, timing, or flakiness rather than application defects.</p>' +
+            recs.map(r => '<div class="note" style="margin-bottom:6px;">' + escHtml(r) + '</div>').join('') +
+          '</div>' +
+          '<div class="card"><h4>Browser Matrix</h4>' + bRows + '</div>' +
+          '<div class="card"><h4>Failing Files</h4>' + fRows + '</div>' +
+        '</div>';
+    }
+
+    function loadSample() {
+      const loginHtml = '<html><body><main><form id=login-form><label for=email>Work Email</label><input id=email type=email placeholder=name@company.com><label for=pwd>Password</label><input id=pwd type=password><button id=signin-btn data-testid=login-submit type=submit class=btn-primary>Sign In</button></form></main></body></html>';
+      const cartHtml = '<html><body><div class=cart_list data-test=cart-list><div class=cart_item data-test=inventory-item><div class=inventory_item_name data-test=inventory-item-name>Sauce Labs Backpack</div><button data-test=remove-sauce-labs-backpack>Remove</button></div><div class=cart_item data-test=inventory-item><div class=inventory_item_name data-test=inventory-item-name>Sauce Labs Bike Light</div><button data-test=remove-sauce-labs-bike-light>Remove</button></div></div></body></html>';
+      const doneHtml = '<html><body><div id=checkout_complete_container><h2 class=complete-header data-test=complete-header>Thank you for your order!</h2></div></body></html>';
+      const sample = {
+        config: { version: '1.58.0', workers: 4, filteredProjects: [{ use: { testIdAttribute: 'data-testid' } }] },
+        stats: { duration: 41250 },
+        suites: [
+          {
+            title: 'features/Authentication.feature.spec.js',
+            file: 'features/Authentication.feature.spec.js',
+            suites: [{
+              title: 'Authentication',
+              file: 'features/Authentication.feature.spec.js',
+              specs: [{
+                title: 'User can login with valid credentials',
+                file: 'features/Authentication.feature.spec.js',
+                line: 18,
+                tags: ['@P0', '@smoke'],
+                tests: [{
+                  projectName: 'chromium',
+                  expectedStatus: 'passed',
+                  status: 'unexpected',
+                  results: [{
+                    retry: 0,
+                    status: 'failed',
+                    duration: 15180,
+                    attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(loginHtml) }],
+                    steps: [
+                      { title: 'Given the user is on the login page', duration: 620 },
+                      { title: 'When I type password ' + DQ + 'SuperSecret123' + DQ, duration: 210 },
+                      { title: 'And the user clicks ' + DQ + 'Login' + DQ + ' button', duration: 14250, error: { message: 'Locator failed' } }
+                    ],
+                    error: { message: 'TimeoutError: locator.click: Timeout 15000ms exceeded.' + NL + 'waiting for locator(' + SQ + 'button:has-text(' + DQ + 'Login' + DQ + ')' + SQ + ')' }
+                  }]
+                }]
+              }]
+            }]
+          },
+          {
+            title: 'features/Cart.feature.spec.js',
+            file: 'features/Cart.feature.spec.js',
+            suites: [{
+              title: 'Shopping cart',
+              file: 'features/Cart.feature.spec.js',
+              specs: [
+                {
+                  title: 'Remove a product from the cart',
+                  file: 'features/Cart.feature.spec.js',
+                  line: 15,
+                  tags: ['@P1', '@cart'],
+                  tests: [{
+                    projectName: 'chromium',
+                    expectedStatus: 'passed',
+                    status: 'unexpected',
+                    results: [{
+                      retry: 0,
+                      status: 'failed',
+                      duration: 12650,
+                      attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(cartHtml) }],
+                      steps: [
+                        { title: 'When the user adds ' + DQ + 'Sauce Labs Backpack' + DQ + ' to the cart', duration: 420 },
+                        { title: 'And the user opens the cart', duration: 240 },
+                        { title: 'And the user removes ' + DQ + 'Sauce Labs Backpack' + DQ + ' from the cart', duration: 10025, error: { message: 'Locator not found' } }
+                      ],
+                      error: { message: 'TimeoutError: locator.click: Timeout 15000ms exceeded.' + NL + 'waiting for getByTestId(' + SQ + 'inventory-Piece' + SQ + ').filter({ has: getByText(' + SQ + 'Sauce Labs Backpack' + SQ + ', { exact: true }) }).getByRole(' + SQ + 'button' + SQ + ', { name: ' + SQ + 'Remove' + SQ + ' })' }
+                    }]
+                  }]
+                },
+                {
+                  title: 'Remove item updates cart counter smoothly',
+                  file: 'features/Cart.feature.spec.js',
+                  line: 68,
+                  tags: ['@regression'],
+                  tests: [{
+                    projectName: 'webkit',
+                    expectedStatus: 'passed',
+                    status: 'flaky',
+                    results: [
+                      {
+                        retry: 0,
+                        status: 'failed',
+                        duration: 7100,
+                        steps: [{ title: 'When the user clicks Remove button during drawer animation', duration: 7100, error: { message: 'Timeout' } }],
+                        error: { message: 'TimeoutError: expect(cartBadge).toHaveCount(0) timed out on first attempt' }
+                      },
+                      { retry: 1, status: 'passed', duration: 1640 }
+                    ]
+                  }]
+                }
+              ]
+            }]
+          },
+          {
+            title: 'features/UserTypes.feature.spec.js',
+            file: 'features/UserTypes.feature.spec.js',
+            suites: [{
+              title: 'Account types',
+              file: 'features/UserTypes.feature.spec.js',
+              suites: [{
+                title: 'Every account type can place an order',
+                file: 'features/UserTypes.feature.spec.js',
+                specs: [
+                  {
+                    title: 'Example #1: standard user',
+                    file: 'features/UserTypes.feature.spec.js',
+                    line: 42,
+                    tags: ['@P1', '@users'],
+                    tests: [{
+                      projectName: 'chromium',
+                      expectedStatus: 'passed',
+                      status: 'unexpected',
+                      results: [{
+                        retry: 0,
+                        status: 'failed',
+                        duration: 12880,
+                        attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(doneHtml) }],
+                        steps: [
+                          { title: 'Given the user is on the login page', duration: 500 },
+                          { title: 'When the user logs in as the ' + DQ + 'standard_user' + DQ + ' user', duration: 320 },
+                          { title: 'Then the order confirmation says ' + DQ + 'Thanking you for your order!' + DQ, duration: 10021, error: { message: 'Heading not visible' } }
+                        ],
+                        error: { message: 'Error: expect(locator).toBeVisible() failed' + NL + 'Locator: getByRole(' + SQ + 'heading' + SQ + ', { name: ' + SQ + 'Thanking you for your order!' + SQ + ' })' + NL + 'Expected: visible' }
+                      }]
+                    }]
+                  },
+                  {
+                    title: 'Example #4: problem user',
+                    file: 'features/UserTypes.feature.spec.js',
+                    line: 69,
+                    tags: ['@known'],
+                    tests: [{
+                      projectName: 'chromium',
+                      expectedStatus: 'failed',
+                      status: 'expected',
+                      results: [{
+                        retry: 0,
+                        status: 'failed',
+                        duration: 17290,
+                        error: { message: 'TimeoutError: waiting for getByRole(' + SQ + 'button' + SQ + ', { name: ' + SQ + 'Finish' + SQ + ' })' }
+                      }]
+                    }]
+                  }
+                ]
+              }]
+            }]
+          },
+          {
+            title: 'features/Shipping.feature.spec.js',
+            file: 'features/Shipping.feature.spec.js',
+            suites: [{
+              title: 'Shipping rates',
+              file: 'features/Shipping.feature.spec.js',
+              specs: [
+                {
+                  title: 'Shipping rate API loads live carrier quotes',
+                  file: 'features/Shipping.feature.spec.js',
+                  line: 15,
+                  tags: ['@smoke'],
+                  tests: [{
+                    projectName: 'chromium',
+                    expectedStatus: 'passed',
+                    status: 'unexpected',
+                    results: [{
+                      retry: 0,
+                      status: 'failed',
+                      duration: 2340,
+                      steps: [{ title: 'When the user navigates to /shipping', duration: 2340, error: { message: 'Network' } }],
+                      error: { message: 'Error: page.goto: net::ERR_CONNECTION_REFUSED at https://staging-rates.internal/quote (status 503)' }
+                    }]
+                  }]
+                },
+                {
+                  title: 'Catalog search returns matching products',
+                  file: 'features/Shipping.feature.spec.js',
+                  line: 35,
+                  tags: ['@smoke'],
+                  tests: [
+                    { projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ retry: 0, status: 'passed', duration: 920 }] },
+                    { projectName: 'firefox', expectedStatus: 'passed', status: 'expected', results: [{ retry: 0, status: 'passed', duration: 1150 }] }
+                  ]
+                }
+              ]
+            }]
+          }
+        ]
+      };
+      state.rawJson = JSON.stringify(sample);
+      state.rawJsonName = 'testingsatya-sample-report.json';
+      state.htmlText = loginHtml;
+      state.htmlName = 'sample-login-page.html';
+      clearCaches();
+      setJsonUploadDisabled(true);
+      setHtmlUploadDisabled(true);
+      updateClearBtn();
+      document.getElementById('htmlStatus').textContent = 'Ready: sample-login-page.html';
+      runAnalysis();
+    }
+
+    function readJsonFile(f) {
+      if (!f || state.rawJson) return;
+      hideNotice();
+      const r = new FileReader();
+      r.onload = ev => {
+        state.rawJson = ev.target.result;
+        state.rawJsonName = f.name;
+        setJsonUploadDisabled(true);
+        updateClearBtn();
+        document.getElementById('jsonStatus').textContent = 'Ready: ' + f.name + ' (click Analyze test results)';
+        showNotice('Uploaded ' + f.name + '. Now Click on Analyze test results to inspect.', 'info');
+      };
+      r.readAsText(f);
+    }
+
+    function readHtmlFile(f) {
+      if (!f || state.htmlText) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        state.htmlText = ev.target.result;
+        state.htmlName = f.name;
+        const loaded = state;
+        readReportSources(loaded.htmlText).then(src => {
+          loaded.sources = src;
+          if (loaded === state && state.issues.length) render();
+        });
+        clearCaches();
+        setHtmlUploadDisabled(true);
+        updateClearBtn();
+        document.getElementById('htmlStatus').textContent = 'Ready: ' + f.name;
+        if (state.issues.length) {
+          reclassifyAll();
+          render();
+        }
+      };
+      r.readAsText(f);
+    }
+
+    function wireDrop(boxId, onFile, isBlockedFn) {
+      const box = document.getElementById(boxId);
+      box.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (isBlockedFn && isBlockedFn()) return;
+        box.classList.add('drag');
+      });
+      box.addEventListener('dragleave', () => box.classList.remove('drag'));
+      box.addEventListener('drop', e => {
+        e.preventDefault();
+        box.classList.remove('drag');
+        if (isBlockedFn && isBlockedFn()) return;
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) onFile(f);
+      });
+    }
+
+    const SUN_ICON = "<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='4'></circle><path d='M12 2v2'></path><path d='M12 20v2'></path><path d='m4.93 4.93 1.41 1.41'></path><path d='m17.66 17.66 1.41 1.41'></path><path d='M2 12h2'></path><path d='M20 12h2'></path><path d='m6.34 17.66-1.41 1.41'></path><path d='m19.07 4.93-1.41 1.41'></path></svg>";
+    const MOON_ICON = "<svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z'></path></svg>";
+
+    function applyTheme(mode) {
+      const isLight = mode === 'light';
+      document.body.classList.toggle('light', isLight);
+      const tb = document.getElementById('themeBtn');
+      const lbl = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+      tb.innerHTML = isLight ? MOON_ICON : SUN_ICON;
+      tb.setAttribute('aria-label', lbl);
+      tb.setAttribute('title', lbl);
+      try { localStorage.setItem('ghanta_theme', mode); } catch (e) {}
+    }
+
+    try {
+      if (localStorage.getItem('ghanta_theme') === 'light') applyTheme('light');
+    } catch (e) {}
+
+    document.getElementById('themeBtn').addEventListener('click', () => applyTheme(document.body.classList.contains('light') ? 'dark' : 'light'));
+    document.getElementById('whoBtn').addEventListener('click', openWho);
+    document.getElementById('whoCloseBtn').addEventListener('click', closeWho);
+    document.getElementById('whoModal').addEventListener('click', e => { if (e.target === document.getElementById('whoModal')) closeWho(); });
+    document.getElementById('howtoBtn').addEventListener('click', openHowto);
+    document.getElementById('howtoCloseBtn').addEventListener('click', closeHowto);
+    document.getElementById('howtoModal').addEventListener('click', e => { if (e.target === document.getElementById('howtoModal')) closeHowto(); });
+    document.getElementById('howtoCopyCliBtn').addEventListener('click', () => {
+      copyTextValue(document.getElementById('howtoCliCode').textContent, document.getElementById('howtoCopyCliBtn'));
+    });
+    document.getElementById('howtoCopyBtn').addEventListener('click', () => {
+      copyTextValue(document.getElementById('howtoCfgCode').textContent, document.getElementById('howtoCopyBtn'));
+    });
+    document.getElementById('noticeClose').addEventListener('click', hideNotice);
+
+    wireDrop('jsonDropBox', readJsonFile, () => !!state.rawJson);
+    wireDrop('htmlDropBox', readHtmlFile, () => !!state.htmlText);
+
+    document.getElementById('uploadJsonBtn').addEventListener('click', () => { if (!state.rawJson) document.getElementById('jsonFile').click(); });
+    document.getElementById('emptyUploadBtn').addEventListener('click', () => { if (!state.rawJson) document.getElementById('jsonFile').click(); });
+    document.getElementById('uploadHtmlBtn').addEventListener('click', () => { if (!state.htmlText) document.getElementById('htmlFile').click(); });
+    document.getElementById('jsonFile').addEventListener('change', e => readJsonFile(e.target.files[0]));
+    document.getElementById('htmlFile').addEventListener('change', e => readHtmlFile(e.target.files[0]));
+    document.getElementById('analyseBtn').addEventListener('click', runAnalysis);
+    document.getElementById('emptyAnalyseBtn').addEventListener('click', runAnalysis);
+    document.getElementById('loadSampleBtn').addEventListener('click', loadSample);
+    document.getElementById('emptySampleBtn').addEventListener('click', loadSample);
+    document.getElementById('clearBtn').addEventListener('click', clearAll);
+
+    document.getElementById('kpiGrid').addEventListener('click', e => {
+      const card = e.target.closest('.kpi[data-kpi]');
+      if (!card) return;
+      const key = card.getAttribute('data-kpi');
+      state.kpiCard = state.kpiCard === key ? null : key;
+      state.totalExpandedId = null;
+      setActiveTab('eng');
+      renderKpis();
+      renderEng();
+      if (window.innerWidth < 900) document.getElementById('failureList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    document.getElementById('tabs').addEventListener('click', e => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      setActiveTab(btn.getAttribute('data-tab'));
+    });
+
+    document.getElementById('filterBar').addEventListener('click', e => {
+      const btn = e.target.closest('.f-btn');
+      if (!btn) return;
+      state.kpiCard = null;
+      state.totalExpandedId = null;
+      state.filter = btn.getAttribute('data-filter');
+      document.querySelectorAll('#filterBar .f-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderKpis();
+      renderEng();
+    });
+
+    document.getElementById('projFilterBar').addEventListener('click', e => {
+      const btn = e.target.closest('.f-btn');
+      if (!btn) return;
+      state.kpiCard = null;
+      state.totalExpandedId = null;
+      state.projFilter = btn.getAttribute('data-proj');
+      document.querySelectorAll('#projFilterBar .f-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderKpis();
+      renderEng();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      state.kpiCard = null;
+      state.totalExpandedId = null;
+      state.search = e.target.value;
+      renderKpis();
+      renderEng();
+    });
+
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        state.kpiCard = null;
+        state.totalExpandedId = null;
+        state.search = e.target.value;
+        renderKpis();
+        renderEng();
+      }
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', () => {
+      state.kpiCard = null;
+      state.totalExpandedId = null;
+      state.search = document.getElementById('searchInput').value;
+      renderKpis();
+      renderEng();
+    });
+
+    function selectListItem(card) {
+      if (!card) return;
+      const clickedId = Number(card.getAttribute('data-id'));
+      const f = state.tests.find(x => x.id === clickedId);
+      if (state.kpiCard === 'TOTAL') {
+        if (state.selectedId === clickedId && f && !f.isPassed && !f.isSkipped) {
+          state.totalExpandedId = clickedId;
+        } else {
+          state.selectedId = clickedId;
+          state.totalExpandedId = null;
+        }
+      } else {
+        state.selectedId = clickedId;
+        state.totalExpandedId = null;
+      }
+      state.selectedAttempt = f ? f.defaultAttempt : 0;
+      renderEng();
+    }
+
+    document.getElementById('failureList').addEventListener('click', e => {
+      selectListItem(e.target.closest('.item-card'));
+    });
+
+    document.getElementById('failureList').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        const card = e.target.closest('.item-card');
+        if (card) {
+          e.preventDefault();
+          selectListItem(card);
+        }
+      }
+    });
+
+    document.getElementById('inspector').addEventListener('click', e => {
+      const ab = e.target.closest('.att-btn');
+      if (ab) {
+        state.selectedAttempt = Number(ab.getAttribute('data-att'));
+        const f = state.tests.find(x => x.id === state.selectedId);
+        if (f) renderInspector(f);
+        return;
+      }
+      const sb = e.target.closest('.spec-btn');
+      if (sb) {
+        pickSpecFile(sb.getAttribute('data-spec'));
+        return;
+      }
+      const btn = e.target.closest('.copy-btn');
+      if (!btn) return;
+      copyFromBank(Number(btn.getAttribute('data-copy-id')), btn);
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        const wm = document.getElementById('whoModal');
+        if (wm.classList.contains('open')) { closeWho(); return; }
+        const m = document.getElementById('howtoModal');
+        if (m.classList.contains('open')) { closeHowto(); return; }
+      }
+      trapModalFocus(e, 'whoModal');
+      trapModalFocus(e, 'howtoModal');
+
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      if (e.key === '/') {
+        e.preventDefault();
+        if (!state.tests.length) { showNotice('Please analyze a report first before searching.', 'info'); return; }
+        setActiveTab('eng');
+        const box = document.getElementById('searchInput');
+        box.focus();
+        box.select();
+        return;
+      }
+      if (state.activeTab !== 'eng' || !state.tests.length) return;
+      if (e.key === 'j' || e.key === 'ArrowDown' || e.key === 'k' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const list = getDisplayedList();
+        if (!list.length) return;
+        const idx = list.findIndex(x => x.id === state.selectedId);
+        const next = (e.key === 'j' || e.key === 'ArrowDown')
+          ? Math.min(list.length - 1, idx + 1)
+          : Math.max(0, idx - 1);
+        state.selectedId = list[next].id;
+        state.totalExpandedId = null;
+        state.selectedAttempt = list[next].defaultAttempt || 0;
+        renderEng();
+      }
+    });
+  </script>
+</body>
+</html>
