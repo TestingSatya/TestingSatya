@@ -764,6 +764,24 @@
       .who-tbl tbody td { border: none; padding: 0; white-space: normal; }
       .who-tbl tbody td:first-child { width: auto; margin-bottom: 3px; }
     }
+    .bug-actions { display: inline-flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+    .bug-actions .btn, .bug-remove { min-height: 32px; }
+    .bug-remove { background: transparent; border: 1px solid #ef4444; color: #ef4444; }
+    .bug-remove:hover { background: rgba(239,68,68,0.15); }
+    .bug-view { min-height: 32px; background: transparent; border: 1px solid #14b8a6; color: #14b8a6; }
+    .bug-view:hover { background: rgba(20,184,166,0.15); }
+    .bug-added { margin-left: 12px; color: #14b8a6; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: normal; white-space: nowrap; }
+  .tc-name { margin-bottom: 10px; }
+    .tc-name small { display: block; color: var(--muted); }
+    .tc-name strong { font-size: 15px; }
+    .sel-hl { display: block; margin-top: 8px; padding: 8px 10px; border: 1px solid #ef4444; border-left-width: 5px; border-radius: 6px; background: rgba(239,68,68,0.15); overflow-wrap: anywhere; }
+    .sel-hl b { display: block; color: #ef4444; }
+    .ev-list li { margin: 0 0 6px 18px; overflow-wrap: anywhere; }
+      #tab-qa .card { display: flex; flex-direction: column; min-width: 0; }
+    #tab-qa .card h4 { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: flex-start; gap: 12px; min-height: 2.8em; line-height: 1.4; }
+    #tab-qa .card h4 > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    #tab-qa .card h4 .badge { flex-shrink: 0; white-space: nowrap; }
+    #tab-qa .card > div:last-child { margin-top: auto; }
   </style>
 </head>
 <body>
@@ -2029,7 +2047,49 @@
     }
 
     function classifyItem(item, pageHtml) {
-      const msg = (item.errorMsg || '').toLowerCase();
+      const res = classifyByContext(item, pageHtml);
+      if (res.category !== 'Timing / Synchronization' || !item.attempts) return res;
+      const t = explainTimeout(item);
+      return t ? Object.assign({}, res, { conclusion: t.conclusion, why: t.why, action: t.fix, confidence: 70 }) : res;
+    }
+
+    function classifyByContext(item, pageHtml) {
+      const cls = classifyByRules(item, pageHtml);
+      const text = ((item.errorMsg || '') + ' ' + (item.causeMsg || '')).toLowerCase().replace(/\x1b\[[0-9;]*m/g, '');
+      const context = [item.title || ''].concat((item.steps || []).map(s => s.title)).join(' | ').toLowerCase();
+      const emptyResult = /received( has value)?:\s*(undefined|null)\b/.test(text) && /\b(sign|log)[ -]?in\b|authenticat/.test(context);
+      const emptySignIn = /cannot read propert(y|ies) of (null|undefined) \(reading '(signin|login)'\)/.test(text);
+      const keep = ['known', 'flaky'].indexOf(cls.verdictType) !== -1;
+      if (!keep && (emptyResult || emptySignIn)) {
+        return Object.assign({}, cls, {
+          category: 'Auth / Access Issue', overviewCat: 'Network / Environment Issue', conclusion: 'Auth: Check Credentials',
+          verdictType: 'env', badgeClass: 'b-env', bannerClass: 'v-env', shouldRaiseBug: false, confidence: 75,
+          why: 'The sign-in call returned no data.',
+          action: 'Check USER_EMAIL, USER_PASSWORD and the sign-in response. If the credentials are correct, raise a bug.'
+        });
+      }
+      const locatorMissing = /elementnotfounderror/.test(text) || (/element\(s\) not found/.test(text) && /waiting for (locator|getby)/.test(text));
+      if (!keep && locatorMissing) {
+        return Object.assign({}, cls, {
+          category: 'Locator / Selector Issue', overviewCat: 'Automation Script Issue', conclusion: 'Automation Issue: Change locator',
+          verdictType: 'auto', badgeClass: 'b-auto', bannerClass: 'v-auto', shouldRaiseBug: false, confidence: 85,
+          why: 'Playwright could not find the element with this selector.',
+          action: 'Check the selector against the page. If the page changed on purpose, update the locator.'
+        });
+      }
+      const loadTimeout = /pageloaderror|did not finish loading|page\.(goto|waitforloadstate): timeout/.test(text);
+      if (!keep && loadTimeout && state.workers > 8) {
+        return Object.assign({}, cls, {
+          conclusion: 'Page load timed out — check parallel load first', confidence: 70, shouldRaiseBug: false,
+          why: 'The page did not load in time. This run used ' + state.workers + ' workers, which can overload the test machine or the site.',
+          action: 'Rerun with 4 workers (npx playwright test --workers=4). If it still times out, check the URL, server availability and navigation timeout.'
+        });
+      }
+      return cls;
+    }
+
+    function classifyByRules(item, pageHtml) {
+      const msg = ((item.errorMsg || '') + ' ' + (item.causeMsg || '')).toLowerCase();
       const rawSteps = item.steps || [];
       const failedStepTitles = rawSteps.filter(s => s.failed).map(s => s.title.toLowerCase()).join(' | ');
       const knownTags = ['@quarantine', '@known', '@expected-failure'];
@@ -2112,6 +2172,93 @@
           confidence: 94,
           why: 'The test or helper code threw a JavaScript runtime or module resolution error.',
           action: 'Fix the ReferenceError, TypeError, SyntaxError, or missing import path in the test code.'
+        };
+      }
+
+      // Custom framework errors
+      if (/testdataerror|datanotfounderror|missing (required )?(environment|env) var|required test data is missing|environment variable [a-z0-9_]+ (is )?(not set|not defined|missing)/.test(msg)) {
+        return {
+          category: 'Test Data',
+          overviewCat: 'Test Data Issue',
+          conclusion: 'Automation Issue: Test data / config missing',
+          verdictType: 'testdata',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 90,
+          why: 'Required test data or an environment variable is missing.',
+          action: 'Set the missing value in .env or CI secrets and rerun.'
+        };
+      }
+      if (/authenticationerror|autherror|loginerror|login failed|authentication failed/.test(msg)) {
+        return {
+          category: 'Auth / Access Issue',
+          overviewCat: 'Network / Environment Issue',
+          conclusion: 'Environment Issue — Check Auth / Permissions',
+          verdictType: 'env',
+          badgeClass: 'b-env',
+          bannerClass: 'v-env',
+          shouldRaiseBug: false,
+          confidence: 80,
+          why: 'The framework reported that authentication failed.',
+          action: 'Check credentials, the login endpoint and environment availability.'
+        };
+      }
+      if (/pageloaderror|did not finish loading/.test(msg)) {
+        return {
+          category: 'Network / Environment',
+          overviewCat: 'Network / Environment Issue',
+          conclusion: 'Environment Issue — Check Infra & Navigation',
+          verdictType: 'env',
+          badgeClass: 'b-env',
+          bannerClass: 'v-env',
+          shouldRaiseBug: false,
+          confidence: 80,
+          why: 'The page did not load. The report may not show the underlying cause.',
+          action: 'Check the URL and server availability, and keep the original error as the cause.'
+        };
+      }
+      if (msg.indexOf('element is not enabled') !== -1) {
+        return {
+          category: 'Element Disabled',
+          overviewCat: 'Automation Script Issue',
+          conclusion: 'Element found but disabled — check preconditions',
+          verdictType: 'auto',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 85,
+          why: 'The locator matched, but the element stayed disabled.',
+          action: 'Complete the steps that enable it. If it should already be enabled, raise a bug.'
+        };
+      }
+
+      if (/expected:\s*2\d\d\b/.test(msg) && /received:\s*5\d\d\b/.test(msg) && /\b(status|response|api|http)\b/.test(msg)) {
+        return {
+          category: 'Server Error (5xx)',
+          overviewCat: 'Network / Environment Issue',
+          conclusion: 'Server returned 5xx — check API logs',
+          verdictType: 'env',
+          badgeClass: 'b-env',
+          bannerClass: 'v-env',
+          shouldRaiseBug: false,
+          confidence: 80,
+          why: 'A success status was expected but the server returned a 5xx error. This can be an outage or a backend defect.',
+          action: 'Check server logs and environment health. If it reproduces on a healthy environment, raise a backend bug.'
+        };
+      }
+      if (msg.indexOf('elementnotfounderror') !== -1) {
+        return {
+          category: 'Locator / Selector Issue',
+          overviewCat: 'Automation Script Issue',
+          conclusion: 'Automation Issue: Check locator',
+          verdictType: 'auto',
+          badgeClass: 'b-auto',
+          bannerClass: 'v-auto',
+          shouldRaiseBug: false,
+          confidence: 75,
+          why: 'The framework reported that an element was not found.',
+          action: 'Check the selector and whether the page reached the expected state.'
         };
       }
 
@@ -2363,7 +2510,15 @@
 
               const mappedAttempts = results.map(r => {
                 const rawErrMsg = (r.error && typeof r.error === 'object' && r.error.message) || (Array.isArray(r.errors) && r.errors[0] && typeof r.errors[0] === 'object' && r.errors[0].message) || '';
-                const rMsg = maskSecrets(stripAnsi(rawErrMsg));
+                const others = (Array.isArray(r.errors) ? r.errors : []).map(e => String((e && e.message) || ''));
+                const realCause = /test timeout of|tearing down/i.test(rawErrMsg) && others.find(m => /ElementNotFoundError|element\(s\) not found|waiting for (locator|getBy)/i.test(stripAnsi(m)));
+                const rMsg = maskSecrets(stripAnsi(realCause || rawErrMsg));
+                const callLog = parseCallLog(rMsg);
+                const named = rMsg.match(/Element not found: "(.+?)"(?: \(waited|$)/m);
+                if (!callLog.selector && named) callLog.selector = named[1];
+                let cause = r.error && r.error.cause;
+                const causes = [];
+                for (let d = 0; cause && d < 5; d++, cause = cause.cause) causes.push(String(cause.message || ''));
                 const rSteps = [];
                 flattenSteps(r.steps || [], rSteps, statsObj);
                 const rAtts = Array.isArray(r.attachments) ? r.attachments : [];
@@ -2373,7 +2528,8 @@
                   status: String(r.status || 'unknown'),
                   duration: Math.max(0, toFiniteNum(r.duration, 0)),
                   errorMsg: rMsg,
-                  callLog: parseCallLog(rMsg),
+                  causeMsg: maskSecrets(stripAnsi(causes.join(' '))),
+                  callLog: callLog,
                   steps: rSteps,
                   stack: maskSecrets(stripAnsi((r.error && r.error.stack) || '')),
                   failAt: r.errorLocation || (r.error && r.error.location) || null,
@@ -2382,7 +2538,7 @@
                 };
               });
 
-              const firstErrIdx = Math.max(0, mappedAttempts.findIndex(a => !!a.errorMsg));
+              const firstErrIdx = Math.max(0, mappedAttempts.map(a => !!a.errorMsg).lastIndexOf(true));
               const primary = mappedAttempts[firstErrIdx] || { errorMsg: '', callLog: { selector: '', expected: '', received: '', strictCount: 0 }, steps: [], embeddedHtml: '' };
               const totalDur = results.reduce((a, b) => a + Math.max(0, toFiniteNum(b.duration, 0)), 0);
               const retryWaste = isFlaky ? results.filter(r => r.status !== 'passed').reduce((a, b) => a + Math.max(0, toFiniteNum(b.duration, 0)), 0) : 0;
@@ -2408,6 +2564,7 @@
                 duration: totalDur,
                 retryWaste: retryWaste,
                 errorMsg: primary.errorMsg,
+                causeMsg: primary.causeMsg || '',
                 callLog: primary.callLog,
                 selector: primary.callLog.selector,
                 signature: normalizeSig(primary.errorMsg),
@@ -2479,6 +2636,7 @@
 
       state.tests = all;
       state.issues = all.filter(x => x.isFailed || x.isFlaky || x.isKnown);
+      createdBugs.clear();
       state.flaky = all.filter(x => x.isFlaky);
       state.projects = Array.from(new Set(all.map(x => x.project)));
       state.projFilter = 'ALL';
@@ -2560,15 +2718,41 @@
       });
     }
 
+    const createdBugs = new Set();
+    document.addEventListener('click', e => {
+      if (!e.target.closest || !e.target.closest('button') || e.target.closest('button').textContent.trim() !== 'Clear') return;
+      createdBugs.clear();
+      const qaTab = document.querySelector('.tab[data-tab="qa"]');
+      if (qaTab) qaTab.textContent = 'Bug Reports';
+    });
+    function needsBugCheck(it) {
+      return !!(it && it.cls && it.cls.verdictType !== 'bug' && /raise a (backend )?bug/i.test(it.cls.action || ''));
+    }
+    function canAddBug(it) {
+      return !!(it && it.cls && it.cls.verdictType !== 'bug' && it.cls.verdictType !== 'known');
+    }
+    function bugGroupKey(it) {
+      const step = (it.steps || []).find(s => s.failed);
+      const same = needsBugCheck(it) && it.cls.conclusion === 'Auth: Check Credentials' && step;
+      return [it.cls.conclusion, same ? step.title : it.title + '|' + it.project + '|' + it.file].join('|');
+    }
+    function bugGroup(it) {
+      const key = bugGroupKey(it);
+      return state.issues.filter(x => canAddBug(x) && bugGroupKey(x) === key);
+    }
     function isDraftEligible(it) {
-      return !!(it && it.cls && it.cls.verdictType === 'bug');
+      return !!(it && it.cls && (it.cls.verdictType === 'bug' || (canAddBug(it) && createdBugs.has(bugGroupKey(it)))));
+    }
+    function toggleBug(it) {
+      const key = bugGroupKey(it);
+      if (createdBugs.has(key)) createdBugs.delete(key); else createdBugs.add(key);
     }
 
     function buildBugData(it, locs, activeHtml) {
       const failedStep = it.steps.find(s => s.failed);
       const lastStep = it.steps.length ? it.steps[it.steps.length - 1] : null;
       const refStep = failedStep || lastStep;
-      const bugTitle = maskSecrets(failedStep ? (it.title + ' — ' + failedStep.title) : it.title);
+      const bugTitle = (canAddBug(it) ? '[Verify before raising] ' : '') + maskSecrets(failedStep ? (it.title + ' — ' + failedStep.title) : it.title);
       const hasExplicitDiff = !!((it.cls && it.cls.expectedText) || (it.callLog && it.callLog.expected && it.callLog.received));
       let exp = '';
       let act = '';
@@ -2611,12 +2795,17 @@
       };
     }
 
+    function withAffected(it, text) {
+      const group = canAddBug(it) ? bugGroup(it) : [];
+      return group.length > 1 ? text + maskSecrets(NL + NL + 'Affected Tests (' + group.length + '):' + NL + group.map(x => '- ' + x.title).join(NL)) : text;
+    }
+
     function buildBugText(it, locs, activeHtml) {
       if (!isDraftEligible(it) && !(state.qaIncludeEnv && it.cls && it.cls.verdictType === 'env')) {
         return 'No product bug draft is needed for this conclusion (' + (it.cls ? it.cls.conclusion : 'Pass') + ').';
       }
       const b = buildBugData(it, locs, activeHtml);
-      return maskSecrets(
+      return withAffected(it, maskSecrets(
         'Title: ' + b.title + NL +
         'Feature / Suite: ' + b.feature + NL +
         'Scenario: ' + b.scenario + NL +
@@ -2626,7 +2815,7 @@
         'Expected Behaviour:' + NL +
         b.expected + NL + NL +
         'Actual Behaviour:' + NL + b.actual
-      );
+      ));
     }
 
     function render() {
@@ -2820,7 +3009,7 @@
       for (let i = from; i < rows.length; i++) {
         out.push(rows[i]);
         const c = rows[i].code;
-        if (i > from && c.search(/[^ \t]/) === indent && c.trim().indexOf('}') === 0 && c.trim().slice(-2) === ');') { complete = true; break; }
+        if (i > from && c.search(/[^ \t]/) === indent && (c.trim() === ');' || (c.trim().indexOf('}') === 0 && c.trim().slice(-2) === ');'))) { complete = true; break; }
       }
       return {
         complete: complete && rows[from].no === startLine,
@@ -2893,6 +3082,68 @@
         ask + (shown ? '<pre style="margin-top:8px;white-space:pre;overflow:auto;max-height:420px;">' + escHtml(shown) + '</pre>' : '') + note;
     }
 
+    function explainNetwork(it) {
+      const rows = [];
+      let rendered = '', gotoTimeout = false, pageLoad = false, auth = false, dns = false;
+      it.attempts.forEach(a => {
+        const first = String(a.errorMsg || '').split('\n')[0];
+        const m = /<title[^>]*>([^<]{1,120})<\/title>/i.exec(a.embeddedHtml || '');
+        const title = m ? m[1].trim() : '';
+        if (title) rendered = title;
+        if (/page\.(goto|waitforloadstate): timeout/i.test(first)) gotoTimeout = true;
+        if (/pageloaderror|did not finish loading/i.test(first)) pageLoad = true;
+        if (/authenticationerror|authentication failed/i.test(first)) auth = true;
+        if (/net::|ENOTFOUND|ECONNREFUSED|ECONNRESET/i.test(a.errorMsg || '')) dns = true;
+        rows.push((a.retry ? 'Retry #' + a.retry : 'Attempt #1') + ', ' + fmtMs(a.duration) + ': ' + (first || a.status) + (title ? ' (page HTML captured, title "' + title + '")' : ''));
+      });
+      let why = '', fix = '';
+      if (auth) {
+        why = 'The login API returned success=false, so the test stopped during setup, before its own steps ran.';
+        fix = 'Check USER_EMAIL and USER_PASSWORD in .env or CI secrets, and confirm that account can sign in manually.';
+      } else if (dns) {
+        why = 'The browser or API client could not connect to the server.';
+        fix = 'Check the URL, DNS, VPN or proxy, and whether the server is running.';
+      } else if (pageLoad && rendered && /pageloaderror|did not finish loading/i.test(it.errorMsg || '')) {
+        why = 'The site responded and page HTML was captured, but the page load did not complete within the time limit. The report does not keep the original error.';
+        fix = 'Try a navigation timeout of 30000 ms, and pass the original error as the cause when throwing PageLoadError.';
+      } else if ((gotoTimeout || pageLoad) && rendered) {
+        why = 'The site responded and page HTML was captured, but navigation did not finish within the time limit. A likely cause is that the page was still loading resources.';
+        fix = 'For page.goto, use waitUntil: \'domcontentloaded\' and then wait for the element you need. Also try a navigation timeout of 30000 ms.';
+      } else if (gotoTimeout || pageLoad) {
+        why = 'Navigation did not finish within the time limit, and no page content was captured.';
+        fix = 'Check that the URL opens from the test machine, then check the navigation timeout.';
+      }
+      return { why: why, fix: fix, rows: rows };
+    }
+
+    function explainTimeout(it) {
+      const rows = [];
+      let limit = 0, last = null;
+      it.attempts.forEach(a => {
+        const m = /test timeout of (\d+)ms/i.exec(a.errorMsg || '');
+        if (!m) return;
+        limit = Number(m[1]);
+        const steps = a.steps || [];
+        const inSteps = steps.reduce((n, x) => n + (x.duration || 0), 0);
+        const step = steps.find(x => x.failed) || steps.slice().sort((x, y) => (y.duration || 0) - (x.duration || 0))[0];
+        if (!step) return;
+        last = { step: step, outside: Math.max(0, limit - inSteps) };
+        rows.push((a.retry ? 'Retry #' + a.retry : 'Attempt #1') + ': "' + step.title + '" ran for ' + fmtMs(step.duration) +
+          (last.outside ? '; at least ' + fmtMs(last.outside) + ' of the ' + fmtMs(limit) + ' limit was spent outside the listed steps' : ''));
+      });
+      if (!last) return null;
+      const slowSetup = last.outside >= limit / 2;
+      return {
+        rows: rows,
+        conclusion: slowSetup ? 'Test timed out — little time left for the steps' : 'Test timed out — a step ran too long',
+        why: 'The whole test has a ' + fmtMs(limit) + ' limit. ' + (slowSetup
+          ? 'Most of it was used outside the listed steps, likely by setup such as beforeEach and page load.'
+          : 'The step "' + last.step.title + '" used a large part of it.'),
+        fix: (slowSetup ? 'Check how long beforeEach and page load take. ' : 'Check what this step is waiting for. ') +
+          'For slow pages, raise TEST_TIMEOUT to 60000 or call test.slow(). If real users see the same delay, report it as a performance bug.'
+      };
+    }
+
     function renderInspector(it) {
       const inspEl = document.getElementById('inspector');
       const att = it.attempts[state.selectedAttempt] || it.attempts[0] || {
@@ -2915,7 +3166,10 @@
             steps: att.steps.length ? att.steps : it.steps
           })
         : it;
-      const cls = (att.errorMsg && att.errorMsg !== it.errorMsg) ? classifyItem(attItem, activeHtml) : it.cls;
+      const net = it.cls.overviewCat === 'Network / Environment Issue' ? explainNetwork(it) : null;
+      const slow = it.cls.category === 'Timing / Synchronization' ? explainTimeout(it) : null;
+      const cls = slow ? Object.assign({}, it.cls, { conclusion: slow.conclusion, why: slow.why, action: slow.fix }) : net && net.why ? Object.assign({}, it.cls, { why: net.why, action: net.fix }) : it.cls;
+      const netHtml = slow ? '<div class="sec"><h3>Where The Time Went</h3><ul class="ev-list">' + slow.rows.map(x => '<li>' + escHtml(maskSecrets(x)) + '</li>').join('') + '</ul></div>' : net ? '<div class="sec"><h3>What Happened On Each Attempt</h3><ul class="ev-list">' + net.rows.map(x => '<li>' + escHtml(maskSecrets(x)) + '</li>').join('') + '</ul></div>' : '';
 
       const showLocSection = (cls.verdictType === 'auto' && cls.category.indexOf('Locator') !== -1);
       const locs = activeHtml ? suggestLocators(activeHtml, errForLoc) : [];
@@ -2924,7 +3178,7 @@
         ? '<div class="page-ev"><small>Page showed</small><strong>' + pageMsgs.map(m => escHtml(m)).join(' | ') + '</strong></div>'
         : '';
 
-      const draftOk = cls.verdictType === 'bug';
+      const draftOk = isDraftEligible(it);
       const bugTxt = buildBugText(attItem, locs, activeHtml);
       const bugCopyId = draftOk ? regCopy(bugTxt) : -1;
 
@@ -2978,13 +3232,16 @@
         : buildFailPoint(att, it);
 
       const bugSecHtml = draftOk
-        ? '<div class="sec"><h3>Bug Description <button type="button" class="btn btn-accent btn-sm copy-btn" data-copy-id="' + escHtml(bugCopyId) + '">Copy Bug Report</button></h3><pre>' + escHtml(bugTxt) + '</pre></div>'
-        : '<div class="sec"><h3>Bug Description</h3><div class="note">' + escHtml(bugTxt) + '</div></div>';
+        ? '<div class="sec"><h3>Bug Description ' + (canAddBug(it) ? '<span class="bug-added">✓ Added to Bug Reports</span>' : '') + '<span class="bug-actions">' + (canAddBug(it) ? '<button type="button" class="btn btn-sm bug-view">View in Bug Reports</button>' : '') + '<button type="button" class="btn btn-accent btn-sm copy-btn" data-copy-id="' + escHtml(bugCopyId) + '">Copy Bug Report</button>' + (canAddBug(it) ? ' <button type="button" class="btn btn-sm bug-remove bug-toggle" title="Remove this bug from Bug Reports">✕ Remove Bug</button>' : '') + '</span></h3><pre>' + escHtml(bugTxt) + '</pre></div>'
+        : needsBugCheck(it)
+          ? '<div class="sec"><h3>Bug Description</h3><div class="note">Check the cause first. If it is a real defect, report it as a bug.' + (bugGroup(it).length > 1 ? ' One report will cover ' + bugGroup(it).length + ' tests that fail at this step.' : '') + '</div><button type="button" class="btn btn-sec btn-sm bug-toggle" style="margin-top:8px;" title="Use this if you have confirmed it is a real defect">Report as Bug</button></div>'
+          : '<div class="sec"><h3>Bug Description</h3><div class="note">' + escHtml(bugTxt) + '</div>' + (canAddBug(it) ? '<button type="button" class="btn btn-sec btn-sm bug-toggle" style="margin-top:8px;" title="Use this if you have confirmed it is a real defect">Report as Bug</button>' : '') + '</div>';
 
       const activeSelector = (att.callLog && att.callLog.selector) || it.selector;
       const strictCount = (att.callLog && att.callLog.strictCount) || (it.callLog && it.callLog.strictCount) || 0;
 
       inspEl.innerHTML =
+        '<div class="tc-name"><strong>' + escHtml(it.title) + '</strong></div>' +
         attTabsHtml +
         '<div class="verdict-bar ' + escHtml(cls.bannerClass) + '">' +
           '<span>Conclusion: ' + escHtml(cls.conclusion) + '</span>' +
@@ -2992,25 +3249,38 @@
         '</div>' +
         '<div class="sec">' +
           '<div class="detail-grid">' +
-            '<div class="detail-box"><small>What Failed</small><p><strong>Feature:</strong> ' + escHtml(it.featureName || 'General') + '<br><strong>Scenario:</strong> ' + escHtml(it.scenarioName || it.title) + '<br>' + escHtml(it.file) + ':' + escHtml(toFiniteNum(it.line, 1)) + (activeSelector ? '<br>Selector: <code>' + escHtml(maskSecrets(activeSelector)) + '</code>' : '') + (strictCount ? '<br>Strict Mode Matches: <strong>' + escHtml(strictCount) + ' elements</strong>' : '') + '</p></div>' +
+            '<div class="detail-box"><small>What Failed</small><p><strong>Feature:</strong> ' + escHtml(it.featureName || 'General') + '<br><strong>Scenario:</strong> ' + escHtml(it.scenarioName || it.title) + '<br>' + escHtml(it.file) + ':' + escHtml(toFiniteNum(it.line, 1)) + (activeSelector ? (showLocSection ? '<span class="sel-hl"><b>Failing selector</b><code>' + escHtml(maskSecrets(activeSelector)) + '</code></span>' : '<br>Selector: <code>' + escHtml(maskSecrets(activeSelector)) + '</code>') : '') + (strictCount ? '<br>Strict Mode Matches: <strong>' + escHtml(strictCount) + ' elements</strong>' : '') + '</p></div>' +
             '<div class="detail-box"><small>Why It Failed</small><p>' + escHtml(maskSecrets(cls.why)) + '</p>' + pageEvHtml + '</div>' +
             '<div class="detail-box" style="grid-column:1 / -1;"><small>Recommended Fix</small><p>' + escHtml(maskSecrets(cls.action)) + '</p></div>' +
           '</div>' +
         '</div>' +
+        netHtml +
         diffHtml +
         (showLocSection ? '<div class="sec"><h3>Locator Suggestions</h3>' + locHtml + '</div>' : '') +
         '<div class="sec"><h3>Execution Steps</h3>' + stepsHtml + '</div>' +
         bugSecHtml;
+      inspEl.querySelectorAll('.bug-view').forEach(b => b.addEventListener('click', () => {
+        document.querySelector('.tab[data-tab="qa"]').click();
+        const key = bugGroupKey(it);
+        const card = Array.from(document.querySelectorAll('#tab-qa .card')).find(c => bugGroupKey(state.issues[Number(c.getAttribute('data-i'))]) === key);
+        if (card) card.scrollIntoView({ block: 'start' });
+      }));
+      inspEl.querySelectorAll('.bug-toggle').forEach(b => b.addEventListener('click', () => { toggleBug(it); renderInspector(it); renderQa(); renderMgr(); renderArch(); }));
     }
 
     function renderQa() {
       const el = document.getElementById('tab-qa');
-      const bugList = state.issues.filter(x => isDraftEligible(x));
+      const bugRank = x => x.cls.verdictType === 'bug' ? 0 : x.cls.category === 'Auth / Access Issue' ? 1 : 2;
+      const bugList = state.issues.filter(x => isDraftEligible(x)).sort((x, y) => bugRank(x) - bugRank(y));
+      const seenBugs = new Set();
+      const cards = bugList.filter(x => { if (!canAddBug(x)) return true; const k = bugGroupKey(x); if (seenBugs.has(k)) return false; seenBugs.add(k); return true; });
+      const qaTab = document.querySelector('.tab[data-tab="qa"]');
+      if (qaTab) qaTab.textContent = 'Bug Reports (' + cards.length + ')';
       if (!bugList.length) {
         el.innerHTML = '<div class="note">No application defects detected in this report.</div>';
         return;
       }
-      el.innerHTML = '<div class="grid-cards">' + bugList.map(it => {
+      el.innerHTML = '<div class="grid-cards">' + cards.map(it => {
         const aHtml = it.embeddedHtml || state.htmlText;
         const locs = aHtml ? suggestLocators(aHtml, it.errorMsg) : [];
         const diff = getExpectedActualTexts(it, locs);
@@ -3019,13 +3289,21 @@
           : '';
         const txt = buildBugText(it, locs, aHtml);
         const cid = regCopy(txt);
-        return '<div class="card">' +
+        return '<div class="card" data-i="' + state.issues.indexOf(it) + '">' +
           '<h4><span>' + escHtml(it.title) + '</span><span class="badge ' + escHtml(it.cls.badgeClass) + '">' + escHtml(it.cls.category) + '</span></h4>' +
           diffBox +
           '<pre style="margin-bottom:10px;">' + escHtml(txt) + '</pre>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-accent btn-sm qa-copy" data-copy-id="' + escHtml(cid) + '">Copy Bug Report</button></div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-accent btn-sm qa-copy" data-copy-id="' + escHtml(cid) + '">Copy Bug Report</button>' + (canAddBug(it) ? '<button type="button" class="btn btn-sm bug-remove qa-remove" title="Remove this bug from Bug Reports" data-i="' + state.issues.indexOf(it) + '">✕ Remove Bug</button>' : '') + '</div>' +
         '</div>';
       }).join('') + '</div>';
+      el.querySelectorAll('.qa-remove').forEach(b => b.addEventListener('click', () => {
+        const x = state.issues[Number(b.getAttribute('data-i'))];
+        toggleBug(x);
+        const open = document.querySelector('#inspector .tc-name');
+        const cur = open && state.issues.find(i => i.title === open.textContent);
+        if (cur) renderInspector(cur);
+        renderQa(); renderMgr(); renderArch();
+      }));
       el.querySelectorAll('.qa-copy').forEach(b => b.addEventListener('click', () => copyFromBank(Number(b.getAttribute('data-copy-id')), b)));
     }    function wireQaChk() {
       const chk = document.getElementById('qaEnvChk');
@@ -3276,18 +3554,19 @@
         copyFromBank(Number(this.getAttribute('data-copy-id')), this);
       });
       document.getElementById('mgrCsvBtn').addEventListener('click', () => {
+        const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = SQ + t; return DQ + t.split(DQ).join(DQ + DQ) + DQ; };
         const rows = ['Title,Browser,File,Category,Conclusion,RaiseBug,DurationMs,Attempts'];
         state.issues.forEach(i => rows.push([
-          DQ + maskSecrets(i.title).split(DQ).join(SQ) + DQ,
-          DQ + maskSecrets(i.project).split(DQ).join(SQ) + DQ,
-          DQ + maskSecrets(i.file).split(DQ).join(SQ) + DQ,
-          DQ + i.cls.category + DQ,
-          DQ + i.cls.conclusion + DQ,
-          i.cls.shouldRaiseBug,
+          cell(maskSecrets(i.title)),
+          cell(maskSecrets(i.project)),
+          cell(maskSecrets(i.file)),
+          cell(i.cls.category),
+          cell(i.cls.conclusion),
+          isDraftEligible(i),
           toFiniteNum(i.duration, 0),
           toFiniteNum(i.attemptCount, 1)
         ].join(',')));
-        downloadText('testingsatya-summary.csv', rows.join(NL), 'text/csv');
+        downloadText('testingsatya-summary.csv', '\uFEFF' + rows.join('\r\n'), 'text/csv;charset=utf-8');
       });
     }
 
@@ -3607,6 +3886,7 @@
           reclassifyAll();
           render();
         }
+        showNotice('Uploaded ' + f.name + '. ' + (loaded.issues.length ? 'Results updated with the HTML report.' : loaded.rawJson ? 'Now Click on Analyze test results to inspect.' : 'Now upload the JSON report to analyze.'), 'info');
       };
       r.readAsText(f);
     }
