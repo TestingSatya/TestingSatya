@@ -768,6 +768,12 @@
     .bug-actions .btn, .bug-remove { min-height: 32px; }
     .bug-remove { background: transparent; border: 1px solid #ef4444; color: #ef4444; }
     .bug-remove:hover { background: rgba(239,68,68,0.15); }
+    .rc-card { margin-bottom: 8px; }
+    .rc-card small { color: var(--muted); }
+    .rc-cause { margin: 6px 0; overflow-wrap: anywhere; font-weight: 600; }
+    .rc-cause small { display: block; font-weight: 400; }
+    .rc-card summary { cursor: pointer; margin-top: 6px; }
+    .rc-test { display: block; width: 100%; text-align: left; margin-top: 4px; padding: 4px 0; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
     .bug-view { min-height: 32px; background: transparent; border: 1px solid #14b8a6; color: #14b8a6; }
     .bug-view:hover { background: rgba(20,184,166,0.15); }
     .bug-added { margin-left: 12px; color: #14b8a6; font-size: 12px; font-weight: 600; text-transform: none; letter-spacing: normal; white-space: nowrap; }
@@ -782,6 +788,16 @@
     #tab-qa .card h4 > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     #tab-qa .card h4 .badge { flex-shrink: 0; white-space: nowrap; }
     #tab-qa .card > div:last-child { margin-top: auto; }
+  .mgr-tbl-wrap { overflow-x: auto; }
+    .mgr-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .mgr-tbl th, .mgr-tbl td { text-align: left; padding: 8px 10px; border: 1px solid var(--border); vertical-align: top; }
+    .mgr-tbl th { background: var(--surface2); }
+  .who-company { margin-top: 16px; font-size: 13px; line-height: 1.6; }
+    .who-company p { margin: 0 0 12px; color: var(--muted); }
+    .who-company p:last-child { margin-bottom: 0; }
+    .who-company strong { color: var(--text); }
+    #whoModal .modal-body > p { margin: 0 0 12px; font-size: 13px; line-height: 1.6; }
+    .who-tbl tbody td:first-child { white-space: normal; }
   </style>
 </head>
 <body>
@@ -982,46 +998,49 @@
         <button type="button" class="modal-close" id="howtoCloseBtn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <div class="howto-h">Option 1 &mdash; One-command CLI</div>
+        <div class="howto-h">Step 1 &mdash; Set up the report</div>
+        <p>Add this to <code>reporter</code> in <code>playwright.config.ts</code>. Keep <code>['html']</code> there too if you want the HTML report.</p>
         <div class="howto-code-row">
+            <code class="howto-code" id="howtoCfgCode">['json', { outputFile: 'testingsatya-report.json' }],</code>
+            <button type="button" class="btn btn-sec btn-sm" id="howtoCopyBtn">Copy</button>
+          </div>
+        <p>Then run your tests: <code>npx playwright test</code></p>
+        <div class="howto-h">Step 2 &mdash; Upload and analyze</div>
+        <ol>
+          <li>Upload <code>testingsatya-report.json</code> in box 1.</li>
+          <li>Optional: upload <code>playwright-report/index.html</code> in box 2.</li>
+          <li>Click <strong>Analyze test results</strong>.</li>
+        </ol>
+        <div class="howto-h">Step 3 &mdash; Act on the results</div>
+        <ol>
+          <li><strong>Failure Triage:</strong> why each test failed and what to do.</li>
+          <li><strong>Bug Reports:</strong> copy defects into your bug tracker.</li>
+          <li><strong>Manager Summary</strong> and <strong>Suite Health:</strong> release view and repeat problems.</li>
+        </ol>
+        <details>
+          <summary>Optional: run without changing the config, and better suggestions</summary>
+          <p>Mac / Linux</p>
+          <div class="howto-code-row">
           <code class="howto-code" id="howtoCliCode">PLAYWRIGHT_JSON_OUTPUT_NAME=testingsatya-report.json npx playwright test --reporter=json</code>
           <button type="button" class="btn btn-sec btn-sm" id="howtoCopyCliBtn">Copy</button>
         </div>
-        <div class="howto-h">Option 2 &mdash; Set up in playwright.config.ts</div>
-        <ol>
-          <li>Add this line to the <code>reporter</code> section of your <code>playwright.config.ts</code>:
-            <div class="howto-code-row">
-              <code class="howto-code" id="howtoCfgCode">['json', { outputFile: 'testingsatya-report.json' }],</code>
-              <button type="button" class="btn btn-sec btn-sm" id="howtoCopyBtn">Copy</button>
-            </div>
-          </li>
-          <li>Run your test suite, for example with <code>npx playwright test</code> (use your own test command if it differs).</li>
-        </ol>
-        <div class="howto-h">Upload and analyze</div>
-        <ol>
-          <li>Upload the JSON file under <strong>Playwright JSON Report</strong>. This is the only required file.</li>
-          <li>Optional: upload <code>playwright-report/index.html</code> under <strong>Playwright HTML Report</strong> to see more of the test code. Create it by also keeping <code>['html']</code> in your reporters.</li>
-          <li>Click <strong>Analyze test results</strong>.</li>
-        </ol>
-        <div class="howto-h">Review the results</div>
-        <ol>
-          <li>Check <strong>Failure Triage</strong>, then <strong>Bug Reports</strong>, <strong>Manager Summary</strong> and <strong>Suite Health</strong>.</li>
-          <li><strong>Execution Steps</strong> shows your <code>test.step</code> entries. Without them, it shows the failed line and code.</li>
-          <li>If the full test is not shown, click <strong>Add spec file</strong> and select the file named there.</li>
-        </ol>
-        <div class="howto-h">Optional &mdash; Better locator suggestions</div>
-        <p>Suggestions need the HTML of the page at the moment of failure. The Playwright report does not contain it in a readable form, so attach it once in your shared fixture file:</p>
-        <div class="howto-code-row">
-          <code class="howto-code">testingsatyaDom: [async ({ page }, use, testInfo) =&gt; {
+          <p>Windows PowerShell</p>
+          <div class="howto-code-row">
+          <code class="howto-code" id="howtoPsCode">$env:PLAYWRIGHT_JSON_OUTPUT_NAME="testingsatya-report.json"; npx playwright test --reporter=json</code>
+          <button type="button" class="btn btn-sec btn-sm" id="howtoCopyPsBtn">Copy</button>
+        </div>
+          <p>For locator suggestions, add this fixture inside <code>base.extend({ ... })</code>:</p>
+          <div class="howto-code-row">
+            <code class="howto-code">testingsatyaDom: [async ({ page }, use, testInfo) =&gt; {
   await use();
   if (testInfo.status !== testInfo.expectedStatus) {
     const html = await page.content().catch(() =&gt; null);
     if (html) await testInfo.attach('testingsatya-dom', { body: html, contentType: 'text/html' });
   }
 }, { auto: true }],</code>
-        </div>
-        <p>Add it inside <code>base.extend({ ... })</code>. Alternatively, upload the saved application page's HTML in the HTML box instead of the report.</p>
-        <div class="howto-note">Always verify a suggested locator before using it. Page snapshots can contain personal data, so check reports before sharing them.</div>
+          </div>
+        </details>
+        <div class="howto-note">Verify suggestions before using them. Reports can contain personal data, so check them before sharing.</div>
       </div>
     </div>
   </div>
@@ -1033,18 +1052,27 @@
         <button type="button" class="modal-close" id="whoCloseBtn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
+        <p>TestingSatya helps everyone involved in software quality understand failures, reduce investigation time, and improve automation reliability.</p>
         <div class="who-tbl-wrap">
           <table class="who-tbl">
             <thead>
-              <tr><th>User</th><th>Problem solved by TestingSatya</th></tr>
+              <tr><th>Role</th><th>How TestingSatya helps</th></tr>
             </thead>
             <tbody>
-              <tr><td>Automation Engineer</td><td>Understand failures and find possible automation fixes faster.</td></tr>
-              <tr><td>Manual Tester</td><td>Convert genuine application failures into structured bug reports.</td></tr>
-              <tr><td>Test Manager</td><td>Understand failure patterns, flaky tests and recurring root causes.</td></tr>
-              <tr><td>Test Architect</td><td>Identify framework stability and automation maintenance issues.</td></tr>
+              <tr><td>Automation Engineer</td><td>Identifies possible failure causes, highlights problematic steps and suggests actionable automation fixes.</td></tr>
+              <tr><td>Manual Tester / QA Analyst</td><td>Separates potential application defects from automation failures and helps prepare structured bug reports with supporting evidence.</td></tr>
+              <tr><td>Test Manager / QA Lead</td><td>Provides visibility into failure trends, recurring issues, flaky tests and areas requiring attention.</td></tr>
+              <tr><td>Test Architect</td><td>Highlights framework weaknesses, recurring automation problems and opportunities to improve test stability and maintainability.</td></tr>
             </tbody>
           </table>
+        </div>
+        <div class="who-company">
+          <div class="howto-h">How Your Company Benefits</div>
+          <p><strong>Less time investigating failures</strong><br>Reduce manual effort spent analysing large test reports and identifying failure causes.</p>
+          <p><strong>Fewer false defect reports</strong><br>Help teams distinguish potential application defects from automation and environment-related issues.</p>
+          <p><strong>Faster root-cause investigation</strong><br>Give testers and developers actionable insights to investigate failures and identify possible solutions.</p>
+          <p><strong>Better quality visibility</strong><br>Help QA leaders understand recurring failures, framework health and areas that need improvement.</p>
+          <p><strong>Privacy-first analysis</strong><br>Analyse reports locally in your browser. No sign-up, no server upload and no report data stored by TestingSatya.</p>
         </div>
       </div>
     </div>
@@ -2046,8 +2074,61 @@
       return { expected: maskSecrets(exp), actual: maskSecrets(act) };
     }
 
+    function similarText(a, b) {
+      const pairs = t => { const x = t.toLowerCase(), o = []; for (let i = 0; i < x.length - 1; i++) o.push(x.slice(i, i + 2)); return o; };
+      const A = pairs(a), B = pairs(b);
+      let hit = 0;
+      A.forEach(g => { const i = B.indexOf(g); if (i !== -1) { hit++; B.splice(i, 1); } });
+      return (2 * hit) / (A.length + pairs(b).length || 1);
+    }
+
+    // A step that quotes the required text, while the page shows slightly different text
+    function textMismatch(item, pageHtml) {
+      const msg = String(item.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '');
+      if (!/expect\(|element\(s\) not found/i.test(msg)) return null;
+      const step = (item.steps || []).find(x => x.failed);
+      const q = step && /["“]([^"“”]{8,200})["”]/.exec(step.title);
+      if (!q) return null;
+      const expected = q[1].trim();
+      const html = item.embeddedHtml || pageHtml;
+      if (!html) return null;
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      let actual = '', best = 0;
+      doc.body.querySelectorAll('*').forEach(el => {
+        const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (!t || t.length > expected.length * 1.5) return;
+        const n = similarText(expected, t);
+        if (n > best) { best = n; actual = t; }
+      });
+      return best >= 0.8 && actual.indexOf(expected) === -1 ? { expected: expected, actual: actual } : null;
+    }
+
     function classifyItem(item, pageHtml) {
+      const diff = textMismatch(item, pageHtml);
+      if (diff) {
+        item.callLog = Object.assign({}, item.callLog, diff);
+        (item.attempts || []).forEach(a => { a.callLog = Object.assign({}, a.callLog, diff); });
+        return Object.assign({}, classifyByContext(item, pageHtml), {
+          category: 'Product defect', overviewCat: 'Product / Application Bug', conclusion: 'Application Issue: Raise bug',
+          verdictType: 'bug', badgeClass: 'b-bug', bannerClass: 'v-bug', shouldRaiseBug: true, confidence: 80,
+          why: 'The page text does not match the text required by the test step.',
+          action: 'Compare the expected and actual text. Raise a bug if the step states the correct requirement. If the page text is correct, update the step.'
+        });
+      }
+      return classifyByStatus(item, pageHtml);
+    }
+
+    function classifyByStatus(item, pageHtml) {
       const res = classifyByContext(item, pageHtml);
+      const em = String(item.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '');
+      if (res.verdictType === 'bug' && /toHaveAttribute|toHaveURL/.test(em)) {
+        const isLink = /toHaveURL/.test(em) || /received( string)?:\s*"?(https?:\/\/|\/)/i.test(em);
+        const what = isLink ? 'link address' : 'attribute value';
+        return Object.assign({}, res, {
+          why: (/toHaveURL/.test(em) ? 'The page address' : 'The element was found, but its ' + what) + ' did not match the expected value.',
+          action: 'Compare the expected and actual ' + (isLink ? 'address' : 'value') + '. If the new one is wrong, raise a bug. If the change was intended, update the expected value in the test.'
+        });
+      }
       if (res.category !== 'Timing / Synchronization' || !item.attempts) return res;
       const t = explainTimeout(item);
       return t ? Object.assign({}, res, { conclusion: t.conclusion, why: t.why, action: t.fix, confidence: 70 }) : res;
@@ -2371,7 +2452,7 @@
           shouldRaiseBug: true,
           confidence: 91,
           why: 'The target element rendered, but the actual application behavior or text differed from expected requirements.',
-          action: 'Compare the expected and actual text side by side. If the displayed page text is incorrect, raise a bug. If the text was intentionally changed, update the expected value in the feature file.'
+          action: 'Compare the expected and actual text side by side. If the displayed page text is incorrect, raise a bug. If the text was intentionally changed, update the expected value in the test.'
         };
       }
 
@@ -2389,7 +2470,7 @@
           confidence: 90,
           expectedText: expectedFeatureText,
           why: 'The Then/assertion step expected ' + DQ + expectedFeatureText + DQ + ', but that text was not shown on the page.',
-          action: 'Compare the expected and actual text side by side. If the displayed page text is incorrect, raise a bug. If the text was intentionally changed, update the expected value in the feature file.'
+          action: 'Compare the expected and actual text side by side. If the displayed page text is incorrect, raise a bug. If the text was intentionally changed, update the expected value in the test.'
         };
       }
 
@@ -3169,6 +3250,7 @@
       const net = it.cls.overviewCat === 'Network / Environment Issue' ? explainNetwork(it) : null;
       const slow = it.cls.category === 'Timing / Synchronization' ? explainTimeout(it) : null;
       const cls = slow ? Object.assign({}, it.cls, { conclusion: slow.conclusion, why: slow.why, action: slow.fix }) : net && net.why ? Object.assign({}, it.cls, { why: net.why, action: net.fix }) : it.cls;
+      if (/\.feature/i.test(it.file || '') && cls.verdictType === 'bug') cls.action = cls.action.replace('update the step.', 'update the feature file.').replace('in the test.', 'in the feature file.');
       const netHtml = slow ? '<div class="sec"><h3>Where The Time Went</h3><ul class="ev-list">' + slow.rows.map(x => '<li>' + escHtml(maskSecrets(x)) + '</li>').join('') + '</ul></div>' : net ? '<div class="sec"><h3>What Happened On Each Attempt</h3><ul class="ev-list">' + net.rows.map(x => '<li>' + escHtml(maskSecrets(x)) + '</li>').join('') + '</ul></div>' : '';
 
       const showLocSection = (cls.verdictType === 'auto' && cls.category.indexOf('Locator') !== -1);
@@ -3285,7 +3367,7 @@
         const locs = aHtml ? suggestLocators(aHtml, it.errorMsg) : [];
         const diff = getExpectedActualTexts(it, locs);
         const diffBox = diff.expected
-          ? '<div class="diff-side" style="margin-bottom:10px;"><div class="diff-box diff-exp"><small>Expected (feature file)</small><p>' + escHtml(diff.expected) + '</p></div><div class="diff-box diff-act"><small>Actual (page)</small><p>' + escHtml(diff.actual) + '</p></div></div>'
+          ? '<div class="diff-side" style="margin-bottom:10px;"><div class="diff-box diff-exp"><small>Expected (' + (/\.feature/i.test(it.file || '') ? 'feature file' : 'test') + ')</small><p>' + escHtml(diff.expected) + '</p></div><div class="diff-box diff-act"><small>Actual (page)</small><p>' + escHtml(diff.actual) + '</p></div></div>'
           : '';
         const txt = buildBugText(it, locs, aHtml);
         const cid = regCopy(txt);
@@ -3500,6 +3582,18 @@
         ? 'Further review is required before release approval.'
         : 'No issues found in this report. Release approval is a human decision.';
 
+      const rowDefs = [
+        ['Product defects', 'bug', 'Developers', 'Verify and fix before release'],
+        ['Automation issues', 'auto', 'Automation engineers', 'Update locators, waits or scripts'],
+        ['Environment / Auth', 'env', 'DevOps / QA', 'Check environment and credentials'],
+        ['Test data', 'testdata', 'QA', 'Correct data or configuration'],
+        ['Flaky tests', 'flaky', 'Automation engineers', 'Stabilise the test'],
+        ['Needs triage', '', 'QA', 'Review manually']
+      ];
+      const knownTypes = ['bug', 'auto', 'env', 'testdata', 'flaky'];
+      const open = state.issues.filter(x => !x.isKnown);
+      const table = rowDefs.map(d => ({ d: d, n: open.filter(x => d[1] ? x.cls.verdictType === d[1] : knownTypes.indexOf(x.cls.verdictType) === -1).length })).filter(r => r.n > 0);
+
       const lines = ['Manager Summary', '', p1Plain];
       if (p2Plain) lines.push('', p2Plain);
       lines.push('', 'Key Findings:');
@@ -3509,6 +3603,10 @@
         appIssuesPlain.forEach((t, i) => lines.push((i + 1) + '. ' + t));
       }
       if (tdPlain) lines.push('', 'Recurring Test Data Issues:', tdPlain);
+      if (table.length) {
+        lines.push('', 'Action Plan:');
+        table.forEach(r => lines.push('- ' + r.d[0] + ': ' + r.n + ' | Owner: ' + r.d[2] + ' | Next step: ' + r.d[3]));
+      }
       lines.push('', 'Release Recommendation:');
       relRecs.forEach(r => lines.push('- ' + r));
       lines.push('', 'Overall Assessment:', overall);
@@ -3519,16 +3617,58 @@
       htmlParts.push('<div><div class="mgr-sum-sub">Key Findings</div><ul class="mgr-sum-list">' + findings.map(f => '<li>' + escHtml(f.label) + ': <strong>' + escHtml(f.val) + '</strong></li>').join('') + '</ul></div>');
       if (appIssuesHtml.length) htmlParts.push('<div><div class="mgr-sum-sub">Application Issues Requiring Review</div><ol class="mgr-sum-list">' + appIssuesHtml.map(t => '<li>' + t + '</li>').join('') + '</ol></div>');
       if (tdHtml) htmlParts.push('<div><div class="mgr-sum-sub">Recurring Test Data Issues</div><p>' + tdHtml + '</p></div>');
+      if (table.length) htmlParts.push('<div><div class="mgr-sum-sub">Action Plan</div><div class="mgr-tbl-wrap"><table class="mgr-tbl"><thead><tr><th>Failure type</th><th>Tests</th><th>Suggested owner</th><th>Next step</th></tr></thead><tbody>' +
+        table.map(r => '<tr><td>' + r.d[0] + '</td><td>' + r.n + '</td><td>' + r.d[2] + '</td><td>' + r.d[3] + '</td></tr>').join('') +
+        '<tr><td><strong>Total</strong></td><td><strong>' + open.length + '</strong></td><td></td><td></td></tr></tbody></table></div></div>');
       htmlParts.push('<div class="mgr-sum-box"><div class="mgr-sum-sub">Release Recommendation</div>' + relRecs.map(r => '<p>' + escHtml(r) + '</p>').join('') + '</div>');
       htmlParts.push('<div class="mgr-sum-box mgr-sum-assess' + (hasIssuesForOverall ? '' : ' clean') + '"><div class="mgr-sum-sub">Overall Assessment</div><p>' + escHtml(overall) + '</p></div>');
 
-      return { plainText: plainText, bodyHtml: htmlParts.join('') };
+      const count = f => state.tests.filter(f).length;
+      const mTotal = state.tests.length, mPassed = count(x => x.isPassed), failedN = count(x => x.isFailed), flakyN = state.flaky.length;
+      const skippedN = count(x => x.isSkipped), knownN = count(x => x.isKnown);
+      const ran = mPassed + failedN + flakyN + knownN;
+      const status = hasIssuesForOverall ? 'Review required before release' : (flakyN ? 'No failures, but some tests are flaky' : 'No failures found');
+      const subject = 'Test Results: ' + status + ' (' + failedN + ' failed of ' + mTotal + ' tests)';
+      const results = [['Total tests', mTotal], ['Passed', mPassed], ['Failed', failedN], ['Flaky (passed on retry)', flakyN]];
+      if (knownN) results.push(['Known / expected failures', knownN]);
+      if (skippedN) results.push(['Skipped', skippedN]);
+      results.push(['Pass rate (executed tests)', ran ? Math.round((mPassed / ran) * 100) + '%' : 'N/A']);
+      const intro = 'Please find below the summary of the latest automated test run.';
+
+      const text = ['Hello all,', '', intro, '', 'Release status: ' + status, '', 'Test Results:'];
+      results.forEach(r => text.push('- ' + r[0] + ': ' + r[1]));
+      if (appIssuesPlain.length) {
+        text.push('', 'Possible Application Issues (to be verified):');
+        appIssuesPlain.forEach((t, i) => text.push((i + 1) + '. ' + t));
+      }
+      if (table.length) {
+        text.push('', 'Action Plan:');
+        table.forEach(r => text.push('- ' + r.d[0] + ': ' + r.n + ' test(s) | Suggested owner: ' + r.d[2] + ' | Next step: ' + r.d[3]));
+      }
+      text.push('', 'Recommendation:');
+      relRecs.forEach(r => text.push('- ' + r));
+      text.push('', 'Regards,', 'QA Team');
+
+      // Inline styles only, because mail clients drop style sheets
+      const cell = 'border:1px solid #bfbfbf;padding:6px 10px;text-align:left;vertical-align:top;';
+      const grid = (head, rows) => '<table style="border-collapse:collapse;font-size:11pt;">' +
+        (head ? '<tr>' + head.map(h => '<th style="' + cell + 'background:#f2f2f2;">' + escHtml(h) + '</th>').join('') + '</tr>' : '') +
+        rows.map(r => '<tr>' + r.map(v => '<td style="' + cell + '">' + escHtml(v) + '</td>').join('') + '</tr>').join('') + '</table>';
+      const title = t => '<p style="margin:16px 0 6px;"><b>' + t + '</b></p>';
+      const html = '<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;">' +
+        '<p>Hello all,</p><p>' + intro + '</p><p><b>Release status: ' + escHtml(status) + '</b></p>' +
+        title('Test Results') + grid(null, results) +
+        (appIssuesHtml.length ? title('Possible Application Issues (to be verified)') + '<ol>' + appIssuesHtml.map(t => '<li>' + t + '</li>').join('') + '</ol>' : '') +
+        (table.length ? title('Action Plan') + grid(['Failure type', 'Tests', 'Suggested owner', 'Next step'], table.map(r => [r.d[0], r.n, r.d[2], r.d[3]])) : '') +
+        title('Recommendation') + relRecs.map(r => '<p>' + escHtml(r) + '</p>').join('') +
+        '<p>Regards,<br>QA Team</p></div>';
+
+      return { plainText: text.join(NL), emailHtml: html, subject: subject, bodyHtml: htmlParts.join('') };
     }
 
     function renderMgr() {
       const el = document.getElementById('tab-mgr');
       const sum = buildManagerSummary();
-      const mgrCopyId = regCopy(sum.plainText);
       const cats = {};
       state.issues.filter(x => !x.isKnown).forEach(i => {
         cats[i.cls.category] = (cats[i.cls.category] || 0) + 1;
@@ -3539,20 +3679,54 @@
         '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round((toFiniteNum(cats[k], 0) / maxCat) * 100) + '%"></div></div></div>'
       ).join('') || '<div class="note">No failures recorded.</div>';
 
-      const grpHtml = state.groups.map(g =>
-        '<div class="note" style="margin-bottom:8px;"><strong>' + escHtml(toFiniteNum(g.items.length, 0)) + ' test(s)</strong> &middot; ' + escHtml(g.cls.category) + '<br><span>' + g.items.map(i => escHtml(i.title)).join(', ') + '</span></div>'
-      ).join('') || '<div class="note">No recurring failures.</div>';
+      const groups = {};
+      state.issues.filter(x => !x.isKnown && !x.isFlaky).forEach(it => {
+        const c = rootCause(it);
+        const key = [it.cls.category, c.kind, c.text].join('|');
+        (groups[key] = groups[key] || { cause: c, cls: it.cls, items: [] }).items.push(it);
+      });
+      const grpHtml = Object.values(groups).filter(g => g.items.length > 1).sort((a, b) => b.items.length - a.items.length).map(g =>
+        '<div class="note rc-card"><strong>' + escHtml(g.items.length) + ' tests</strong> &middot; ' + escHtml(g.cls.category) +
+        '<div class="rc-cause"><small>' + escHtml(g.cause.kind) + '</small>' + escHtml(maskSecrets(g.cause.text)) + '</div>' +
+        '<div><small>Fix</small> ' + escHtml(g.cls.action || '') + '</div>' +
+        '<details><summary>Show ' + escHtml(g.items.length) + ' tests</summary>' +
+        g.items.map(x => '<button type="button" class="rc-test" data-id="' + escHtml(x.id) + '">' + escHtml(x.title) + '</button>').join('') +
+        '</details></div>'
+      ).join('') || '<div class="note">No recurring issues. Each failure has its own cause.</div>';
 
       const flakyHtml = state.flaky.length
         ? state.flaky.map(f => '<div class="note" style="margin-bottom:8px;"><strong>' + escHtml(f.title) + '</strong> (' + escHtml(f.project) + ') &mdash; ' + escHtml(toFiniteNum(f.attemptCount, 1)) + ' attempts, retry cost ' + escHtml(fmtMs(f.retryWaste)) + '<br>' + escHtml(f.signature) + '</div>').join('')
         : '<div class="note">No flaky retries detected.</div>';
 
-      const sumCard = '<div class="card mgr-sum-card"><div class="mgr-sum-head"><h4>Manager Summary</h4><div class="mgr-sum-actions"><button type="button" class="btn btn-accent btn-sm" id="mgrCopyBtn" data-copy-id="' + toFiniteNum(mgrCopyId, 0) + '">Copy Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrCsvBtn">Export CSV</button></div></div><div class="mgr-sum-body">' + sum.bodyHtml + '</div></div>';
+      const sumCard = '<div class="card mgr-sum-card"><div class="mgr-sum-head"><h4>Manager Summary</h4><div class="mgr-sum-actions"><button type="button" class="btn btn-accent btn-sm" id="mgrCopyBtn">Copy Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrCsvBtn">Export CSV</button></div></div><div class="mgr-sum-body">' + sum.bodyHtml + '</div></div>';
       el.innerHTML = sumCard + '<div class="grid-cards"><div class="card"><h4>Failure Breakdown</h4>' + catBars + '</div><div class="card"><h4>Recurring Issues</h4>' + grpHtml + '</div><div class="card"><h4>Flaky Tests</h4>' + flakyHtml + '</div></div>';
 
-      document.getElementById('mgrCopyBtn').addEventListener('click', function () {
-        copyFromBank(Number(this.getAttribute('data-copy-id')), this);
-      });
+      el.querySelectorAll('.rc-test').forEach(b => b.addEventListener('click', () => {
+        const found = state.issues.find(x => String(x.id) === b.getAttribute('data-id'));
+        if (!found) return;
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchBtn').click();
+        document.querySelector('.f-btn[data-filter="ALL"]').click();
+        document.querySelector('.tab').click();
+        state.selectedId = found.id;
+        state.selectedAttempt = found.defaultAttempt || 0;
+        renderEng();
+        document.getElementById('inspector').scrollIntoView({ block: 'start' });
+      }));
+      const copyRich = (btn, plain, html) => {
+        const put = e => {
+          e.preventDefault();
+          e.clipboardData.setData('text/plain', plain);
+          if (html) e.clipboardData.setData('text/html', html);
+        };
+        const label = btn.textContent;
+        document.addEventListener('copy', put);
+        const ok = document.execCommand('copy');
+        document.removeEventListener('copy', put);
+        btn.textContent = ok ? 'Copied' : 'Copy failed';
+        setTimeout(() => { btn.textContent = label; }, 1500);
+      };
+      document.getElementById('mgrCopyBtn').addEventListener('click', function () { copyRich(this, sum.plainText, sum.emailHtml); });
       document.getElementById('mgrCsvBtn').addEventListener('click', () => {
         const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = SQ + t; return DQ + t.split(DQ).join(DQ + DQ) + DQ; };
         const rows = ['Title,Browser,File,Category,Conclusion,RaiseBug,DurationMs,Attempts'];
@@ -3568,6 +3742,24 @@
         ].join(',')));
         downloadText('testingsatya-summary.csv', '\uFEFF' + rows.join('\r\n'), 'text/csv;charset=utf-8');
       });
+    }
+
+    // The specific thing that failed, so only true repeats are grouped
+    function rootCause(it) {
+      const err = String(it.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '');
+      const log = it.callLog || {};
+      const step = (it.steps || []).find(x => x.failed);
+      const first = err.split('\n')[0].trim();
+      const cat = it.cls.category;
+      if (cat === 'Product defect' && (log.expected || log.received)) {
+        const bare = v => String(v).replace(/^(Expected|Received)[^:]*:\s*/i, '');
+        return { kind: 'Expected vs actual', text: bare(log.expected) + ' → ' + bare(log.received) };
+      }
+      if (cat.indexOf('Locator') !== -1 && (log.selector || it.selector)) return { kind: 'Failing selector', text: log.selector || it.selector };
+      const url = /https?:\/\/[^\s"')]+/.exec(first);
+      if (url && cat.indexOf('Auth') === -1) return { kind: 'URL', text: url[0] };
+      if (step) return { kind: 'Failed step', text: step.title };
+      return { kind: 'Error', text: first || it.cls.conclusion };
     }
 
     function renderArch() {
@@ -3593,15 +3785,15 @@
         : 'N/A (0 active issues)';
 
       let relClass = 'rel-go';
-      let relMsg = 'Suite Health: Clean — 0 unexpected failures.';
+      let relMsg = 'Test Suite Health: Clean — 0 unexpected failures.';
       if (bugCnt > 0 || failedTests > 0) {
         relClass = bugCnt > 0 ? 'rel-hold' : 'rel-warn';
         relMsg = bugCnt > 0
-          ? ('Suite Health: Attention Needed — ' + bugCnt + ' suspected product bug(s), ' + failedTests + ' failing test(s).')
-          : ('Suite Health: Review Required — ' + failedTests + ' failing test(s) (automation/env/triage).');
+          ? ('Test Suite Health: Attention Needed — ' + bugCnt + ' suspected product bug(s) in ' + failedTests + ' failing test(s).')
+          : ('Test Suite Health: Review Required — ' + failedTests + ' failing test(s) (automation/env/triage).');
       } else if (flakyLen > 0) {
         relClass = 'rel-warn';
-        relMsg = 'Suite Health: Passed with Flakiness — ' + flakyLen + ' test(s) passed on retry.';
+        relMsg = 'Test Suite Health: Passed with Flakiness — ' + flakyLen + ' test(s) passed on retry.';
       }
 
       const browsers = {};
@@ -3932,6 +4124,13 @@
     document.getElementById('whoModal').addEventListener('click', e => { if (e.target === document.getElementById('whoModal')) closeWho(); });
     document.getElementById('howtoBtn').addEventListener('click', openHowto);
     document.getElementById('howtoCloseBtn').addEventListener('click', closeHowto);
+    document.getElementById('howtoCopyPsBtn').addEventListener('click', function () {
+      const btn = this;
+      navigator.clipboard.writeText(document.getElementById('howtoPsCode').textContent).then(() => {
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+      }, () => { btn.textContent = 'Select and copy'; });
+    });
     document.getElementById('howtoModal').addEventListener('click', e => { if (e.target === document.getElementById('howtoModal')) closeHowto(); });
     document.getElementById('howtoCopyCliBtn').addEventListener('click', () => {
       copyTextValue(document.getElementById('howtoCliCode').textContent, document.getElementById('howtoCopyCliBtn'));
