@@ -830,6 +830,29 @@
       .mgr-tbl .mgr-total td:first-child { display: none; }
       .mgr-tbl td::before { content: attr(data-label) ": "; color: var(--muted); }
     }
+  .faq-intro { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+    .faq-item { border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; font-size: 14px; background: var(--surface2); }
+    .faq-item[open] { border-color: #14b8a6; }
+    .faq-item summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; list-style: none; cursor: pointer; font-weight: 600; padding: 12px 14px; border-radius: 10px; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; color: #14b8a6; font-size: 20px; line-height: 1; flex-shrink: 0; }
+    .faq-item[open] summary::after { content: "\2212"; }
+    .faq-item p { margin: 0; padding: 0 14px 14px; color: var(--muted); line-height: 1.6; font-size: 13px; }
+    .faq-help { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+    .faq-help span { flex: 1; min-width: 220px; }
+    .faq-help strong { display: block; color: var(--text); }
+    .faq-help a { text-decoration: none; }
+  .footer-faq { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; }
+    .footer-faq:hover { text-decoration: underline; }
+  .fx-steps { list-style: none; margin: 0; font-size: 13px; line-height: 1.6; }
+    .fx-steps li { margin-bottom: 10px; }
+    .fx-code { margin-top: 8px; }
+    .fx-bar { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+    .fx-code pre { margin: 0; white-space: pre; overflow: auto; max-height: 320px; }
+  .fx-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .fx-note span { flex: 1; min-width: 200px; }
+  .fx-why { margin-bottom: 14px; font-size: 13px; line-height: 1.6; }
+    .fx-why p { margin: 4px 0 0; }
   </style>
 </head>
 <body>
@@ -1077,6 +1100,53 @@
     </div>
   </div>
 
+  <div id="faqModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="faqTitle">Frequently Asked Questions</h2>
+        <button type="button" class="modal-close" id="faqCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="faq-intro">Quick answers about privacy, reports and results.</p>
+        <details class="faq-item"><summary>Is my report uploaded anywhere?</summary><p>No. It is analysed in your browser, and no report data is stored.</p></details>
+        <details class="faq-item"><summary>Which files do I need?</summary><p>The Playwright JSON report. The HTML report is optional and helps with locator suggestions.</p></details>
+        <details class="faq-item"><summary>Do I need to install or sign up?</summary><p>No. Open the page and upload your report.</p></details>
+        <details class="faq-item"><summary>Are the results always correct?</summary><p>No. They are suggestions based on your report, so verify them before changing a test or raising a bug.</p></details>
+        <details class="faq-item"><summary>What does “Needs Triage” mean?</summary><p>The failure did not match a known type, so check it manually.</p></details>
+        <details class="faq-item"><summary>Does it work with large reports or on mobile?</summary><p>It works on phone screens, but very large reports are best opened on a computer.</p></details>
+        <details class="faq-item"><summary>How do I get help or report a wrong result?</summary><p>Use Contact or Send feedback at the bottom of the page. Remove passwords and personal data before sharing a report.</p></details>
+        <div class="faq-help">
+          <span><strong>Still have a question?</strong> Remove passwords and personal data before sharing a report.</span>
+          <a class="btn btn-accent btn-sm" href="https://www.linkedin.com/in/amol9patilap/" target="_blank" rel="noopener noreferrer">Contact us</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="fixtureModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fixtureTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="fixtureTitle">Add the testingsatya-dom fixture</h2>
+        <button type="button" class="modal-close" id="fixtureCloseBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="note fx-why">
+          <strong>Why add this?</strong>
+          <p>The JSON report may not include your page. This saves the page HTML when a test fails, so TestingSatya can suggest better locators.</p>
+          <p>It runs only for unexpected results. The HTML can contain personal data, so check the report before sharing it.</p>
+        </div>
+        <ol class="fx-steps">
+          <li>Add this inside <code>base.extend({ ... })</code> in the shared fixture file. In TypeScript, also add <code>testingsatyaDom: void</code> to the fixture types.
+            <div class="fx-code">
+              <div class="fx-bar"><button type="button" class="btn btn-accent btn-sm" id="fixtureCopyBtn">&#128203; Copy fixture</button></div>
+              <pre id="fixtureCode"></pre>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </div>
+
   <div id="whoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="whoTitle">
     <div class="modal-card">
       <div class="modal-head">
@@ -1115,6 +1185,7 @@
     <span class="footer-copy">&copy; 2027 Amol Patil. All rights reserved.</span>
     <span class="footer-links">
       <a href="https://www.linkedin.com/in/amol9patilap/" target="_blank" rel="noopener noreferrer">Contact</a> &middot;
+      <button type="button" class="footer-faq" id="faqBtn">FAQ</button> &middot;
       <span>Email: <a href="mailto:amol9patilap@gmail.com">amol9patilap@gmail.com</a></span> &middot;
       <a href="https://docs.google.com/forms/d/e/1FAIpQLSe2qIkmOuDR7kE0fbaPUSShZvb47J2xQ_LRs7IPympZfLZ5mg/viewform" target="_blank" rel="noopener noreferrer">Send feedback</a>
     </span>
@@ -1214,7 +1285,7 @@
     }
 
     function updateClearBtn() {
-      document.getElementById('clearBtn').disabled = !(state.rawJson || state.htmlText);
+      document.getElementById('clearBtn').disabled = !(state.rawJson || state.pageHtml);
     }
 
     function openHowto() {
@@ -1932,6 +2003,67 @@
       return cands;
     }
 
+    function isPlaywrightReport(html) {
+      return /playwrightReportBase64|<title>\s*Playwright Test Report\s*<\/title>/i.test(html || '');
+    }
+
+    const DOM_FIXTURE = [
+      "testingsatyaDom: [async ({ page }, use, testInfo) => {",
+      "  await use();",
+      "  if (testInfo.status !== testInfo.expectedStatus) {",
+      "    const html = await page.content().catch(() => null);",
+      "    if (html) await testInfo.attach('testingsatya-dom', { body: html, contentType: 'text/html' });",
+      "  }",
+      "}, { auto: true }],"
+    ].join(NL);
+
+    function fixtureSteps(msg) {
+      return '<div class="note fx-note"><span>' + escHtml(msg) + '</span><button type="button" class="btn btn-accent btn-sm how-fixture">How to do</button></div>';
+    }
+
+    // toHaveText / toContainText on a missing element: look for the expected text on the page
+    function suggestByText(doc, errMsg, rawSel, tidAttr) {
+      if (!/toHaveText|toContainText/.test(errMsg) || !/element\(s\) not found/i.test(errMsg)) return [];
+      const m = /Expected(?: string| substring)?:\s*"((?:[^"\\\n]|\\.)*)"/.exec(errMsg);
+      if (!m) return [];
+      const norm = t => String(t || '').replace(/\s+/g, ' ').trim();
+      const want = norm(m[1].replace(/\\(["\\])/g, '$1'));
+      if (!want) return [];
+      const hidden = el => !!el.closest('[hidden], template, script, style, noscript, head, [style*="display:none"], [style*="display: none"], [style*="visibility:hidden"], [style*="visibility: hidden"]');
+      const css = v => String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+      const quote = v => SQ + String(v).split('\\').join('\\\\').split(SQ).join('\\' + SQ) + SQ;
+      const attrs = [tidAttr, 'data-testid', 'data-test', 'id'].filter((a, i, all) => all.indexOf(a) === i);
+
+      // Tag named by the last part of the old selector, if any
+      let tag = '';
+      const parts = String(rawSel || '').match(/(?:locator|getByRole)\(\s*(['"])(?:\\.|(?!\1).)*\1/g);
+      if (parts) {
+        const last = parts[parts.length - 1];
+        const value = last.slice(last.search(/['"]/) + 1, -1);
+        if (last.indexOf('getByRole') === 0) tag = ({ button: 'button', link: 'a', heading: 'h[1-6]', textbox: 'input', listitem: 'li', cell: 'td', row: 'tr', img: 'img' })[value] || '';
+        else {
+          const t = /^([a-z][a-z0-9]*)(?=$|[.#\[:])/i.exec(value.split(/[\s>+~]+/).pop());
+          if (t) tag = t[1].toLowerCase();
+        }
+      }
+
+      const found = [];
+      doc.body.querySelectorAll('*').forEach(el => {
+        if (el.children.length || hidden(el) || norm(el.textContent) !== want) return;
+        for (const a of attrs) {
+          const v = el.getAttribute(a);
+          if (!v) continue;
+          const query = '[' + escCss(a) + '="' + css(v) + '"]';
+          if (doc.querySelectorAll(query).length !== 1) continue;
+          const rec = a === tidAttr ? 'page.getByTestId(' + quote(v) + ')' : 'page.locator(' + quote(a === 'id' ? '[id="' + css(v) + '"]' : '[' + a + '="' + css(v) + '"]') + ')';
+          const same = tag && new RegExp('^' + tag + '$', 'i').test(el.tagName) ? 1 : 0;
+          found.push({ score: same, rec: maskSecrets(rec), alt: '', matchedText: maskSecrets(want), matchCount: 1 });
+          break;
+        }
+      });
+      return found.sort((x, y) => y.score - x.score).slice(0, 2);
+    }
+
     function suggestLocators(html, errMsg) {
       if (!html || !html.trim()) return [];
       const cacheKey = hashStr(html) + '|' + hashStr(errMsg || '') + '|' + (state.testIdAttr || 'data-testid');
@@ -1945,6 +2077,12 @@
         const rawSel = parseCallLog(errMsg).selector;
         const segs = rawSel ? splitLocatorChain(rawSel) : [];
         let results = [];
+
+        const byText = suggestByText(doc, errMsg, rawSel, tidAttr);
+        if (byText.length) {
+          locCache.set(cacheKey, byText);
+          return byText;
+        }
 
         if (segs.length > 1) {
           let curRoots = [doc];
@@ -2147,7 +2285,23 @@
           action: 'Compare the expected and actual text. Raise a bug if the step states the correct requirement. If the page text is correct, update the step.'
         });
       }
-      return classifyByStatus(item, pageHtml);
+      const res = classifyByStatus(item, pageHtml);
+      const log = String(item.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '');
+      // The element was found and the action started, so the locator is not the problem
+      const act = /locator\.(click|dblclick|check|uncheck|tap): Timeout/.test(log) && /locator resolved to/.test(log) && /performing (click|tap) action/.test(log);
+      if (act && res.verdictType !== 'known' && res.verdictType !== 'flaky') {
+        const navigating = /waiting for scheduled navigations/.test(log);
+        const busy = state.workers > 4 ? ' This run used ' + state.workers + ' workers, so rerun with 4 first.' : '';
+        return Object.assign({}, res, {
+          category: 'Timing / Synchronization', overviewCat: 'Automation Script Issue',
+          conclusion: navigating ? 'Element clicked — page navigation did not finish' : 'Element found — click did not complete',
+          verdictType: 'auto', badgeClass: 'b-auto', bannerClass: 'v-auto', shouldRaiseBug: false, confidence: 75,
+          why: navigating ? 'The click was made, but the page it opened did not finish loading in time. The locator worked.'
+            : 'Playwright found the element and started the click, but it did not finish in time. The locator worked.',
+          action: 'Do not change the locator. Check the trace for a slow or frozen page.' + busy
+        });
+      }
+      return res;
     }
 
     function classifyByStatus(item, pageHtml) {
@@ -2208,7 +2362,7 @@
       const knownTags = ['@quarantine', '@known', '@expected-failure'];
       const isTaggedKnown = item.tags.some(t => knownTags.indexOf(String(t || '').toLowerCase()) !== -1);
       const hasExplicitExpRec = !!(item.callLog && item.callLog.expected && item.callLog.received);
-      const useHtml = pageHtml !== undefined ? pageHtml : (item.embeddedHtml || state.htmlText);
+      const useHtml = pageHtml !== undefined ? pageHtml : (item.embeddedHtml || state.pageHtml);
 
       if (item.expectedFail || isTaggedKnown) {
         return {
@@ -2555,7 +2709,7 @@
 
     function reclassifyAll() {
       state.issues.forEach(it => {
-        it.cls = classifyItem(it, it.embeddedHtml || state.htmlText);
+        it.cls = classifyItem(it, it.embeddedHtml || state.pageHtml);
       });
       const grpMap = {};
       state.issues.filter(x => !x.isKnown).forEach(it => {
@@ -2687,7 +2841,7 @@
               };
 
               if (item.isFailed || item.isFlaky || item.isKnown) {
-                item.cls = classifyItem(item, item.embeddedHtml || state.htmlText);
+                item.cls = classifyItem(item, item.embeddedHtml || state.pageHtml);
               }
               out.push(item);
             });
@@ -2792,6 +2946,7 @@
         groups: [],
         projects: [],
         htmlText: '',
+        pageHtml: '',
         htmlName: '',
         testIdAttr: 'data-testid',
         selectedId: null,
@@ -2880,7 +3035,7 @@
       }
       const firstErrLine = maskSecrets((it.errorMsg || '').split(NL).map(l => l.trim()).find(Boolean) || it.signature || '');
       if (firstErrLine) act += NL + 'Error message: ' + firstErrLine;
-      const pageMsgs = extractPageErrors(activeHtml || it.embeddedHtml || state.htmlText);
+      const pageMsgs = extractPageErrors(activeHtml || it.embeddedHtml || state.pageHtml);
       if (pageMsgs.length) act += NL + 'Page showed: ' + pageMsgs.join(' | ');
       const stepsArr = it.steps.length
         ? it.steps.map((s, i) => (i + 1) + '. ' + maskSecrets(s.title) + (s.failed ? ' [FAILED HERE]' : ''))
@@ -3268,7 +3423,7 @@
         retry: 0,
         duration: it.duration
       };
-      const activeHtml = att.embeddedHtml || it.embeddedHtml || state.htmlText;
+      const activeHtml = att.embeddedHtml || it.embeddedHtml || state.pageHtml;
       const errForLoc = att.errorMsg || it.errorMsg;
 
       const attItem = (att.errorMsg && att.errorMsg !== it.errorMsg)
@@ -3312,9 +3467,11 @@
       let locHtml = '';
       if (showLocSection) {
         if (!activeHtml) {
-          locHtml = '<div class="note">Upload page HTML above and click Analyze test results to get alternative Playwright locators.</div>';
+          locHtml = fixtureSteps('No page HTML found. Add the testingsatya-dom fixture.');
         } else if (!locs.length) {
-          locHtml = '<div class="note">No matching interactive element found in the HTML snapshot.</div>';
+          locHtml = (att.embeddedHtml || it.embeddedHtml)
+            ? '<div class="note">There is no reliable suggestion. Check in DevTools that the element was on the page when the test failed.</div>'
+            : fixtureSteps('No reliable suggestion from the uploaded HTML. Add the testingsatya-dom fixture to capture the page when a test fails.');
         } else {
           locHtml = locs.map((l, idx) => {
             const cid = regCopy(l.rec);
@@ -3342,7 +3499,7 @@
               }
             }
             return row;
-          }).join('') + '</ul>'
+          }).join('') + '</ul>' + (!stepsToShow.some(s => s.failed) && (att.errorMsg || att.failAt || att.snippet) ? buildFailPoint(att, it) : '')
         : buildFailPoint(att, it);
 
       const bugSecHtml = draftOk
@@ -3395,7 +3552,7 @@
         return;
       }
       el.innerHTML = '<div class="grid-cards">' + cards.map(it => {
-        const aHtml = it.embeddedHtml || state.htmlText;
+        const aHtml = it.embeddedHtml || state.pageHtml;
         const locs = aHtml ? suggestLocators(aHtml, it.errorMsg) : [];
         const diff = getExpectedActualTexts(it, locs);
         const diffBox = diff.expected
@@ -4068,6 +4225,7 @@
       state.rawJson = JSON.stringify(sample);
       state.rawJsonName = 'testingsatya-sample-report.json';
       state.htmlText = loginHtml;
+      state.pageHtml = loginHtml;
       state.htmlName = 'sample-login-page.html';
       clearCaches();
       setJsonUploadDisabled(true);
@@ -4093,10 +4251,11 @@
     }
 
     function readHtmlFile(f) {
-      if (!f || state.htmlText) return;
+      if (!f || state.pageHtml) return;
       const r = new FileReader();
       r.onload = ev => {
         state.htmlText = ev.target.result;
+        state.pageHtml = isPlaywrightReport(state.htmlText) ? '' : state.htmlText;
         state.htmlName = f.name;
         const loaded = state;
         readReportSources(loaded.htmlText).then(src => {
@@ -4152,6 +4311,53 @@
     } catch (e) {}
 
     document.getElementById('themeBtn').addEventListener('click', () => applyTheme(document.body.classList.contains('light') ? 'dark' : 'light'));
+    document.querySelectorAll('.faq-item').forEach(d => d.addEventListener('toggle', () => {
+      if (d.open) document.querySelectorAll('.faq-item').forEach(o => { if (o !== d) o.open = false; });
+    }));
+    const toggleFaq = open => {
+      document.getElementById('faqModal').classList.toggle('open', open);
+      document.getElementById(open ? 'faqCloseBtn' : 'faqBtn').focus();
+    };
+    document.getElementById('faqBtn').addEventListener('click', () => toggleFaq(true));
+    document.getElementById('faqCloseBtn').addEventListener('click', () => toggleFaq(false));
+    document.getElementById('faqModal').addEventListener('click', e => { if (e.target.id === 'faqModal') toggleFaq(false); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && document.getElementById('faqModal').classList.contains('open')) toggleFaq(false);
+    });
+    let fixtureOpener = null;
+    const fixtureModal = document.getElementById('fixtureModal');
+    const closeFixture = () => {
+      fixtureModal.classList.remove('open');
+      if (fixtureOpener) fixtureOpener.focus();
+    };
+    document.getElementById('fixtureCode').textContent = DOM_FIXTURE;
+    document.addEventListener('click', e => {
+      const btn = e.target.closest && e.target.closest('.how-fixture');
+      if (!btn) return;
+      fixtureOpener = btn;
+      fixtureModal.classList.add('open');
+      document.getElementById('fixtureCloseBtn').focus();
+    });
+    document.getElementById('fixtureCloseBtn').addEventListener('click', closeFixture);
+    fixtureModal.addEventListener('click', e => { if (e.target === fixtureModal) closeFixture(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && fixtureModal.classList.contains('open')) closeFixture(); });
+    document.getElementById('fixtureCopyBtn').addEventListener('click', function () {
+      const btn = this, label = btn.textContent;
+      const done = text => { btn.textContent = text; setTimeout(() => { btn.textContent = label; }, 1500); };
+      // Works where the clipboard API is blocked, such as embedded previews
+      const put = e => { e.preventDefault(); e.clipboardData.setData('text/plain', DOM_FIXTURE); };
+      document.addEventListener('copy', put);
+      const ok = document.execCommand('copy');
+      document.removeEventListener('copy', put);
+      if (ok) done('Copied');
+      else {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('fixtureCode'));
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        done('Press Ctrl+C');
+      }
+    });
     document.getElementById('whoBtn').addEventListener('click', openWho);
     document.getElementById('whoCloseBtn').addEventListener('click', closeWho);
     document.getElementById('whoModal').addEventListener('click', e => { if (e.target === document.getElementById('whoModal')) closeWho(); });
@@ -4320,6 +4526,8 @@
         if (m.classList.contains('open')) { closeHowto(); return; }
       }
       trapModalFocus(e, 'whoModal');
+      trapModalFocus(e, 'faqModal');
+      trapModalFocus(e, 'fixtureModal');
       trapModalFocus(e, 'howtoModal');
 
       const tag = (e.target && e.target.tagName) || '';
