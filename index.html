@@ -511,7 +511,7 @@
     }
     .split { display: grid; grid-template-columns: 410px 1fr; gap: 14px; align-items: start; }
     .split > * { min-width: 0; }
-    .list-pane { display: flex; flex-direction: column; gap: 8px; max-height: 780px; overflow-y: auto; padding-right: 4px; min-width: 0; }
+    .list-pane { display: flex; flex-direction: column; gap: 8px; max-height: min(780px, calc(100vh - 16px)); overflow-y: auto; padding-right: 4px; min-width: 0; }
     @media (max-width: 980px) {
       .split { grid-template-columns: 1fr; }
       .list-pane { max-height: 300px; }
@@ -853,6 +853,47 @@
     .fx-note span { flex: 1; min-width: 200px; }
   .fx-why { margin-bottom: 14px; font-size: 13px; line-height: 1.6; }
     .fx-why p { margin: 4px 0 0; }
+  .cmd-box { margin-top: 10px; }
+    .cmd-label { font-size: 11px; color: var(--muted); margin: 8px 0 4px; }
+    .cmd-row { display: flex; gap: 8px; align-items: center; }
+    .cmd-row code { flex: 1; min-width: 0; padding: 8px 10px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 6px; overflow-wrap: anywhere; font-size: 12px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .req-box { margin: 6px 0 10px; font-size: 12px; }
+    .req-box div { display: flex; gap: 8px; margin-bottom: 3px; }
+    .req-box span { flex: 0 0 110px; color: var(--muted); }
+    .req-box code { min-width: 0; overflow-wrap: anywhere; }
+    .warn-note { border-color: #e3b341; margin-bottom: 8px; }
+    .ep-wrap { margin-bottom: 14px; max-height: 420px; overflow: auto; }
+    .ep-wrap h3 { font-size: 12px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+    .ep-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .ep-tbl th, .ep-tbl td { text-align: left; vertical-align: top; padding: 8px 10px; border: 1px solid var(--border); overflow-wrap: anywhere; }
+    .ep-tbl th { background: var(--surface2); }
+    .ep-tbl summary { cursor: pointer; white-space: nowrap; }
+    .ep-test { display: block; width: 100%; text-align: left; padding: 4px 0; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+    @media (max-width: 700px) {
+      .ep-tbl thead { display: none; }
+      .ep-tbl, .ep-tbl tbody, .ep-tbl tr, .ep-tbl td { display: block; }
+      .ep-tbl tr { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; }
+      .ep-tbl td { border: 0; }
+      .ep-tbl td::before { content: attr(data-label) ": "; color: var(--muted); }
+    }
+  .bug-count { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .req-how { flex-wrap: wrap; align-items: center; margin-top: 6px; }
+    .req-how span { flex: 1 1 auto !important; }
+    .fx-note-api { display: none; font-size: 13px; margin-bottom: 10px; }
+    #fixtureModal.is-api .fx-note-api { display: block; }
+  .qa-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 14px; }
+    .qa-toggle { display: inline-flex; gap: 6px; }
+    #tab-qa .card h4 .qa-badges { flex: 0 0 auto; display: flex; gap: 6px; align-items: center; }
+    .qa-count { padding: 2px 10px; border-radius: 999px; background: #14b8a6; color: #06231f; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .qa-spread { margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+    .qa-tests { margin-bottom: 10px; font-size: 13px; }
+    .qa-tests summary { cursor: pointer; color: #14b8a6; min-height: 28px; }
+    .qa-tests div { max-height: 220px; overflow: auto; }
+    .bug-test { display: block; width: 100%; text-align: left; padding: 4px 0; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+    #tab-qa .card h4 { flex-direction: column-reverse; align-items: flex-start; gap: 8px; min-height: 0; }
+    #tab-qa .card h4 > span:first-child { flex: 0 0 auto; }
+  .qa-warn { font-size: 12px; margin-bottom: 8px; }
   </style>
 </head>
 <body>
@@ -1027,6 +1068,7 @@
             <button type="button" class="f-btn" data-filter="testdata">Test Data</button>
             <button type="button" class="f-btn" data-filter="unknown">Needs Triage</button>
             <button type="button" class="f-btn" data-filter="known">Expected</button>
+            <button type="button" class="f-btn" data-filter="api">API</button>
           </div>
           <div class="filters" id="projFilterBar"></div>
           <div class="search-wrap">
@@ -1095,6 +1137,12 @@
 }, { auto: true }],</code>
           </div>
         </details>
+        <div class="howto-h">API testing</div>
+        <ol>
+          <li>Upload the same JSON report. No extra setup is needed to get API results.</li>
+          <li>Click the <strong>API</strong> filter to see the Endpoint Summary.</li>
+          <li>To record method, URL and status, add the API fixture. <button type="button" class="btn btn-sec btn-sm how-fixture" data-kind="api">How to do</button></li>
+        </ol>
         <div class="howto-note">Verify suggestions before using them. Reports can contain personal data, so check them before sharing.</div>
       </div>
     </div>
@@ -1114,6 +1162,7 @@
         <details class="faq-item"><summary>Are the results always correct?</summary><p>No. They are suggestions based on your report, so verify them before changing a test or raising a bug.</p></details>
         <details class="faq-item"><summary>What does “Needs Triage” mean?</summary><p>The failure did not match a known type, so check it manually.</p></details>
         <details class="faq-item"><summary>Does it work with large reports or on mobile?</summary><p>It works on phone screens, but very large reports are best opened on a computer.</p></details>
+        <details class="faq-item"><summary>Can I use it with a keyboard?</summary><p>Yes. Tab and Shift+Tab move between controls, Enter selects, arrow keys move through tabs and the test list, / jumps to search and Esc closes a popup.</p></details>
         <details class="faq-item"><summary>How do I get help or report a wrong result?</summary><p>Use Contact or Send feedback at the bottom of the page. Remove passwords and personal data before sharing a report.</p></details>
         <div class="faq-help">
           <span><strong>Still have a question?</strong> Remove passwords and personal data before sharing a report.</span>
@@ -1132,11 +1181,12 @@
       <div class="modal-body">
         <div class="note fx-why">
           <strong>Why add this?</strong>
-          <p>The JSON report may not include your page. This saves the page HTML when a test fails, so TestingSatya can suggest better locators.</p>
-          <p>It runs only for unexpected results. The HTML can contain personal data, so check the report before sharing it.</p>
+          <p id="fixtureWhy">The JSON report may not include your page. This saves the page HTML when a test fails, so TestingSatya can suggest better locators.</p>
+          <p id="fixturePrivacy">It runs only for unexpected results. The HTML can contain personal data, so check the report before sharing it.</p>
         </div>
+        <p class="fx-note-api">In JavaScript, remove <code>: any</code>, <code>: any[]</code> and the <code>?</code> after <code>options</code>. It records the <code>request</code> fixture only, not <code>page.request</code>.</p>
         <ol class="fx-steps">
-          <li>Add this inside <code>base.extend({ ... })</code> in the shared fixture file. In TypeScript, also add <code>testingsatyaDom: void</code> to the fixture types.
+          <li>Add this inside <code>base.extend({ ... })</code> in the shared fixture file. <span id="fixtureTypes">In TypeScript, also add <code>testingsatyaDom: void</code> to the fixture types.</span>
             <div class="fx-code">
               <div class="fx-bar"><button type="button" class="btn btn-accent btn-sm" id="fixtureCopyBtn">&#128203; Copy fixture</button></div>
               <pre id="fixtureCode"></pre>
@@ -1317,7 +1367,7 @@
     function trapModalFocus(e, modalId) {
       const m = document.getElementById(modalId);
       if (!m.classList.contains('open') || e.key !== 'Tab') return;
-      const focusables = Array.from(m.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled);
+      const focusables = Array.from(m.querySelectorAll('summary, button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(el => !el.disabled && (el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0));
       if (!focusables.length) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
@@ -1362,11 +1412,13 @@
       if (!str) return '';
       let s = String(str);
       const kw = '(?:password|passwd|pwd|passphrase|secret|access_token|auth_token|refresh_token|id_token|token|api_key|api-key|apikey|api key|access_key|client_secret|private_key)';
+      s = s.replace(new RegExp('((?:CF-Access-Client-Id|CF-Access-Client-Secret|' + kw + ')[' + DQ + SQ + '][ ]*[:,][ ]*)([' + DQ + SQ + '])(?:(?!\\2)[^' + NL + '])+\\2', 'gi'), '$1$2***$2');
       s = s.replace(new RegExp('(authorization[ ]*:[ ]*)(bearer[ ]+|basic[ ]+)?[^' + NL + ',;' + DQ + SQ + ']+', 'gi'), '$1***');
       s = s.replace(new RegExp('(bearer|basic)[ ]+[A-Za-z0-9_./+=-]{8,}', 'gi'), '$1 ***');
-      s = s.replace(new RegExp('(' + kw + '[ ]*(?:[:=]|is|as)?[ ]*)' + DQ + '[^' + DQ + NL + ']+' + DQ, 'gi'), '$1' + DQ + '***' + DQ);
-      s = s.replace(new RegExp('(' + kw + '[ ]*(?:[:=]|is|as)?[ ]*)' + SQ + '[^' + SQ + NL + ']+' + SQ, 'gi'), '$1' + SQ + '***' + SQ);
+      s = s.replace(new RegExp('(' + kw + '[ ]*(?:[:=]|is|as)?[ ]*)' + DQ + '(?![ ]*[:,])[^' + DQ + NL + ']+' + DQ, 'gi'), '$1' + DQ + '***' + DQ);
+      s = s.replace(new RegExp('(' + kw + '[ ]*(?:[:=]|is|as)?[ ]*)' + SQ + '(?![ ]*[:,])[^' + SQ + NL + ']+' + SQ, 'gi'), '$1' + SQ + '***' + SQ);
       s = s.replace(new RegExp('(^|[?& ,;({])(' + kw + ')[ ]*[:=][ ]*[^' + DQ + SQ + ' &),;}' + NL + ']+', 'gi'), '$1$2=***');
+      s = s.replace(/(CF-Access-Client-(?:Id|Secret)["']?[ \t]*[:=,][ \t]*["']?)(?!\*\*\*)[^\s"',;}]+/gi, '$1***');
       s = s.replace(/eyJ[A-Za-z0-9_-]{6,}[.][A-Za-z0-9_-]{6,}[.][A-Za-z0-9_-]{6,}/g, '***');
       s = s.replace(/(?:ghp_|gho_|ghs_|github_pat_|sk_live_|sk_test_|pk_live_|pk_test_|xoxb-|xoxp-|AKIA|AIza)[A-Za-z0-9_-]{8,}/g, '***');
       s = s.replace(/sk-[A-Za-z0-9_-]{16,}/g, '***');
@@ -2021,6 +2073,38 @@
       return '<div class="note fx-note"><span>' + escHtml(msg) + '</span><button type="button" class="btn btn-accent btn-sm how-fixture">How to do</button></div>';
     }
 
+    const API_FIXTURE = [
+      "request: async ({ request }, use, testInfo) => {",
+      "  const calls: any[] = [];",
+      "  const methods = ['get', 'post', 'put', 'patch', 'delete', 'head', 'fetch'];",
+      "  const recorded = new Proxy(request, {",
+      "    get(target, prop) {",
+      "      const value = Reflect.get(target, prop);",
+      "      if (typeof value !== 'function') return value;",
+      "      if (!methods.includes(String(prop))) return value.bind(target);",
+      "      return async (url: any, options?: any) => {",
+      "        const method = prop === 'fetch' ? (options?.method || 'GET') : String(prop);",
+      "        const call: any = { method: method.toUpperCase(), url: String(typeof url === 'string' ? url : url.url()).split('?')[0] };",
+      "        const started = Date.now();",
+      "        calls.push(call);",
+      "        try {",
+      "          const response = await value.call(target, url, options);",
+      "          call.status = response.status();",
+      "          call.url = response.url().split('?')[0];",
+      "          return response;",
+      "        } finally {",
+      "          call.ms = Date.now() - started;",
+      "        }",
+      "      };",
+      "    },",
+      "  });",
+      "  await use(recorded);",
+      "  if (testInfo.status !== testInfo.expectedStatus && calls.length) {",
+      "    await testInfo.attach('testingsatya-api', { body: JSON.stringify(calls), contentType: 'application/json' });",
+      "  }",
+      "},"
+    ].join(NL);
+
     // toHaveText / toContainText on a missing element: look for the expected text on the page
     function suggestByText(doc, errMsg, rawSel, tidAttr) {
       if (!/toHaveText|toContainText/.test(errMsg) || !/element\(s\) not found/i.test(errMsg)) return [];
@@ -2273,7 +2357,121 @@
       return best >= 0.8 && actual.indexOf(expected) === -1 ? { expected: expected, actual: actual } : null;
     }
 
+    // Messages that name their own cause, used only when no other rule matched
+    function classifyByMessage(item, res) {
+      if (!/Needs Triage/i.test(res.category)) return res;
+      const first = String(item.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '').split('\n')[0].trim();
+      const make = (category, overviewCat, conclusion, verdictType, why, action) => Object.assign({}, res, {
+        category: category, overviewCat: overviewCat, conclusion: conclusion, verdictType: verdictType,
+        badgeClass: 'b-' + verdictType, bannerClass: 'v-' + verdictType, shouldRaiseBug: verdictType === 'bug', confidence: 70, why: why, action: action
+      });
+      const said = 'The test reported: ' + maskSecrets(first);
+      if (/actual bug reproduced|application bug reproduced|product defect reproduced/i.test(first))
+        return make('Product defect', 'Product / Application Bug', 'Application Issue: Raise bug', 'bug', said, 'Confirm it in the application, then raise a bug.');
+      if (/script issue reproduced|malformed test (setup|scenario)/i.test(first))
+        return make('Script / Code Issue', 'Automation Script Issue', 'Automation Issue: Fix test script', 'auto', said, 'Fix the test setup or scenario code. Do not raise a product bug.');
+      if (/unstable (\w+[\/ ])*response|flaky case \d+/i.test(first))
+        return make('Unstable Response', 'Automation Script Issue', 'Unstable response — investigate before raising', 'auto', said, 'Run this test several times. If the response varies, find out whether the service or the test data causes it.');
+      const http = /expected http 2\d\d, received ([45]\d\d)/i.exec(first);
+      if (http)
+        return make('API Error (' + http[1] + ')', 'Network / Environment Issue', 'API returned ' + http[1] + ' — check the endpoint', 'env', said, 'Check the URL and environment first. If both are correct, raise a bug.');
+      return first ? Object.assign({}, res, { why: 'No rule matches this error yet. The error was: ' + maskSecrets(first) }) : res;
+    }
+
+    function plainError(it) {
+      return String(it.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '').replace(/^[ \t>]*\d*[ \t]*\|.*$/gm, '');
+    }
+
+    function readApiCalls(atts) {
+      const a = atts.find(x => x && x.name === 'testingsatya-api' && x.body);
+      if (!a) return [];
+      try {
+        const list = JSON.parse(decodeB64(a.body));
+        return Array.isArray(list) ? list.filter(c => c && typeof c === 'object') : [];
+      } catch (e) { return []; }
+    }
+
+    function noteOf(it, type) {
+      const n = (it.annotations || []).filter(a => a && a.type === type && a.description).pop();
+      return n ? String(n.description) : '';
+    }
+
+    function isApiFailure(it) {
+      const msg = plainError(it);
+      return /apiRequestContext\.|apiResponse|expected HTTP \d{3}, received \d{3}/i.test(msg) || (it.apiCalls || []).length > 0 || !!noteOf(it, 'endpoint');
+    }
+
+    // Request facts, taken only from what the report records
+    function apiRequest(it) {
+      const msg = plainError(it);
+      const call = (it.apiCalls || [])[(it.apiCalls || []).length - 1];
+      let method = '', url = '', recorded = '';
+      const sent = msg.match(/→ [A-Z]+ https?:\/\/\S+/g);
+      if (call && call.url) {
+        method = String(call.method || ''); url = String(call.url); recorded = call.status ? String(call.status) : '';
+      } else if (sent) {
+        const parts = sent[sent.length - 1].split(' ');
+        method = parts[1]; url = parts[2];
+        const back = msg.match(/← (\d{3})\b/g);
+        recorded = back ? back[back.length - 1].slice(2) : '';
+      } else if (noteOf(it, 'endpoint')) {
+        url = noteOf(it, 'endpoint'); recorded = noteOf(it, 'http-status');
+      }
+      url = maskSecrets(url.split('#')[0].split('?')[0].replace(/\/\/[^\/@]+@/, '//'));
+
+      let expected = '', received = '';
+      const http = /expected HTTP (\d{3}), received (\d{3})/i.exec(msg);
+      const thrown = /apiRequestContext\.\w+: (\d{3})\b/.exec(msg);
+      const exp = /Expected:\s*([1-5]\d\d)\b/.exec(msg), rec = /Received:\s*([1-5]\d\d)\b/.exec(msg);
+      if (http) { expected = http[1]; received = http[2]; }
+      else if (thrown) received = thrown[1];
+      else if (exp && rec && isApiFailure(it) && /status/i.test(msg + ' ' + ((it.attempts || [])[it.defaultAttempt || 0] || {}).snippet)) { expected = exp[1]; received = rec[1]; }
+      else if (/toBeOK/.test(msg)) received = recorded;
+      return { method: method, url: url, expected: expected, received: received || recorded, failedStatus: received };
+    }
+
+    function apiVerdict(it) {
+      const msg = plainError(it);
+      const noResponse = /apiRequestContext\.\w+: [^\n]*(Timeout \d+ms exceeded|getaddrinfo|ENOTFOUND|ECONNREFUSED|ECONNRESET|ETIMEDOUT|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|socket hang up|certificate|SSL|Request context disposed)/i.test(msg);
+      const code = noResponse ? 0 : Number(apiRequest(it).failedStatus || 0);
+      if (!noResponse && (!code || String(apiRequest(it).expected) === String(code))) return null;
+      const make = (category, conclusion, verdictType, why, action) => ({
+        api: true, noResponse: noResponse, category: category, conclusion: conclusion, verdictType: verdictType,
+        overviewCat: verdictType === 'testdata' ? 'Test Data Issue' : (verdictType === 'env' ? 'Network / Environment Issue' : 'Unknown / Insufficient Evidence'),
+        badgeClass: 'b-' + verdictType, bannerClass: 'v-' + (verdictType === 'testdata' ? 'auto' : verdictType),
+        shouldRaiseBug: false, confidence: 80, why: why, action: action
+      });
+      const net = 'Network / Environment', data = 'Test Data', got = 'The API returned HTTP ' + code + '.';
+      if (noResponse) return make(net, 'API got no response: check network and server', 'env', 'The request timed out or the connection failed.', 'Check the network, VPN or proxy, the URL and whether the server is running.');
+      if (code === 401 || code === 403) return make(net, 'API ' + code + ': check access', 'env', got, 'Check the token, API key, headers and permissions.');
+      if (code === 404) return make(data, 'API 404: check path and record ID', 'testdata', got, 'Check the endpoint path and the record ID.');
+      if ([400, 409, 415, 422].indexOf(code) !== -1) return make(data, 'API ' + code + ': check the request data', 'testdata', got, 'Check the payload, headers, parameters and test data.');
+      if (code === 429) return make(net, 'API 429: rate limit reached', 'env', got, 'Rate limit reached. Reduce workers or add delays.');
+      if (code >= 500) return make(net, 'API ' + code + ': server error', 'env', got, 'Check the server logs and health.');
+      return make('API Contract Mismatch', 'API ' + code + ': check the contract', 'unknown', 'The status differs from what the test expects.', 'Check the API contract. If the test is correct, raise a bug.');
+    }
+
+    // Is the element Playwright clicked still on the saved page? '' when it cannot be told
+    function clickTargetState(log, html) {
+      const el = /locator resolved to (<[^\n]*)/.exec(log);
+      if (!el || !html) return '';
+      const open = el[1].split('>')[0];
+      const attr = ['data-testid', 'data-test', 'id', 'name'].map(a => new RegExp('\\s' + a + '="([^"…]+)"').exec(open) && [a, new RegExp('\\s' + a + '="([^"…]+)"').exec(open)[1]]).filter(Boolean)[0];
+      if (!attr) return '';
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const found = Array.from(doc.querySelectorAll('[' + attr[0] + ']')).some(x => x.getAttribute(attr[0]) === attr[1]);
+      return found ? 'present' : 'gone';
+    }
+
     function classifyItem(item, pageHtml) {
+      if (!item.isKnown && !item.isFlaky) {
+        const api = apiVerdict(item);
+        if (api) return api;
+      }
+      return classifyCore(item, pageHtml);
+    }
+
+    function classifyCore(item, pageHtml) {
       const diff = textMismatch(item, pageHtml);
       if (diff) {
         item.callLog = Object.assign({}, item.callLog, diff);
@@ -2285,13 +2483,39 @@
           action: 'Compare the expected and actual text. Raise a bug if the step states the correct requirement. If the page text is correct, update the step.'
         });
       }
-      const res = classifyByStatus(item, pageHtml);
+      const res = classifyByMessage(item, classifyByStatus(item, pageHtml));
       const log = String(item.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '');
+      const cover = /(<[^\n]{0,120}?)\s+(?:from <[^\n]{0,80}? subtree )?intercepts pointer events/.exec(log);
+      if (cover && /: Timeout \d+ms/.test(log) && res.verdictType !== 'known' && res.verdictType !== 'flaky') {
+        return Object.assign({}, res, {
+          category: 'Element Covered', overviewCat: 'Automation Script Issue', conclusion: 'Click blocked — another element covers it',
+          verdictType: 'auto', badgeClass: 'b-auto', bannerClass: 'v-auto', shouldRaiseBug: false, confidence: 85,
+          why: 'The click never happened because another element was on top: ' + maskSecrets(cover[1].trim().slice(0, 100)),
+          action: 'Close or wait for the popup, banner or loader before clicking. If users cannot click it either, report it as a bug.'
+        });
+      }
       // The element was found and the action started, so the locator is not the problem
       const act = /locator\.(click|dblclick|check|uncheck|tap): Timeout/.test(log) && /locator resolved to/.test(log) && /performing (click|tap) action/.test(log);
       if (act && res.verdictType !== 'known' && res.verdictType !== 'flaky') {
         const navigating = /waiting for scheduled navigations/.test(log);
         const busy = state.workers > 4 ? ' This run used ' + state.workers + ' workers, so rerun with 4 first.' : '';
+        const limit = (/: Timeout (\d+)ms/.exec(log) || [])[1];
+        const target = clickTargetState(log, item.embeddedHtml || pageHtml);
+        const base = { category: 'Timing / Synchronization', overviewCat: 'Automation Script Issue', verdictType: 'auto', badgeClass: 'b-auto', bannerClass: 'v-auto', shouldRaiseBug: false };
+        if (target === 'gone') {
+          return Object.assign({}, res, base, {
+            conclusion: 'Click worked — page took longer than the timeout', confidence: 85,
+            why: 'The clicked element is no longer on the saved page, so the page moved on. It did not finish within ' + (limit ? limit + ' ms.' : 'the timeout.'),
+            action: 'Do not change the locator. Raise the timeout for this click, for example click({ timeout: 15000 }), or actionTimeout in the config. If real users see the same delay, report it as a performance bug.' + busy
+          });
+        }
+        if (target === 'present') {
+          return Object.assign({}, res, base, {
+            conclusion: 'Click may not have happened — element still on the page', confidence: 65,
+            why: 'Playwright started the click, but the element was still on the saved page afterwards. The page may be frozen or ignoring the click. Some buttons also stay after a successful click.',
+            action: 'Open the trace and check what changed after the click. Look for console errors, a blocked request or a frozen page. If it also fails by hand, report it as a bug.' + busy
+          });
+        }
         return Object.assign({}, res, {
           category: 'Timing / Synchronization', overviewCat: 'Automation Script Issue',
           conclusion: navigating ? 'Element clicked — page navigation did not finish' : 'Element found — click did not complete',
@@ -2349,7 +2573,7 @@
         return Object.assign({}, cls, {
           conclusion: 'Page load timed out — check parallel load first', confidence: 70, shouldRaiseBug: false,
           why: 'The page did not load in time. This run used ' + state.workers + ' workers, which can overload the test machine or the site.',
-          action: 'Rerun with 4 workers (npx playwright test --workers=4). If it still times out, check the URL, server availability and navigation timeout.'
+          action: 'Rerun with 4 workers. If it still times out, check the URL, server availability and navigation timeout.'
         });
       }
       return cls;
@@ -2778,7 +3002,7 @@
               const mappedAttempts = results.map(r => {
                 const rawErrMsg = (r.error && typeof r.error === 'object' && r.error.message) || (Array.isArray(r.errors) && r.errors[0] && typeof r.errors[0] === 'object' && r.errors[0].message) || '';
                 const others = (Array.isArray(r.errors) ? r.errors : []).map(e => String((e && e.message) || ''));
-                const realCause = /test timeout of|tearing down/i.test(rawErrMsg) && others.find(m => /ElementNotFoundError|element\(s\) not found|waiting for (locator|getBy)/i.test(stripAnsi(m)));
+                const realCause = /test timeout of|tearing down/i.test(rawErrMsg) && others.find(m => /ElementNotFoundError|element\(s\) not found|waiting for (locator|getBy)|apiRequestContext\./i.test(stripAnsi(m)));
                 const rMsg = maskSecrets(stripAnsi(realCause || rawErrMsg));
                 const callLog = parseCallLog(rMsg);
                 const named = rMsg.match(/Element not found: "(.+?)"(?: \(waited|$)/m);
@@ -2801,7 +3025,9 @@
                   stack: maskSecrets(stripAnsi((r.error && r.error.stack) || '')),
                   failAt: r.errorLocation || (r.error && r.error.location) || null,
                   snippet: maskSecrets(stripAnsi((r.error && r.error.snippet) || (Array.isArray(r.errors) && r.errors[0] && r.errors[0].codeframe) || '')),
-                  embeddedHtml: domAtt ? decodeB64(domAtt.body) : ''
+                  embeddedHtml: domAtt ? decodeB64(domAtt.body) : '',
+                  apiCalls: readApiCalls(rAtts),
+                  annotations: (Array.isArray(r.annotations) ? r.annotations : [])
                 };
               });
 
@@ -2837,8 +3063,11 @@
                 signature: normalizeSig(primary.errorMsg),
                 steps: primary.steps,
                 embeddedHtml: primary.embeddedHtml,
-                tags: tags
+                tags: tags,
+                annotations: (Array.isArray(t.annotations) ? t.annotations : []).concat(primary.annotations || []),
+                apiCalls: primary.apiCalls || []
               };
+              item.isApi = isApiFailure(item);
 
               if (item.isFailed || item.isFlaky || item.isKnown) {
                 item.cls = classifyItem(item, item.embeddedHtml || state.pageHtml);
@@ -2990,6 +3219,7 @@
     document.addEventListener('click', e => {
       if (!e.target.closest || !e.target.closest('button') || e.target.closest('button').textContent.trim() !== 'Clear') return;
       createdBugs.clear();
+      state.qaAll = false;
       const qaTab = document.querySelector('.tab[data-tab="qa"]');
       if (qaTab) qaTab.textContent = 'Bug Reports';
     });
@@ -2997,16 +3227,22 @@
       return !!(it && it.cls && it.cls.verdictType !== 'bug' && /raise a (backend )?bug/i.test(it.cls.action || ''));
     }
     function canAddBug(it) {
-      return !!(it && it.cls && it.cls.verdictType !== 'bug' && it.cls.verdictType !== 'known');
+      return !!(it && it.cls && it.cls.verdictType !== 'bug' && it.cls.verdictType !== 'known' && !it.cls.noResponse);
     }
     function bugGroupKey(it) {
+      if (it.cls.verdictType === 'bug') {
+        const log = it.callLog || {};
+        if (log.expected || log.received) return ['bug', log.expected, log.received].join('|');
+        const first = String(it.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '').split('\n')[0];
+        return 'bug|' + first.replace(/\b[A-Z]{2,}-\d+\b/g, '{id}').replace(/\b(case|scenario) \d+/gi, '$1 {n}').replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi, '{id}');
+      }
       const step = (it.steps || []).find(s => s.failed);
       const same = needsBugCheck(it) && it.cls.conclusion === 'Auth: Check Credentials' && step;
       return [it.cls.conclusion, same ? step.title : it.title + '|' + it.project + '|' + it.file].join('|');
     }
     function bugGroup(it) {
       const key = bugGroupKey(it);
-      return state.issues.filter(x => canAddBug(x) && bugGroupKey(x) === key);
+      return state.issues.filter(x => x.cls && (it.cls.verdictType === 'bug' ? x.cls.verdictType === 'bug' : canAddBug(x)) && bugGroupKey(x) === key);
     }
     function isDraftEligible(it) {
       return !!(it && it.cls && (it.cls.verdictType === 'bug' || (canAddBug(it) && createdBugs.has(bugGroupKey(it)))));
@@ -3063,9 +3299,36 @@
       };
     }
 
+    function sharedTitle(it) {
+      const group = bugGroup(it);
+      if (group.length < 2) return maskSecrets(it.title);
+      const log = it.callLog || {};
+      const short = v => { const t = String(v).replace(/^(Expected|Received)[^:]*:\s*/i, ''); const u = t.replace(/^"(.*)"$/, '$1'); return '"' + (u.length > 60 ? u.slice(0, 60) + '…' : u) + '"'; };
+      if (log.expected || log.received) return maskSecrets('Expected ' + short(log.expected) + ', got ' + short(log.received));
+      const first = String(it.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '').split('\n')[0]
+        .replace(/^(\w*Error):\s*/, '').replace(/ in [A-Z]{2,}-\d+\b/g, '').replace(/\b[A-Z]{2,}-\d+\b/g, '').replace(/\b(case|scenario) \d+/gi, '$1');
+      const scenario = /bug reproduced.*scenario:\s*([\w-]+)/i.exec(first);
+      if (scenario) return maskSecrets('"' + scenario[1] + '" scenario: test reports a bug');
+      return maskSecrets(first.trim() || it.cls.conclusion);
+    }
+
+    // True when the report gives a developer nothing to compare
+    function nothingToCompare(it) {
+      const log = it.callLog || {};
+      return it.cls.verdictType === 'bug' && !log.expected && !log.received;
+    }
+
+    function spread(group) {
+      const tests = new Set(group.map(x => x.file + '|' + x.title)).size;
+      const browsers = Array.from(new Set(group.map(x => x.project)));
+      return tests + (tests === 1 ? ' test' : ' tests') + ' in ' + (browsers.length > 1 ? browsers.length + ' browsers (' : '') + browsers.join(', ') + (browsers.length > 1 ? ')' : '');
+    }
+
     function withAffected(it, text) {
-      const group = canAddBug(it) ? bugGroup(it) : [];
-      return group.length > 1 ? text + maskSecrets(NL + NL + 'Affected Tests (' + group.length + '):' + NL + group.map(x => '- ' + x.title).join(NL)) : text;
+      const group = it.cls && it.cls.verdictType !== 'known' ? bugGroup(it) : [];
+      if (group.length > 1) text = text.replace(/^(Title: (?:\[Verify before raising\] )?).*/, (m, head) => head + sharedTitle(it));
+      if (group.length > 1) text = text.replace(/(Environment: Browser: )[^|\n]+/, (m, head) => head + Array.from(new Set(group.map(x => x.project))).join(', ') + ' ');
+      return group.length > 1 ? text + maskSecrets(NL + NL + 'Affected Tests (' + group.length + '):' + NL + group.map(x => '- ' + x.title + ' (' + x.project + ')').join(NL)) : text;
     }
 
     function buildBugText(it, locs, activeHtml) {
@@ -3159,7 +3422,7 @@
       const q = state.search.toLowerCase();
       return state.issues.filter(it => {
         const vt = it.cls ? it.cls.verdictType : 'unknown';
-        const fOk = state.filter === 'ALL' || vt === state.filter;
+        const fOk = state.filter === 'ALL' || (state.filter === 'api' ? !!it.isApi : vt === state.filter);
         const pOk = state.projFilter === 'ALL' || it.project === state.projFilter;
         const sOk = !q || (it.title.toLowerCase().indexOf(q) !== -1 || it.file.toLowerCase().indexOf(q) !== -1 || it.errorMsg.toLowerCase().indexOf(q) !== -1 || it.selector.toLowerCase().indexOf(q) !== -1);
         return fOk && pOk && sOk;
@@ -3194,10 +3457,70 @@
         '<div class="note">' + escHtml(msg) + '</div>';
     }
 
+    function requestHtml(it) {
+      if (!it.isApi) return '';
+      const q = apiRequest(it);
+      const row = (label, v) => '<div><span>' + label + '</span><code>' + escHtml(v || 'Not recorded') + '</code></div>';
+      const how = (it.apiCalls || []).length ? '' : '<div class="req-how"><span>Record method, URL and status for API failures.</span><button type="button" class="btn btn-sec btn-sm how-fixture" data-kind="api">How to do</button></div>';
+      return '<div class="req-box">' + (q.method ? row('Method', q.method) : '') + row('URL', q.url) + row('Expected status', q.expected) + row('Received status', q.received) + how + '</div>';
+    }
+
+    function expectedTimeoutHtml(it) {
+      const last = (it.attempts || [])[it.defaultAttempt || 0] || {};
+      if (!it.isKnown || !(last.status === 'timedOut' || /timeout/i.test(plainError(it)))) return '';
+      return '<div class="note warn-note">This expected failure ended in a timeout. Check that it failed for the intended reason.</div>';
+    }
+
+    function endpointKey(url) {
+      if (!url) return 'Not recorded';
+      return url.replace(/^https?:\/\//i, '').replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '{id}').replace(/\/\d+(?=\/|$)/g, '/{id}');
+    }
+
+    function renderEndpoints(list) {
+      let box = document.getElementById('endpointSummary');
+      if (!box) {
+        const before = document.getElementById('failureList').parentElement;
+        before.insertAdjacentHTML('beforebegin', '<div id="endpointSummary"></div>');
+        box = document.getElementById('endpointSummary');
+        box.addEventListener('click', e => {
+          const b = e.target.closest('.ep-test');
+          if (!b) return;
+          const found = state.issues.find(x => String(x.id) === b.getAttribute('data-id'));
+          if (!found) return;
+          state.selectedId = found.id;
+          state.selectedAttempt = found.defaultAttempt || 0;
+          renderEng();
+          document.getElementById('inspector').scrollIntoView({ block: 'start' });
+        });
+      }
+      if (state.filter !== 'api' || state.kpiCard || !list.length) { box.innerHTML = ''; return; }
+      const open = Array.from(box.querySelectorAll('details[open]')).map(d => d.getAttribute('data-key'));
+      const groups = {};
+      list.forEach(it => {
+        const q = apiRequest(it);
+        const problem = it.isKnown ? 'Expected failure' : (it.cls.noResponse ? 'No response' : (q.failedStatus && q.failedStatus !== q.expected ? 'HTTP ' + q.failedStatus : it.cls.category));
+        const key = endpointKey(q.url) + '|' + problem;
+        const g = groups[key] || (groups[key] = { key: key, endpoint: endpointKey(q.url), problem: problem, methods: [], checks: [], items: [] });
+        if (q.method && g.methods.indexOf(q.method) === -1) g.methods.push(q.method);
+        const check = it.isKnown ? 'Check that it failed for the intended reason.' : it.cls.action;
+        if (g.checks.indexOf(check) === -1) g.checks.push(check);
+        g.items.push(it);
+      });
+      box.innerHTML = '<div class="ep-wrap"><h3>Endpoint Summary</h3><table class="ep-tbl"><thead><tr><th>Endpoint</th><th>Problem</th><th>Tests</th><th>What to check</th></tr></thead><tbody>' +
+        Object.values(groups).sort((a, b) => b.items.length - a.items.length).map(g =>
+          '<tr><td data-label="Endpoint">' + (g.methods.length ? '<strong>' + escHtml(g.methods.join(', ')) + '</strong> ' : '') + escHtml(g.endpoint) + '</td>' +
+          '<td data-label="Problem">' + escHtml(g.problem) + '</td>' +
+          '<td data-label="Tests"><details data-key="' + escHtml(g.key) + '"' + (open.indexOf(g.key) !== -1 ? ' open' : '') + '><summary>' + g.items.length + (g.items.length === 1 ? ' test' : ' tests') + '</summary>' +
+          g.items.map(x => '<button type="button" class="ep-test" data-id="' + escHtml(x.id) + '">' + escHtml(x.title) + (state.projFilter === 'ALL' ? ' (' + escHtml(x.project) + ')' : '') + '</button>').join('') + '</details></td>' +
+          '<td data-label="What to check">' + g.checks.map(escHtml).join('<br>') + '</td></tr>').join('') +
+        '</tbody></table></div>';
+    }
+
     function renderEng() {
       const listEl = document.getElementById('failureList');
       const inspEl = document.getElementById('inspector');
       const filtered = getDisplayedList();
+      renderEndpoints(filtered);
       if (!filtered.length) {
         const emptyMsg = state.kpiCard === 'PASSED' ? 'No passed tests in this report.'
           : (state.kpiCard === 'FAILED' ? 'No failed tests in this report.'
@@ -3412,6 +3735,23 @@
       };
     }
 
+    function workerCommands(cls) {
+      if (!/rerun with 4/i.test(cls.action || '')) return '';
+      const row = (label, cmd) => '<div class="cmd-label">' + label + '</div><div class="cmd-row"><code>' + cmd + '</code><button type="button" class="btn btn-sec btn-sm cmd-copy" data-cmd="' + cmd + '">Copy</button></div>';
+      return '<div class="cmd-box">' + row('All tests', 'npx playwright test --workers=4') + row('Only the tests that failed last run', 'npx playwright test --last-failed --workers=4') + '</div>';
+    }
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest && e.target.closest('.cmd-copy');
+      if (!btn) return;
+      const put = ev => { ev.preventDefault(); ev.clipboardData.setData('text/plain', btn.getAttribute('data-cmd')); };
+      document.addEventListener('copy', put);
+      const ok = document.execCommand('copy');
+      document.removeEventListener('copy', put);
+      btn.textContent = ok ? 'Copied' : 'Select and copy';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+    });
+
     function renderInspector(it) {
       const inspEl = document.getElementById('inspector');
       const att = it.attempts[state.selectedAttempt] || it.attempts[0] || {
@@ -3434,7 +3774,7 @@
             steps: att.steps.length ? att.steps : it.steps
           })
         : it;
-      const net = it.cls.overviewCat === 'Network / Environment Issue' ? explainNetwork(it) : null;
+      const net = it.cls.overviewCat === 'Network / Environment Issue' && !it.cls.api ? explainNetwork(it) : null;
       const slow = it.cls.category === 'Timing / Synchronization' ? explainTimeout(it) : null;
       const cls = slow ? Object.assign({}, it.cls, { conclusion: slow.conclusion, why: slow.why, action: slow.fix }) : net && net.why ? Object.assign({}, it.cls, { why: net.why, action: net.fix }) : it.cls;
       if (/\.feature/i.test(it.file || '') && cls.verdictType === 'bug') cls.action = cls.action.replace('update the step.', 'update the feature file.').replace('in the test.', 'in the feature file.');
@@ -3520,9 +3860,9 @@
         '</div>' +
         '<div class="sec">' +
           '<div class="detail-grid">' +
-            '<div class="detail-box"><small>What Failed</small><p><strong>Feature:</strong> ' + escHtml(it.featureName || 'General') + '<br><strong>Scenario:</strong> ' + escHtml(it.scenarioName || it.title) + '<br>' + escHtml(it.file) + ':' + escHtml(toFiniteNum(it.line, 1)) + (activeSelector ? (showLocSection ? '<span class="sel-hl"><b>Failing selector</b><code>' + escHtml(maskSecrets(activeSelector)) + '</code></span>' : '<br>Selector: <code>' + escHtml(maskSecrets(activeSelector)) + '</code>') : '') + (strictCount ? '<br>Strict Mode Matches: <strong>' + escHtml(strictCount) + ' elements</strong>' : '') + '</p></div>' +
-            '<div class="detail-box"><small>Why It Failed</small><p>' + escHtml(maskSecrets(cls.why)) + '</p>' + pageEvHtml + '</div>' +
-            '<div class="detail-box" style="grid-column:1 / -1;"><small>Recommended Fix</small><p>' + escHtml(maskSecrets(cls.action)) + '</p></div>' +
+            '<div class="detail-box"><small>What Failed</small>' + requestHtml(it) + '<p><strong>Feature:</strong> ' + escHtml(it.featureName || 'General') + '<br><strong>Scenario:</strong> ' + escHtml(it.scenarioName || it.title) + '<br>' + escHtml(it.file) + ':' + escHtml(toFiniteNum(it.line, 1)) + (activeSelector ? (showLocSection ? '<span class="sel-hl"><b>Failing selector</b><code>' + escHtml(maskSecrets(activeSelector)) + '</code></span>' : '<br>Selector: <code>' + escHtml(maskSecrets(activeSelector)) + '</code>') : '') + (strictCount ? '<br>Strict Mode Matches: <strong>' + escHtml(strictCount) + ' elements</strong>' : '') + '</p></div>' +
+            '<div class="detail-box"><small>Why It Failed</small>' + expectedTimeoutHtml(it) + '<p>' + escHtml(maskSecrets(cls.why)) + '</p>' + pageEvHtml + '</div>' +
+            '<div class="detail-box" style="grid-column:1 / -1;"><small>Recommended Fix</small><p>' + escHtml(maskSecrets(cls.action)) + '</p>' + workerCommands(cls) + '</div>' +
           '</div>' +
         '</div>' +
         netHtml +
@@ -3544,29 +3884,60 @@
       const bugRank = x => x.cls.verdictType === 'bug' ? 0 : x.cls.category === 'Auth / Access Issue' ? 1 : 2;
       const bugList = state.issues.filter(x => isDraftEligible(x)).sort((x, y) => bugRank(x) - bugRank(y));
       const seenBugs = new Set();
-      const cards = bugList.filter(x => { if (!canAddBug(x)) return true; const k = bugGroupKey(x); if (seenBugs.has(k)) return false; seenBugs.add(k); return true; });
+      const groups = bugList.filter(x => { const k = bugGroupKey(x); if (seenBugs.has(k)) return false; seenBugs.add(k); return true; });
+      groups.sort((x, y) => bugRank(x) - bugRank(y) || bugGroup(y).length - bugGroup(x).length);
+      const cards = state.qaAll ? bugList : groups;
       const qaTab = document.querySelector('.tab[data-tab="qa"]');
-      if (qaTab) qaTab.textContent = 'Bug Reports (' + cards.length + ')';
+      if (qaTab) qaTab.textContent = 'Bug Reports (' + groups.length + ')';
       if (!bugList.length) {
         el.innerHTML = '<div class="note">No application defects detected in this report.</div>';
         return;
       }
-      el.innerHTML = '<div class="grid-cards">' + cards.map(it => {
+      const grouped = bugList.length !== groups.length;
+      const head = !grouped ? '' : '<div class="qa-head"><strong>' + bugList.length + ' failing tests grouped into ' + groups.length + (groups.length === 1 ? ' bug report' : ' bug reports') + '</strong>' +
+        '<span class="qa-toggle" role="group" aria-label="View">' +
+        '<button type="button" class="f-btn qa-mode' + (state.qaAll ? '' : ' active') + '" data-all="0" aria-pressed="' + !state.qaAll + '">Grouped (' + groups.length + ')</button>' +
+        '<button type="button" class="f-btn qa-mode' + (state.qaAll ? ' active' : '') + '" data-all="1" aria-pressed="' + !!state.qaAll + '">All (' + bugList.length + ')</button></span></div>';
+      el.innerHTML = head + '<div class="grid-cards">' + cards.map(it => {
         const aHtml = it.embeddedHtml || state.pageHtml;
         const locs = aHtml ? suggestLocators(aHtml, it.errorMsg) : [];
         const diff = getExpectedActualTexts(it, locs);
         const diffBox = diff.expected
           ? '<div class="diff-side" style="margin-bottom:10px;"><div class="diff-box diff-exp"><small>Expected (' + (/\.feature/i.test(it.file || '') ? 'feature file' : 'test') + ')</small><p>' + escHtml(diff.expected) + '</p></div><div class="diff-box diff-act"><small>Actual (page)</small><p>' + escHtml(diff.actual) + '</p></div></div>'
           : '';
-        const txt = buildBugText(it, locs, aHtml);
+        const group = bugGroup(it);
+        const merged = !state.qaAll && group.length > 1;
+        // In the "All" view each ticket describes its own test only
+        const full = buildBugText(it, locs, aHtml);
+        const txt = state.qaAll && group.length > 1 ? full.split(NL + NL + 'Affected Tests (')[0].replace(/^(Title: (?:\[Verify before raising\] )?).*/, (m, h) => h + maskSecrets(it.title)) : full;
         const cid = regCopy(txt);
         return '<div class="card" data-i="' + state.issues.indexOf(it) + '">' +
-          '<h4><span>' + escHtml(it.title) + '</span><span class="badge ' + escHtml(it.cls.badgeClass) + '">' + escHtml(it.cls.category) + '</span></h4>' +
+          '<h4><span>' + escHtml(merged ? sharedTitle(it) : it.title + (state.qaAll ? ' (' + it.project + ')' : '')) + '</span><span class="qa-badges">' + (merged ? '<span class="qa-count">' + group.length + ' failures</span>' : '') + '<span class="badge ' + escHtml(it.cls.badgeClass) + '">' + escHtml(it.cls.category) + '</span></span></h4>' +
+          (merged ? '<div class="qa-spread">' + escHtml(spread(group)) + '</div>' +
+            (nothingToCompare(it) ? '<div class="note warn-note qa-warn">⚠️ No expected or actual result in the report. Check in the application before filing.</div>' : '') + '<details class="qa-tests"><summary>View ' + group.length + ' failures</summary><div>' +
+            group.map(x => '<button type="button" class="bug-test" data-i="' + state.issues.indexOf(x) + '">' + escHtml(x.title) + ' <small>(' + escHtml(x.project) + ')</small></button>').join('') + '</div></details>' : (nothingToCompare(it) ? '<div class="note warn-note qa-warn">⚠️ No expected or actual result in the report. Check in the application before filing.</div>' : '')) +
           diffBox +
           '<pre style="margin-bottom:10px;">' + escHtml(txt) + '</pre>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-accent btn-sm qa-copy" data-copy-id="' + escHtml(cid) + '">Copy Bug Report</button>' + (canAddBug(it) ? '<button type="button" class="btn btn-sm bug-remove qa-remove" title="Remove this bug from Bug Reports" data-i="' + state.issues.indexOf(it) + '">✕ Remove Bug</button>' : '') + '</div>' +
         '</div>';
       }).join('') + '</div>';
+      el.querySelectorAll('.qa-mode').forEach(b => b.addEventListener('click', () => {
+        state.qaAll = b.getAttribute('data-all') === '1';
+        renderQa();
+        const active = el.querySelector('.qa-mode.active');
+        if (active) active.focus();
+      }));
+      el.querySelectorAll('.bug-test').forEach(b => b.addEventListener('click', () => {
+        const found = state.issues[Number(b.getAttribute('data-i'))];
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchBtn').click();
+        document.querySelector('.f-btn[data-filter="ALL"]').click();
+        document.querySelector('.tab').click();
+        state.selectedId = found.id;
+        state.selectedAttempt = found.defaultAttempt || 0;
+        renderEng();
+        document.getElementById('inspector').scrollIntoView({ block: 'start' });
+      }));
       el.querySelectorAll('.qa-remove').forEach(b => b.addEventListener('click', () => {
         const x = state.issues[Number(b.getAttribute('data-i'))];
         toggleBug(x);
@@ -3720,21 +4091,29 @@
       const p2Plain = bugCount > 0 ? ('The ' + bugCount + ' ' + (bugCount === 1 ? 'application-related issue requires' : 'application-related issues require') + ' further investigation and validation before release approval.') : '';
       const p2Html = p2Plain ? escHtml(p2Plain) : '';
 
+      const issueKeys = new Set();
+      const appIssues = bugItems.filter(it => { const k = bugGroupKey(it); if (issueKeys.has(k)) return false; issueKeys.add(k); return true; })
+        .sort((a, b) => bugGroup(b).length - bugGroup(a).length)
+        .map(it => {
+          const group = bugGroup(it);
+          if (group.length > 1) return { id: '', text: sharedTitle(it) + ' — ' + group.length + ' failures, ' + spread(group) + '.' };
+          const p = parseMgrIssueParts(it);
+          return { id: p.testId, text: p.scenario + ' (' + p.suite + ') — ' + it.project + '.' };
+        });
+      const appIssuesPlain = appIssues.map(x => x.id ? x.id + ': ' + x.text : x.text);
+      const appIssuesHtml = appIssues.map(x => (x.id ? '<strong>' + escHtml(x.id) + '</strong>: ' : '') + escHtml(x.text));
+
       const findings = [
         { label: 'Total tests in report', val: String(total), always: true },
         { label: 'Executed pass rate', val: passRateStr, always: true },
         { label: 'Test Data issues', val: String(testDataCount), show: testDataCount > 0 },
-        { label: 'Suspected Application Bugs', val: String(bugCount), show: bugCount > 0 },
+        { label: 'Suspected Application Bugs', val: String(bugCount) + (appIssues.length < bugCount ? ' failures, ' + appIssues.length + ' distinct issues' : ''), show: bugCount > 0 },
         { label: 'Automation issues (locator, hook, script, timing)', val: String(autoCount), show: autoCount > 0 },
         { label: 'Environment / Auth issues', val: String(envCount), show: envCount > 0 },
         { label: 'Needs Triage (unclassified)', val: String(unknownCount), show: unknownCount > 0 },
         { label: 'Known / Expected failures', val: String(known), show: known > 0 },
         { label: 'Flaky retries', val: flakyCount > 0 ? String(flakyCount) : 'None detected', always: true }
       ].filter(r => r.always || r.show);
-
-      const appIssueParts = bugItems.map(it => parseMgrIssueParts(it));
-      const appIssuesPlain = appIssueParts.map(p => p.testId ? (p.testId + ': ' + p.scenario + ' (' + p.suite + ').') : (p.scenario + ' (' + p.suite + ').'));
-      const appIssuesHtml = appIssueParts.map(p => p.testId ? ('<strong>' + escHtml(p.testId) + '</strong>: ' + escHtml(p.scenario) + ' (' + escHtml(p.suite) + ').') : (escHtml(p.scenario) + ' (' + escHtml(p.suite) + ').'));
 
       let tdPlain = '';
       let tdHtml = '';
@@ -4330,11 +4709,30 @@
       fixtureModal.classList.remove('open');
       if (fixtureOpener) fixtureOpener.focus();
     };
-    document.getElementById('fixtureCode').textContent = DOM_FIXTURE;
+    let fixtureText = DOM_FIXTURE;
+    const showFixture = kind => {
+      const api = kind === 'api';
+      fixtureText = api ? API_FIXTURE : DOM_FIXTURE;
+      fixtureModal.classList.toggle('is-api', api);
+      document.getElementById('fixtureTitle').textContent = 'Add the testingsatya-' + (api ? 'api' : 'dom') + ' fixture';
+      document.getElementById('fixtureCode').textContent = fixtureText;
+      document.getElementById('fixtureWhy').textContent = api
+        ? 'The JSON report may not record which request failed. This saves the method, URL and status of each API call when a test fails.'
+        : 'The JSON report may not include your page. This saves the page HTML when a test fails, so TestingSatya can suggest better locators.';
+      document.getElementById('fixturePrivacy').textContent = api
+        ? 'It runs only for unexpected results. Query strings, headers and bodies are not saved.'
+        : 'It runs only for unexpected results. The HTML can contain personal data, so check the report before sharing it.';
+      document.getElementById('fixtureTypes').style.display = api ? 'none' : '';
+    };
     document.addEventListener('click', e => {
       const btn = e.target.closest && e.target.closest('.how-fixture');
       if (!btn) return;
       fixtureOpener = btn;
+      if (btn.closest('#howtoModal')) {
+        document.getElementById('howtoModal').classList.remove('open');
+        fixtureOpener = document.getElementById('howtoBtn');
+      }
+      showFixture(btn.getAttribute('data-kind'));
       fixtureModal.classList.add('open');
       document.getElementById('fixtureCloseBtn').focus();
     });
@@ -4345,7 +4743,7 @@
       const btn = this, label = btn.textContent;
       const done = text => { btn.textContent = text; setTimeout(() => { btn.textContent = label; }, 1500); };
       // Works where the clipboard API is blocked, such as embedded previews
-      const put = e => { e.preventDefault(); e.clipboardData.setData('text/plain', DOM_FIXTURE); };
+      const put = e => { e.preventDefault(); e.clipboardData.setData('text/plain', fixtureText); };
       document.addEventListener('copy', put);
       const ok = document.execCommand('copy');
       document.removeEventListener('copy', put);
@@ -4518,6 +4916,38 @@
       copyFromBank(Number(btn.getAttribute('data-copy-id')), btn);
     });
 
+    // Tabs: arrow keys, Home and End
+    document.getElementById('tabs').addEventListener('keydown', e => {
+      const tabs = Array.from(document.querySelectorAll('#tabs .tab'));
+      const i = tabs.indexOf(e.target);
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (i < 0 || to === undefined) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const next = tabs[(to + tabs.length) % tabs.length];
+      next.click();
+      next.focus();
+    });
+
+    // Screens are redrawn after a choice, so put keyboard focus back where it was
+    document.addEventListener('keydown', e => {
+      if (['Enter', ' ', 'ArrowUp', 'ArrowDown', 'j', 'k'].indexOf(e.key) === -1) return;
+      const el = e.target;
+      if (!el || !el.closest) return;
+      let find = null;
+      if (el.closest('#failureList') || el === document.body) find = () => document.querySelector('#failureList .item-card.selected') || document.querySelector('#failureList .item-card');
+      else if (el.matches('.att-btn')) { const n = el.getAttribute('data-att'); find = () => document.querySelector('.att-btn[data-att="' + n + '"]'); }
+      else if (el.matches('.kpi')) { const n = Array.from(document.querySelectorAll('.kpi')).indexOf(el); find = () => document.querySelectorAll('.kpi')[n]; }
+      else if (el.matches('.f-btn')) { const t = el.textContent; find = () => Array.from(document.querySelectorAll('.f-btn')).find(x => x.textContent === t); }
+      else if (el.matches('.bug-toggle')) find = () => document.querySelector('#inspector .bug-toggle');
+      if (find) setTimeout(() => {
+        const a = document.activeElement;
+        if (a && a !== document.body && a.isConnected) return;
+        const target = find();
+        if (target) { target.focus({ preventScroll: true }); target.scrollIntoView({ block: 'nearest' }); }
+      }, 0);
+    }, true);
+
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
         const wm = document.getElementById('whoModal');
@@ -4542,7 +4972,9 @@
         box.select();
         return;
       }
-      if (state.activeTab !== 'eng' || !state.tests.length) return;
+      if (state.activeTab !== 'eng' || !state.tests.length || document.querySelector('.modal-backdrop.open')) return;
+      const inDetails = !!(e.target.closest && e.target.closest('#inspector'));
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && inDetails) return;
       if (e.key === 'j' || e.key === 'ArrowDown' || e.key === 'k' || e.key === 'ArrowUp') {
         e.preventDefault();
         const list = getDisplayedList();
@@ -4555,6 +4987,11 @@
         state.totalExpandedId = null;
         state.selectedAttempt = list[next].defaultAttempt || 0;
         renderEng();
+        const card = document.querySelector('#failureList .item-card.selected');
+        if (card) {
+          card.focus({ preventScroll: true });
+          card.scrollIntoView({ block: 'nearest' });
+        }
       }
     });
   </script>
