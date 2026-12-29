@@ -1415,13 +1415,21 @@
       s = s.replace(new RegExp('((?:CF-Access-Client-Id|CF-Access-Client-Secret|' + kw + ')[' + DQ + SQ + '][ ]*[:,][ ]*)([' + DQ + SQ + '])(?:(?!\\2)[^' + NL + '])+\\2', 'gi'), '$1$2***$2');
       s = s.replace(new RegExp('(authorization[ ]*:[ ]*)(bearer[ ]+|basic[ ]+)?[^' + NL + ',;' + DQ + SQ + ']+', 'gi'), '$1***');
       s = s.replace(new RegExp('(bearer|basic)[ ]+[A-Za-z0-9_./+=-]{8,}', 'gi'), '$1 ***');
-      s = s.replace(new RegExp('(' + kw + '[ ]*(?:[:=]|is|as)?[ ]*)' + DQ + '(?![ ]*[:,])[^' + DQ + NL + ']+' + DQ, 'gi'), '$1' + DQ + '***' + DQ);
-      s = s.replace(new RegExp('(' + kw + '[ ]*(?:[:=]|is|as)?[ ]*)' + SQ + '(?![ ]*[:,])[^' + SQ + NL + ']+' + SQ, 'gi'), '$1' + SQ + '***' + SQ);
+      s = s.replace(new RegExp('(' + kw + '[ ]{0,8}(?:(?:[:=]|is|as)[ ]{0,8})?)' + DQ + '(?![ ]*[:,])[^' + DQ + NL + ']+' + DQ, 'gi'), '$1' + DQ + '***' + DQ);
+      s = s.replace(new RegExp('(' + kw + '[ ]{0,8}(?:(?:[:=]|is|as)[ ]{0,8})?)' + SQ + '(?![ ]*[:,])[^' + SQ + NL + ']+' + SQ, 'gi'), '$1' + SQ + '***' + SQ);
       s = s.replace(new RegExp('(^|[?& ,;({])(' + kw + ')[ ]*[:=][ ]*[^' + DQ + SQ + ' &),;}' + NL + ']+', 'gi'), '$1$2=***');
       s = s.replace(/(CF-Access-Client-(?:Id|Secret)["']?[ \t]*[:=,][ \t]*["']?)(?!\*\*\*)[^\s"',;}]+/gi, '$1***');
       s = s.replace(/eyJ[A-Za-z0-9_-]{6,}[.][A-Za-z0-9_-]{6,}[.][A-Za-z0-9_-]{6,}/g, '***');
       s = s.replace(/(?:ghp_|gho_|ghs_|github_pat_|sk_live_|sk_test_|pk_live_|pk_test_|xoxb-|xoxp-|AKIA|AIza)[A-Za-z0-9_-]{8,}/g, '***');
       s = s.replace(/sk-[A-Za-z0-9_-]{16,}/g, '***');
+      // private keys, cookies, key headers, URL passwords, environment variables, emails
+      s = s.replace(/-----BEGIN [A-Z ]{0,30}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]{0,30}PRIVATE KEY-----|$)/g, '***');
+      s = s.replace(/((?:set-)?cookie["']?[ \t]{0,8}:[ \t]{0,8}["']?)(?!\*\*\*)[^\s;"'=]{1,200}=[^\n"']*/gi, '$1***');
+      s = s.replace(/((?:x-)?(?:api|auth)[-_](?:key|token)["']?[ \t]{0,8}[:=][ \t]{0,8}["']?)(?!\*\*\*|process\.)[^\s"',;}]{4,}/gi, '$1***');
+      s = s.replace(/(\/\/[^\/\s:@"']{1,200}:)(?!\*\*\*)[^\/\s@"']{1,200}@/g, '$1***@');
+      s = s.replace(/((?:PASSWORD|PASSWD|SECRET|TOKEN|API_?KEY|PRIVATE_KEY)[A-Z0-9_]{0,40}[ \t]{0,8}[=:][ \t]{0,8}["']?)(?!\*\*\*|process\.|void\b)[^\s"',;}]{3,}/g, '$1***');
+      if (/password|passwd/i.test(s)) s = s.replace(/(\.(?:fill|type|pressSequentially)\(|\bfill\()(["'])(?:(?!\2)[^\n]){1,200}\2/g, '$1$2***$2');
+      s = s.replace(/\b[A-Za-z0-9._%+-]{1,64}@((?:[A-Za-z0-9-]{1,63}\.){1,8}[A-Za-z]{2,24})\b/g, '***@$1');
       return s;
     }
 
@@ -1503,7 +1511,7 @@
       const bg1 = bigrams(a);
       const bg2 = bigrams(b);
       if (!bg1.length || !bg2.length) return 0;
-      const map = {};
+      const map = Object.create(null);
       bg1.forEach(x => { map[x] = (map[x] || 0) + 1; });
       let hits = 0;
       bg2.forEach(x => { if (map[x] > 0) { hits++; map[x]--; } });
@@ -2935,7 +2943,7 @@
       state.issues.forEach(it => {
         it.cls = classifyItem(it, it.embeddedHtml || state.pageHtml);
       });
-      const grpMap = {};
+      const grpMap = Object.create(null);
       state.issues.filter(x => !x.isKnown).forEach(it => {
         if (!grpMap[it.signature]) grpMap[it.signature] = { signature: it.signature, cls: it.cls, items: [] };
         grpMap[it.signature].items.push(it);
@@ -3139,7 +3147,7 @@
       state.kpiCard = null;
       state.totalExpandedId = null;
 
-      const grpMap = {};
+      const grpMap = Object.create(null);
       state.issues.filter(x => !x.isKnown).forEach(it => {
         if (!grpMap[it.signature]) grpMap[it.signature] = { signature: it.signature, cls: it.cls, items: [] };
         grpMap[it.signature].items.push(it);
@@ -3495,7 +3503,7 @@
       }
       if (state.filter !== 'api' || state.kpiCard || !list.length) { box.innerHTML = ''; return; }
       const open = Array.from(box.querySelectorAll('details[open]')).map(d => d.getAttribute('data-key'));
-      const groups = {};
+      const groups = Object.create(null);
       list.forEach(it => {
         const q = apiRequest(it);
         const problem = it.isKnown ? 'Expected failure' : (it.cls.noResponse ? 'No response' : (q.failedStatus && q.failedStatus !== q.expected ? 'HTTP ' + q.failedStatus : it.cls.category));
@@ -3556,7 +3564,7 @@
 
     // The Playwright HTML report embeds a zip holding the source around each error
     async function readReportSources(html) {
-      const out = {};
+      const out = Object.create(null);
       const m = String(html).match(/data:application\/zip;base64,([A-Za-z0-9+\/=]+)/);
       if (!m || typeof DecompressionStream === 'undefined') return out;
       try {
@@ -4237,7 +4245,7 @@
     function renderMgr() {
       const el = document.getElementById('tab-mgr');
       const sum = buildManagerSummary();
-      const cats = {};
+      const cats = Object.create(null);
       state.issues.filter(x => !x.isKnown).forEach(i => {
         cats[i.cls.category] = (cats[i.cls.category] || 0) + 1;
       });
@@ -4247,7 +4255,7 @@
         '<div class="bar-track"><div class="bar-fill" style="width:' + Math.round((toFiniteNum(cats[k], 0) / maxCat) * 100) + '%"></div></div></div>'
       ).join('') || '<div class="note">No failures recorded.</div>';
 
-      const groups = {};
+      const groups = Object.create(null);
       state.issues.filter(x => !x.isKnown && !x.isFlaky).forEach(it => {
         const c = rootCause(it);
         const key = [it.cls.category, c.kind, c.text].join('|');
@@ -4365,7 +4373,7 @@
         relMsg = 'Test Suite Health: Passed with Flakiness — ' + flakyLen + ' test(s) passed on retry.';
       }
 
-      const browsers = {};
+      const browsers = Object.create(null);
       state.tests.forEach(t => {
         if (!browsers[t.project]) browsers[t.project] = { pass: 0, fail: 0, flaky: 0, known: 0, skip: 0 };
         if (t.isPassed) browsers[t.project].pass++;
@@ -4381,7 +4389,7 @@
           '<div class="bar-track"><div class="bar-fill" style="width:' + (tot ? Math.round(((d.pass + d.flaky) / tot) * 100) : 0) + '%"></div></div></div>';
       }).join('');
 
-      const files = {};
+      const files = Object.create(null);
       state.issues.filter(x => !x.isKnown).forEach(i => { files[i.file] = (files[i.file] || 0) + 1; });
       const maxF = Math.max(1, ...Object.values(files));
       const fRows = Object.keys(files).map(f =>
