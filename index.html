@@ -848,7 +848,9 @@
     .ep-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; overflow-x: auto; }
     .ep-wrap h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 10px; }
     .ep-tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
-    .ep-tbl th, .ep-tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+    .ep-tbl th, .ep-tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: break-word; }
+    #endpointSummary .ep-tbl td:nth-child(2), #endpointSummary .ep-tbl td:nth-child(3), #endpointSummary .ep-tbl th { white-space: nowrap; overflow-wrap: normal; }
+    .modal-body, .list-pane, pre, .ep-wrap { scrollbar-color: var(--border) transparent; scrollbar-width: thin; }
     .ep-tbl tr:last-child td { border-bottom: none; }
     .ep-tbl th { background: var(--surface2); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
     #tab-xb .ep-tbl th { white-space: nowrap; overflow-wrap: normal; vertical-align: middle; }
@@ -872,6 +874,8 @@
     .xb-pat-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; color: var(--muted); }
     .xb-pat-toggle { color: var(--accent); font-weight: 600; margin-left: auto; }
     .xb-pat[open] .xb-pat-toggle { display: none; }
+    .xb-pat-hide { display: none; color: var(--accent); font-weight: 600; margin-left: auto; }
+    .xb-pat[open] .xb-pat-hide { display: inline; }
     .xb-pat-body { padding: 10px 13px 13px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
     .xb-pat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 3px; }
     .xb-pat-hits { display: flex; flex-direction: column; gap: 2px; }
@@ -1089,7 +1093,7 @@
           </div>
           <div class="filters" id="projFilterBar" aria-label="Filter by browser"></div>
           <div class="search-wrap">
-            <input type="text" class="search" id="searchInput" aria-label="Search failures" placeholder="Search feature, file, or selector ( / )">
+            <input type="text" class="search" id="searchInput" aria-label="Search failures" placeholder="Search feature, file, or selector">
             <button type="button" class="btn btn-sec btn-sm" id="searchBtn">Search</button>
           </div>
         </div>
@@ -1170,7 +1174,7 @@
         <ol>
           <li>Upload the same JSON report. No extra setup is needed to get API results.</li>
           <li>Click the <strong>API</strong> filter to see the Endpoint Summary.</li>
-          <li>To record method, URL and status, add the API fixture. <button type="button" class="btn btn-sec btn-sm how-fixture" data-kind="api">How to do</button></li>
+          <li>To record method, URL and status, add the API fixture. <button type="button" class="btn btn-sec btn-sm how-fixture" data-kind="api">How to set up</button></li>
         </ol>
       </div>
     </div>
@@ -2364,6 +2368,14 @@
     function getExpectedActualTexts(it, locs) {
       let exp = '';
       let act = '';
+      const apiCalls = (it.apiCalls && it.apiCalls.length) ? it.apiCalls : ((it.attempts && it.attempts[0] && it.attempts[0].apiCalls) || []);
+      const badApi = apiCalls.find(c => c && c.status >= 400);
+      const httpMatch = String(it.errorMsg || '').match(/Expected\s+HTTP\s+(\d{3})[^\d]+(\d{3})/i);
+      if (badApi || httpMatch) {
+        exp = httpMatch ? ('HTTP ' + httpMatch[1]) : 'HTTP 200';
+        act = badApi ? ('HTTP ' + badApi.status + (badApi.ms ? ' (' + badApi.ms + 'ms)' : '')) : ('HTTP ' + httpMatch[2]);
+        return { expected: maskSecrets(exp), actual: maskSecrets(act) };
+      }
       if (it.cls && it.cls.expectedText) exp = it.cls.expectedText;
       if (!exp && it.callLog && it.callLog.expected) {
         exp = it.callLog.expected.replace(/^expected[^:]*:[ ]*/i, '').trim();
@@ -3523,7 +3535,7 @@
         return '<details class="xb-pat">' +
           '<summary>' +
             '<div class="xb-pat-top"><span class="xb-pat-title">' + escHtml(maskSecrets(g.title)) + '</span>' + badge + '</div>' +
-            '<div class="xb-pat-meta"><span>' + escHtml(tLabel) + '</span><span>&middot;</span><span>' + escHtml(bLabel) + '</span><span>&middot;</span><span>' + escHtml(fLabel) + '</span><span class="xb-pat-toggle">View affected tests &rsaquo;</span></div>' +
+            '<div class="xb-pat-meta"><span>' + escHtml(tLabel) + '</span><span>&middot;</span><span>' + escHtml(bLabel) + '</span><span>&middot;</span><span>' + escHtml(fLabel) + '</span><span class="xb-pat-toggle">View affected tests &rsaquo;</span><span class="xb-pat-hide">Hide &times;</span></div>' +
           '</summary>' +
           '<div class="xb-pat-body">' +
             detailVal +
@@ -3603,10 +3615,17 @@
       const lastStep = it.steps.length ? it.steps[it.steps.length - 1] : null;
       const refStep = failedStep || lastStep;
       const bugTitle = (canAddBug(it) ? '[Verify before raising] ' : '') + maskSecrets(failedStep ? (it.title + ' — ' + failedStep.title) : it.title);
+      const apiCalls = (it.apiCalls && it.apiCalls.length) ? it.apiCalls : ((it.attempts && it.attempts[0] && it.attempts[0].apiCalls) || []);
+      const badApi = apiCalls.find(c => c && c.status >= 400);
+      const httpMatch = String(it.errorMsg || '').match(/Expected\s+HTTP\s+(\d{3})[^\d]+(\d{3})/i);
       const hasExplicitDiff = !!((it.cls && it.cls.expectedText) || (it.callLog && it.callLog.expected && it.callLog.received));
       let exp = '';
       let act = '';
-      if (hasExplicitDiff) {
+      if (badApi || httpMatch) {
+        const ep = badApi ? ((badApi.method || 'REQUEST') + ' ' + (badApi.url || '')) : 'The API endpoint';
+        exp = ep + ' should return HTTP ' + (httpMatch ? httpMatch[1] : '200');
+        act = ep + ' returned HTTP ' + (badApi ? badApi.status : httpMatch[2]) + (badApi && badApi.ms ? ' (' + badApi.ms + 'ms)' : '');
+      } else if (hasExplicitDiff) {
         const diff = getExpectedActualTexts(it, locs);
         exp = diff.expected;
         act = diff.actual;
@@ -4579,7 +4598,7 @@
       const relRecs = [];
       if (bugCount > 0) relRecs.push('The ' + bugCount + ' ' + (bugCount === 1 ? 'application-related issue' : 'application-related issues') + ' should be investigated and validated before the final release decision.');
       if (unknownCount > 0) relRecs.push('The ' + unknownCount + ' unclassified ' + (unknownCount === 1 ? 'failure' : 'failures') + ' should be triaged manually.');
-      if (testDataCount > 0) relRecs.push('The ' + testDataCount + ' ' + (testDataCount === 1 ? 'Test Data failure' : 'Test Data failures') + ' should ' + (bugCount > 0 ? 'also ' : '') + 'be reviewed to determine whether they are caused by test data configuration or other test execution dependencies.');
+      if (testDataCount > 0) relRecs.push('The ' + testDataCount + ' ' + (testDataCount === 1 ? 'Test Data failure' : 'Test Data failures') + ' should ' + (bugCount > 0 ? 'also ' : '') + 'be reviewed to determine whether ' + (testDataCount === 1 ? 'it is' : 'they are') + ' caused by test data configuration or other test execution dependencies.');
       if (!relRecs.length) relRecs.push('No failures need attention in this report.');
 
       const hasIssuesForOverall = (bugCount > 0 || failed > 0);
