@@ -325,15 +325,14 @@
       margin: 0 auto 8px;
     }
 
-    /* 3 on row 1, 2 centered on row 2 (6-column grid) */
+    /* Balanced 3x2 grid on desktop */
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       align-items: stretch;
     }
     .feature-card {
-      grid-column: span 2;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -353,12 +352,6 @@
     }
     body.light .feature-card:hover {
       box-shadow: 0 6px 16px rgba(31, 35, 40, 0.07);
-    }
-    .feature-card:nth-child(4) {
-      grid-column: 2 / span 2;
-    }
-    .feature-card:nth-child(5) {
-      grid-column: 4 / span 2;
     }
     .feature-head {
       display: flex;
@@ -394,14 +387,7 @@
     /* Responsive Feature Grid */
     @media (max-width: 1024px) {
       .features-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-      .feature-card,
-      .feature-card:nth-child(4) {
-        grid-column: span 2;
-      }
-      .feature-card:nth-child(5) {
-        grid-column: 2 / span 2;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
     @media (max-width: 680px) {
@@ -416,10 +402,7 @@
         grid-template-columns: 1fr;
         gap: 10px;
       }
-      .feature-card,
-      .feature-card:nth-child(4),
-      .feature-card:nth-child(5) {
-        grid-column: span 1;
+      .feature-card {
         padding: 14px 16px;
       }
     }
@@ -878,13 +861,14 @@
     #tab-xb button.badge { cursor: pointer; font-family: inherit; }
     #tab-xb .xb-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
     #tab-xb .xb-bar input { flex: 1; min-width: 180px; }
-    .xb-pat-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .xb-pat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; align-items: start; }
+    @media (max-width: 900px) { .xb-pat-list { grid-template-columns: 1fr; } }
     .xb-pat { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
     .xb-pat[open] { border-color: var(--accent); }
     .xb-pat summary { list-style: none; cursor: pointer; padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
     .xb-pat summary::-webkit-details-marker { display: none; }
     .xb-pat-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .xb-pat-title { font-size: 13.5px; font-weight: 600; color: var(--text); flex: 1; min-width: 200px; overflow-wrap: anywhere; }
+    .xb-pat-title { font-size: 13.5px; font-weight: 600; color: var(--text); flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .xb-pat-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; color: var(--muted); }
     .xb-pat-toggle { color: var(--accent); font-weight: 600; margin-left: auto; }
     .xb-pat[open] .xb-pat-toggle { display: none; }
@@ -956,14 +940,14 @@
       </div>
       <div class="drop-box" id="htmlDropBox">
         <div>
-          <label for="htmlFile">2. Optional: HTML report or page HTML</label>
-          <small id="htmlStatus">Select or drop report or page HTML</small>
+          <label for="htmlFile">2. Optional: Playwright HTML Report</label>
+          <small id="htmlStatus">Select or drop playwright-report/index.html</small>
         </div>
         <input type="file" id="htmlFile" accept=".html,.htm,text/html" style="display:none">
         <button type="button" class="btn btn-sec btn-sm" id="uploadHtmlBtn">Upload HTML</button>
       </div>
       <div class="actions">
-        <button type="button" class="btn btn-accent" id="analyseBtn">Analyze test results</button>
+        <button type="button" class="btn btn-accent" id="analyseBtn" disabled title="Upload a Playwright JSON report first">Analyze test results</button>
         <button type="button" class="btn btn-blue" id="loadSampleBtn">Load Sample</button>
         <button type="button" class="btn btn-danger" id="clearBtn" disabled>Clear</button>
       </div>
@@ -977,10 +961,10 @@
     <div class="empty" id="emptyState">
       <div class="empty-hero">
         <h2>Playwright Test Failure Intelligence</h2>
-        <p>Upload your Playwright JSON report and optional application HTML above, then click <strong>Analyze test results</strong>. Everything runs locally in your browser&mdash;no sign-up required and zero report data stored.</p>
+        <p>Upload your Playwright JSON report and optional Playwright HTML report above, then click <strong>Analyze test results</strong>. Everything runs locally in your browser, no sign-up required and zero report data stored.</p>
         <div class="empty-cta">
           <button type="button" class="btn btn-sec" id="emptyUploadBtn">Upload JSON</button>
-          <button type="button" class="btn btn-accent" id="emptyAnalyseBtn">Analyze test results</button>
+          <button type="button" class="btn btn-accent" id="emptyAnalyseBtn" disabled title="Upload a Playwright JSON report first">Analyze test results</button>
           <button type="button" class="btn btn-blue" id="emptySampleBtn">Try with Sample Report</button>
         </div>
       </div>
@@ -1061,6 +1045,20 @@
             </div>
             <p class="feature-desc">Shows pass/fail/skip totals, failure breakdowns, recurring patterns, and suite stability indicators.</p>
           </article>
+
+          <article class="feature-card">
+            <div class="feature-head">
+              <span class="feature-icon" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="2" y1="12" x2="22" y2="12"></line>
+                  <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                </svg>
+              </span>
+              <h3>Cross-Browser Failure Analysis</h3>
+            </div>
+            <p class="feature-desc">Compares Chromium, Firefox, and WebKit side by side to isolate shared failures, browser-only bugs, and repeated patterns.</p>
+          </article>
         </div>
       </section>
     </div><div id="dashboard" style="display:none">
@@ -1131,10 +1129,12 @@
         </ol>
         <div class="howto-h">Step 3 &mdash; Act on the results</div>
         <ol>
-          <li><strong>Failure Triage:</strong> why each test failed and what to do.</li>
-          <li><strong>Bug Reports:</strong> copy defects into your bug tracker.</li>
-          <li><strong>Manager Summary</strong> and <strong>Suite Health:</strong> release view and repeat problems.</li>
+          <li><strong>Failure Triage:</strong> see why each test failed, suggested locator fixes, and API failures.</li>
+          <li><strong>Bug Reports:</strong> copy deduplicated, Jira/GitHub-ready defects with steps and expected vs. actual.</li>
+          <li><strong>Manager Summary:</strong> share release readiness in one click with <strong>Email Summary</strong> (formatted) or <strong>Copy Summary</strong> (plain text).</li>
+          <li><strong>Suite Health &amp; Cross-Browser:</strong> track repeat issues, maintenance share, and shared vs. browser-only failures across browsers.</li>
         </ol>
+        <p style="font-size:12.5px;color:var(--muted);">Want to preview first? Close this window and click <strong>Load Sample</strong> on the main screen.</p>
         <details>
           <summary>Optional: run without changing the config, and better suggestions</summary>
           <p>Mac / Linux</p>
@@ -1172,7 +1172,6 @@
           <li>Click the <strong>API</strong> filter to see the Endpoint Summary.</li>
           <li>To record method, URL and status, add the API fixture. <button type="button" class="btn btn-sec btn-sm how-fixture" data-kind="api">How to do</button></li>
         </ol>
-        <div class="howto-note">Verify suggestions before using them. Reports can contain personal data, so check them before sharing.</div>
       </div>
     </div>
   </div>
@@ -1234,27 +1233,28 @@
         <button type="button" class="modal-close" id="whoCloseBtn" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <p>TestingSatya helps everyone involved in software quality understand failures, reduce investigation time, and improve automation reliability.</p>
+        <p>When a Playwright run fails, nobody wants to dig through huge reports just to find out what broke. Here&rsquo;s how TestingSatya helps each person on the team.</p>
         <div class="who-tbl-wrap">
           <table class="who-tbl">
             <thead>
-              <tr><th>Role</th><th>How TestingSatya helps</th></tr>
+              <tr><th>Role</th><th>How it helps</th></tr>
             </thead>
             <tbody>
-              <tr><td>Automation Engineer</td><td>Identifies possible failure causes, highlights problematic steps and suggests actionable automation fixes.</td></tr>
-              <tr><td>Manual Tester / QA Analyst</td><td>Separates potential application defects from automation failures and helps prepare structured bug reports with supporting evidence.</td></tr>
-              <tr><td>Test Manager / QA Lead</td><td>Provides visibility into failure trends, recurring issues, flaky tests and areas requiring attention.</td></tr>
-              <tr><td>Test Architect</td><td>Highlights framework weaknesses, recurring automation problems and opportunities to improve test stability and maintainability.</td></tr>
+              <tr><td>Automation Engineer</td><td>Shows why a test failed, points to the exact step, suggests a better locator, and tells you if it only fails on one browser.</td></tr>
+              <tr><td>Manual Tester</td><td>Separates real app bugs from script or data issues, and builds a ready-to-paste bug report for any bug tracking tool.</td></tr>
+              <tr><td>Developer</td><td>Gets clean bug reports with steps, expected vs. actual, and API error details &mdash; not noise from broken test scripts.</td></tr>
+              <tr><td>Test Manager</td><td>Sees what failed, what keeps repeating, and what&rsquo;s flaky. Shares updates in one click with <strong>Email Summary</strong> or <strong>Copy Summary</strong>.</td></tr>
+              <tr><td>Test Architect</td><td>Spots weak parts of the suite, how much time goes into fixing tests vs. real bugs, and repeat cross-browser issues.</td></tr>
             </tbody>
           </table>
         </div>
         <div class="who-company">
-          <div class="howto-h">How Your Company Benefits</div>
-          <p><strong>Less time investigating failures</strong><br>Reduce manual effort spent analyzing large test reports and identifying failure causes.</p>
-          <p><strong>Fewer false defect reports</strong><br>Help teams distinguish potential application defects from automation and environment-related issues.</p>
-          <p><strong>Faster root-cause investigation</strong><br>Give testers and developers actionable insights to investigate failures and identify possible solutions.</p>
-          <p><strong>Better quality visibility</strong><br>Help QA leaders understand recurring failures, framework health and areas that need improvement.</p>
-          <p><strong>Privacy-first analysis</strong><br>Analyze reports locally in your browser. No sign-up, no server upload and no report data stored by TestingSatya.</p>
+          <div class="howto-h">Why teams like it</div>
+          <p><strong>Saves time after every run</strong><br>No need to open failed tests one by one after a pipeline finishes.</p>
+          <p><strong>Fewer wrong bugs raised</strong><br>Catches locator breaks, test data problems, and flaky retries before they reach a developer.</p>
+          <p><strong>Quicker fixes</strong><br>Keeps the failed step, error message, and suggested fix together in one screen.</p>
+          <p><strong>Easy updates for leads</strong><br>Copy a clean summary for email, Slack, or Teams in one click.</p>
+          <p><strong>Your data stays with you</strong><br>Runs right in your browser. No login, no file upload, nothing stored.</p>
         </div>
       </div>
     </div>
@@ -1366,9 +1366,16 @@
     }
 
     function updateClearBtn() {
+      const hasJson = !!state.rawJson;
       const loaded = !!(state.rawJson || state.htmlText);
       const own = loaded && !state.isSample;
       document.getElementById('clearBtn').disabled = !loaded;
+      ['analyseBtn', 'emptyAnalyseBtn'].forEach(id => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.disabled = !hasJson;
+        b.title = hasJson ? '' : 'Upload a Playwright JSON report first';
+      });
       ['loadSampleBtn', 'emptySampleBtn'].forEach(id => {
         const b = document.getElementById(id);
         b.disabled = own;
@@ -3481,11 +3488,21 @@
         return;
       }
       const count = (b, s) => d.rows.filter(r => r.st[b] === s).length;
+      const statusKeys = Object.keys(XB_LABEL);
+      const rowTotal = b => d.rows.length - count(b, 'notrun');
       const stats = d.browsers.map(b => {
         const done = count(b, 'passed') + count(b, 'failed') + count(b, 'flaky');
         const only = d.rows.filter(r => /^Browser-/.test(r.pattern) && r.st[b] === 'failed').length;
-        return '<tr><td>' + escHtml(b) + '</td>' + Object.keys(XB_LABEL).map(s => '<td>' + count(b, s) + '</td>').join('') + '<td>' + only + '</td><td>' + (done ? Math.round(count(b, 'passed') * 100 / done) + '%' : 'N/A') + '</td></tr>';
+        return '<tr><td>' + escHtml(b) + '</td><td><strong>' + rowTotal(b) + '</strong></td>' + statusKeys.map(s => '<td>' + count(b, s) + '</td>').join('') + '<td>' + only + '</td><td>' + (done ? Math.round(count(b, 'passed') * 100 / done) + '%' : 'N/A') + '</td></tr>';
       }).join('');
+      const totRuns = d.browsers.reduce((n, b) => n + rowTotal(b), 0);
+      const totByStatus = statusKeys.map(s => d.browsers.reduce((n, b) => n + count(b, s), 0));
+      const totDone = d.browsers.reduce((n, b) => n + count(b, 'passed') + count(b, 'failed') + count(b, 'flaky'), 0);
+      const totPassed = d.browsers.reduce((n, b) => n + count(b, 'passed'), 0);
+      const totOnly = d.browsers.reduce((n, b) => n + d.rows.filter(r => /^Browser-/.test(r.pattern) && r.st[b] === 'failed').length, 0);
+      const totalRow = d.browsers.length > 1
+        ? '<tr style="border-top:2px solid var(--border);font-weight:700;"><td>All browsers</td><td>' + totRuns + '</td>' + totByStatus.map(n => '<td>' + n + '</td>').join('') + '<td>' + totOnly + '</td><td>' + (totDone ? Math.round(totPassed * 100 / totDone) + '%' : 'N/A') + '</td></tr>'
+        : '';
       const failing = d.rows.filter(r => d.browsers.some(b => r.st[b] === 'failed' || r.st[b] === 'flaky'));
       const shared = d.rows.filter(r => r.pattern === 'Shared failure').length;
       const summary = [failing.length + ' test(s) with a failed or flaky browser result. Shared failures: ' + shared + '.']
@@ -3520,8 +3537,8 @@
       const patterns = {};
       d.rows.forEach(r => { patterns[r.pattern] = r.pattern; });
       const hiddenNote = d.hiddenProjects.length ? ' &middot; Hidden non-browser project(s): ' + escHtml(d.hiddenProjects.join(', ')) : '';
-      box.innerHTML = '<div class="ep-wrap"><h3>Browser Results</h3><table class="ep-tbl"><thead><tr><th>Browser</th>' + Object.values(XB_LABEL).map(x => '<th>' + x + '</th>').join('') + '<th title="Tests that failed on only this browser (includes unconfirmed)">Browser-only</th><th title="Excludes flaky retries and known/expected failures">Clean pass rate</th></tr></thead><tbody>' + stats + '</tbody></table></div>' +
-        '<div class="xb-bar"><small>Shared failures: ' + shared + ' &middot; Clean pass rate = passed / (passed + failed + flaky) (excl. flaky &amp; known)' + hiddenNote + '</small><button type="button" class="btn btn-sec btn-sm copy-btn" style="margin-left:auto;" data-copy-id="' + escHtml(regCopy(summary)) + '">Copy Summary</button></div>' +
+      box.innerHTML = '<div class="ep-wrap"><h3>Browser Results</h3><table class="ep-tbl"><thead><tr><th>Browser</th><th title="Total test cases present in this browser (excluding Not executed)">Total</th>' + Object.values(XB_LABEL).map(x => '<th>' + x + '</th>').join('') + '<th title="Tests that failed on only this browser (includes unconfirmed)">Browser-only</th><th title="Excludes flaky retries and known/expected failures">Clean pass rate</th></tr></thead><tbody>' + stats + totalRow + '</tbody></table></div>' +
+        '<div class="xb-bar"><small>Shared failures: ' + shared + ' &middot; Clean pass rate = passed / (passed + failed + flaky) (flaky not counted as passed; known excluded)' + hiddenNote + '</small><button type="button" class="btn btn-sec btn-sm copy-btn" style="margin-left:auto;" data-copy-id="' + escHtml(regCopy(summary)) + '">Copy Summary</button></div>' +
         '<div class="ep-wrap"><h3>Execution Matrix</h3>' +
         '<div class="xb-quick-row"><div class="filters" id="xbQuickBar" aria-label="Quick filters"></div><small id="xbCount"></small></div>' +
         '<div class="xb-bar">' +
@@ -4586,12 +4603,6 @@
       if (p2Plain) lines.push('', p2Plain);
       lines.push('', 'Key Findings:');
       findings.forEach(f => lines.push('- ' + f.label + ': ' + f.val));
-      const br = browserSummary();
-      if (br) {
-        lines.push('', 'Browser Results:');
-        br.rows.concat(br.partial).forEach(r => lines.push('- ' + r));
-        lines.push(br.note);
-      }
       if (appIssuesPlain.length) {
         lines.push('', 'Application Issues Requiring Review:');
         appIssuesPlain.forEach((t, i) => lines.push((i + 1) + '. ' + t));
@@ -4604,12 +4615,11 @@
       lines.push('', 'Release Recommendation:');
       relRecs.forEach(r => lines.push('- ' + r));
       lines.push('', 'Overall Assessment:', overall);
-      const plainText = lines.join(NL);
+      const summaryPlain = lines.join(NL);
 
       const htmlParts = ['<p>' + p1Html + '</p>'];
       if (p2Html) htmlParts.push('<p>' + p2Html + '</p>');
       htmlParts.push('<div><div class="mgr-sum-sub">Key Findings</div><ul class="mgr-sum-list">' + findings.map(f => '<li>' + escHtml(f.label) + ': <strong>' + escHtml(f.val) + '</strong></li>').join('') + '</ul></div>');
-      if (br) htmlParts.push('<div><div class="mgr-sum-sub">Browser Results</div><ul class="mgr-sum-list">' + br.rows.concat(br.partial).map(r => '<li>' + escHtml(r) + '</li>').join('') + '</ul><p>' + escHtml(br.note) + '</p></div>');
       if (appIssuesHtml.length) htmlParts.push('<div><div class="mgr-sum-sub">Application Issues Requiring Review</div><ol class="mgr-sum-list">' + appIssuesHtml.map(t => '<li>' + t + '</li>').join('') + '</ol></div>');
       if (tdHtml) htmlParts.push('<div><div class="mgr-sum-sub">Recurring Test Data Issues</div><p>' + tdHtml + '</p></div>');
       if (table.length) htmlParts.push('<div><div class="mgr-sum-sub">Action Plan</div><div class="mgr-tbl-wrap"><table class="mgr-tbl"><thead><tr><th>Failure type</th><th>Tests</th><th>Suggested owner</th><th>Next step</th></tr></thead><tbody>' +
@@ -4658,7 +4668,7 @@
         title('Recommendation') + relRecs.map(r => '<p>' + escHtml(r) + '</p>').join('') +
         '<p>Regards,<br>QA Team</p></div>';
 
-      return { plainText: text.join(NL), emailHtml: html, subject: subject, bodyHtml: htmlParts.join('') };
+      return { summaryPlain: summaryPlain, plainText: text.join(NL), emailHtml: html, subject: subject, bodyHtml: htmlParts.join('') };
     }
 
     function renderMgr() {
@@ -4675,22 +4685,18 @@
       ).join('') || '<div class="note">No failures recorded.</div>';
 
       const groups = {};
-      const activeUnique = uniqueIssues(state.issues).filter(x => !x.isKnown && !x.isFlaky);
-      activeUnique.forEach(it => {
+      uniqueIssues(state.issues).filter(x => !x.isKnown && !x.isFlaky).forEach(it => {
         const c = rootCause(it);
         const key = [it.cls.category, c.kind, c.text].join('|');
         (groups[key] = groups[key] || { cause: c, cls: it.cls, items: [] }).items.push(it);
       });
       const allGroups = Object.values(groups);
       const recurringGroups = allGroups.filter(g => g.items.length > 1).sort((a, b) => b.items.length - a.items.length);
-      const singleItems = allGroups.filter(g => g.items.length === 1).map(g => g.items[0]);
-      const recurringCount = recurringGroups.reduce((n, g) => n + g.items.length, 0);
-      const countNote = activeUnique.length
-        ? '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Showing all <strong>' + escHtml(activeUnique.length) + '</strong> unique failure' + (activeUnique.length === 1 ? '' : 's') +
-          ' (' + escHtml(recurringCount) + ' recurring, ' + escHtml(singleItems.length) + ' single-test)' +
-          (state.flaky.length ? ' &middot; ' + escHtml(state.flaky.length) + ' flaky listed separately' : '') + '</div>'
+      const singleCount = allGroups.filter(g => g.items.length === 1).length;
+      const singleNote = recurringGroups.length && singleCount
+        ? '<p style="font-size:12px;color:var(--muted);margin-top:8px;">+ ' + escHtml(singleCount) + ' other ' + (singleCount === 1 ? 'failure has its' : 'failures each have their') + ' own unique cause.</p>'
         : '';
-      const recurringHtml = recurringGroups.map((g, n) =>
+      const grpHtml = (recurringGroups.map((g, n) =>
         '<details class="note rc-card"><summary><strong>' + (n + 1) + ') ' + escHtml(g.cls.category) + ' &ndash; ' + escHtml(g.items.length) + ' tests</strong>' +
         '<span class="rc-preview" style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">' + escHtml(maskSecrets(g.cause.text).slice(0, 120)) + '</span>' +
         '<span class="rc-more">Click to view all ' + escHtml(g.items.length) + ' tests</span></summary>' +
@@ -4698,21 +4704,13 @@
         '<div><small>Fix</small> ' + escHtml(g.cls.action || '') + '</div>' +
         g.items.map(x => '<button type="button" class="rc-test" data-id="' + escHtml(x.id) + '">' + escHtml(x.title) + '</button>').join('') +
         '</details>'
-      ).join('');
-      const singleHtml = singleItems.length
-        ? '<details class="note rc-card"><summary><strong>Other unique failures &ndash; ' + escHtml(singleItems.length) + ' test' + (singleItems.length === 1 ? '' : 's') + '</strong>' +
-          '<span class="rc-preview" style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">Failures with their own unique cause</span>' +
-          '<span class="rc-more">Click to view ' + escHtml(singleItems.length) + ' test' + (singleItems.length === 1 ? '' : 's') + '</span></summary>' +
-          singleItems.map(x => '<div style="margin-top:6px;"><span class="badge ' + escHtml(x.cls.badgeClass) + '" style="margin-right:6px;">' + escHtml(x.cls.category) + '</span><button type="button" class="rc-test" style="display:inline;width:auto;" data-id="' + escHtml(x.id) + '">' + escHtml(x.title) + '</button></div>').join('') +
-          '</details>'
-        : '';
-      const grpHtml = countNote + (recurringHtml || singleHtml ? (recurringHtml + singleHtml) : '<div class="note">No recurring issues. Each failure has its own cause.</div>');
+      ).join('') + singleNote) || '<div class="note">No recurring issues. Each failure has its own cause.</div>';
 
       const flakyHtml = state.flaky.length
         ? state.flaky.map(f => '<div class="note" style="margin-bottom:8px;"><strong>' + escHtml(f.title) + '</strong> (' + escHtml(f.project) + ') &mdash; ' + escHtml(toFiniteNum(f.attemptCount, 1)) + ' attempts, retry cost ' + escHtml(fmtMs(f.retryWaste)) + '<br>' + escHtml(f.signature) + '</div>').join('')
         : '<div class="note">No flaky retries detected.</div>';
 
-      const sumCard = '<div class="card mgr-sum-card"><div class="mgr-sum-head"><h4>Manager Summary</h4><div class="mgr-sum-actions"><button type="button" class="btn btn-accent btn-sm" id="mgrCopyBtn">Copy Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrCsvBtn">Export CSV</button></div></div><div class="mgr-sum-body">' + sum.bodyHtml + '</div></div>';
+      const sumCard = '<div class="card mgr-sum-card"><div class="mgr-sum-head"><h4>Manager Summary</h4><div class="mgr-sum-actions"><button type="button" class="btn btn-accent btn-sm" id="mgrEmailBtn" title="Copy formatted summary for email">Email Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrCopyBtn" title="Copy plain-text summary for chat or notes">Copy Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrCsvBtn">Export CSV</button></div></div><div class="mgr-sum-body">' + sum.bodyHtml + '</div></div>';
       el.innerHTML = sumCard + '<div class="grid-cards"><div class="card"><h4>Failure Breakdown</h4>' + catBars + '</div><div class="card"><h4>Recurring Issues</h4>' + grpHtml + '</div><div class="card"><h4>Flaky Tests</h4>' + flakyHtml + '</div></div>';
 
       el.querySelectorAll('.rc-test').forEach(b => b.addEventListener('click', () => {
@@ -4733,7 +4731,8 @@
         btn.textContent = ok ? 'Copied' : 'Copy failed';
         setTimeout(() => { btn.textContent = label; }, 1500);
       };
-      document.getElementById('mgrCopyBtn').addEventListener('click', function () { copyRich(this, sum.plainText, sum.emailHtml); });
+      document.getElementById('mgrEmailBtn').addEventListener('click', function () { copyRich(this, sum.plainText, sum.emailHtml); });
+      document.getElementById('mgrCopyBtn').addEventListener('click', function () { copyTextValue(sum.summaryPlain, this); });
       document.getElementById('mgrCsvBtn').addEventListener('click', () => {
         const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = SQ + t; return DQ + t.split(DQ).join(DQ + DQ) + DQ; };
         const rows = ['Title,Browser,File,Category,Conclusion,RaiseBug,DurationMs,Attempts'];
@@ -4861,6 +4860,7 @@
       const loginHtml = '<html><body><main><form id=login-form><label for=email>Work Email</label><input id=email type=email placeholder=name@company.com><label for=pwd>Password</label><input id=pwd type=password><button id=signin-btn data-testid=login-submit type=submit class=btn-primary>Sign In</button></form></main></body></html>';
       const cartHtml = '<html><body><div class=cart_list data-test=cart-list><div class=cart_item data-test=inventory-item><div class=inventory_item_name data-test=inventory-item-name>Sauce Labs Backpack</div><button data-test=remove-sauce-labs-backpack>Remove</button></div><div class=cart_item data-test=inventory-item><div class=inventory_item_name data-test=inventory-item-name>Sauce Labs Bike Light</div><button data-test=remove-sauce-labs-bike-light>Remove</button></div></div></body></html>';
       const doneHtml = '<html><body><div id=checkout_complete_container><h2 class=complete-header data-test=complete-header>Thank you for your order!</h2></div></body></html>';
+      const regHtml = '<html><body><form id=register-form><div role=alert class=alert-danger>Email already exists in system. Please sign in instead.</div><button type=submit>Create Account</button></form></body></html>';
       const leaveHtml = '<html><body><div class="oxd-table-filter"><div class="oxd-input-group"><label>From Date</label><input class="oxd-input" placeholder="yyyy-dd-mm"></div><button type="submit">Search</button></div></body></html>';
       const leaveSel = "locator('.oxd-table-filter').locator('.oxd-input-group').filter({ has: locator('label').filter({ hasText: /^From Date\\s*\\*?$/ }) }).locator('.oxd-input-group__message')";
       const leaveSnippet = [
@@ -4871,6 +4871,11 @@
         "> 21 |     await expect(leaveList.filters.error('From Date')).toHaveText('Required');",
         "  22 |   });"
       ].join(NL);
+      const browsers = ['chromium', 'firefox', 'webkit'];
+      const pass = (p, d) => ({ projectName: p, expectedStatus: 'passed', status: 'expected', results: [{ retry: 0, status: 'passed', duration: d || 1150 }] });
+      const skip = p => ({ projectName: p, expectedStatus: 'passed', status: 'skipped', results: [{ retry: 0, status: 'skipped', duration: 0 }] });
+      const failAll = makeRes => browsers.map((b, i) => ({ projectName: b, expectedStatus: 'passed', status: 'unexpected', results: [makeRes(i)] }));
+
       const leaveFail = {
         retry: 0, status: 'failed', duration: 18830,
         attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(leaveHtml) }],
@@ -4884,45 +4889,54 @@
           snippet: leaveSnippet
         }
       };
-      const leavePass = name => ({ projectName: name, expectedStatus: 'passed', status: 'expected', results: [{ retry: 0, status: 'passed', duration: 6200 }] });
+
+      const passAll = (baseMs) => browsers.map((b, i) => pass(b, (baseMs || 1050) + i * 110));
+      const checkoutBug = (label, line, userLabel) => ({
+        title: 'Order confirmation displays thank you heading (' + label + ')',
+        file: 'features/Checkout.feature.spec.js',
+        line: line,
+        tags: ['@P1', '@checkout'],
+        tests: failAll(i => ({
+          retry: 0,
+          status: 'failed',
+          duration: 3820 + i * 210,
+          attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(doneHtml) }],
+          steps: [
+            { title: 'Given the user is on the login page', duration: 480 },
+            { title: 'When the user completes checkout as ' + DQ + userLabel + DQ, duration: 1940 },
+            { title: 'Then the order confirmation says ' + DQ + 'Thanking you for your order!' + DQ, duration: 1400, error: { message: 'Text mismatch' } }
+          ],
+          error: {
+            message: 'Error: expect(locator).toBeVisible() failed' + NL + 'Locator: getByRole(' + SQ + 'heading' + SQ + ', { name: ' + SQ + 'Thanking you for your order!' + SQ + ' })' + NL + 'Expected: ' + DQ + 'Thanking you for your order!' + DQ + NL + 'Received: ' + DQ + 'Thank you for your order!' + DQ
+          }
+        }))
+      });
+
       const sample = {
-        config: { version: '1.58.0', workers: 4, filteredProjects: [{ use: { testIdAttribute: 'data-testid' } }] },
-        stats: { duration: 41250 },
+        config: {
+          version: '1.58.0',
+          workers: 4,
+          projects: browsers.map(n => ({ name: n })),
+          filteredProjects: [{ name: 'chromium', use: { testIdAttribute: 'data-testid' } }]
+        },
+        stats: { duration: 148620 },
         suites: [
-          {
-            title: 'ui/leave.spec.ts',
-            file: 'ui/leave.spec.ts',
-            suites: [{
-              title: 'Leave',
-              file: 'ui/leave.spec.ts',
-              specs: [{
-                title: 'clearing the date range shows a Required validation',
-                file: 'ui/leave.spec.ts',
-                line: 17,
-                tags: ['@regression'],
-                tests: [leavePass('chromium'), leavePass('firefox'), { projectName: 'webkit', expectedStatus: 'passed', status: 'unexpected', results: [leaveFail] }]
-              }]
-            }]
-          },
           {
             title: 'features/Authentication.feature.spec.js',
             file: 'features/Authentication.feature.spec.js',
             suites: [{
               title: 'Authentication',
               file: 'features/Authentication.feature.spec.js',
-              specs: [{
-                title: 'User can login with valid credentials',
-                file: 'features/Authentication.feature.spec.js',
-                line: 18,
-                tags: ['@P0', '@smoke'],
-                tests: [{
-                  projectName: 'chromium',
-                  expectedStatus: 'passed',
-                  status: 'unexpected',
-                  results: [{
+              specs: [
+                {
+                  title: 'User can login with valid credentials',
+                  file: 'features/Authentication.feature.spec.js',
+                  line: 18,
+                  tags: ['@P0', '@smoke'],
+                  tests: failAll(i => ({
                     retry: 0,
                     status: 'failed',
-                    duration: 15180,
+                    duration: 15120 + i * 240,
                     attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(loginHtml) }],
                     steps: [
                       { title: 'Given the user is on the login page', duration: 620 },
@@ -4930,9 +4944,69 @@
                       { title: 'And the user clicks ' + DQ + 'Login' + DQ + ' button', duration: 14250, error: { message: 'Locator failed' } }
                     ],
                     error: { message: 'TimeoutError: locator.click: Timeout 15000ms exceeded.' + NL + 'waiting for locator(' + SQ + 'button:has-text(' + DQ + 'Login' + DQ + ')' + SQ + ')' }
-                  }]
-                }]
-              }]
+                  }))
+                },
+                { title: 'User can login with SSO magic link', file: 'features/Authentication.feature.spec.js', line: 38, tags: ['@smoke'], tests: passAll(1120) },
+                { title: 'User can reset forgotten password', file: 'features/Authentication.feature.spec.js', line: 56, tags: ['@regression'], tests: passAll(1340) },
+                { title: 'User can logout from account menu', file: 'features/Authentication.feature.spec.js', line: 74, tags: ['@smoke'], tests: passAll(940) },
+                { title: 'Invalid password shows inline error', file: 'features/Authentication.feature.spec.js', line: 92, tags: ['@regression'], tests: passAll(880) }
+              ]
+            }]
+          },
+          {
+            title: 'ui/catalog.spec.ts',
+            file: 'ui/catalog.spec.ts',
+            suites: [{
+              title: 'Product Search & Catalog',
+              file: 'ui/catalog.spec.ts',
+              specs: [
+                { title: 'Search by SKU returns exact product', file: 'ui/catalog.spec.ts', line: 12, tags: ['@smoke'], tests: passAll(910) },
+                { title: 'Filter by price range updates grid', file: 'ui/catalog.spec.ts', line: 34, tags: ['@regression'], tests: passAll(1280) },
+                {
+                  title: 'Sort products by rating descending',
+                  file: 'ui/catalog.spec.ts',
+                  line: 58,
+                  tags: ['@P1', '@regression'],
+                  tests: failAll(i => ({
+                    retry: 0,
+                    status: 'failed',
+                    duration: 2410 + i * 160,
+                    steps: [
+                      { title: 'Given the user is on the catalog page', duration: 640 },
+                      { title: 'When the user sorts by "Rating: High to Low"', duration: 520 },
+                      { title: 'Then the first product shows rating "5.0"', duration: 1250, error: { message: 'Value mismatch' } }
+                    ],
+                    error: {
+                      message: 'Error: expect(locator).toHaveText(expected) failed' + NL + 'Expected: ' + DQ + '5.0' + DQ + NL + 'Received: ' + DQ + '2.1' + DQ
+                    }
+                  }))
+                },
+                {
+                  title: 'Product image carousel swipes smoothly',
+                  file: 'ui/catalog.spec.ts',
+                  line: 82,
+                  tags: ['@regression'],
+                  tests: [
+                    pass('chromium', 1320),
+                    pass('firefox', 1490),
+                    {
+                      projectName: 'webkit',
+                      expectedStatus: 'passed',
+                      status: 'flaky',
+                      results: [
+                        {
+                          retry: 0,
+                          status: 'failed',
+                          duration: 6240,
+                          steps: [{ title: 'Expect "toHaveAttribute"', duration: 6010, error: { message: 'Timeout' } }],
+                          error: { message: 'TimeoutError: expect(activeSlide).toHaveAttribute("data-index", "1") timed out on first attempt' }
+                        },
+                        { retry: 1, status: 'passed', duration: 1520 }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }]
           },
           {
@@ -4947,100 +5021,187 @@
                   file: 'features/Cart.feature.spec.js',
                   line: 15,
                   tags: ['@P1', '@cart'],
-                  tests: [{
-                    projectName: 'chromium',
-                    expectedStatus: 'passed',
-                    status: 'unexpected',
-                    results: [{
-                      retry: 0,
-                      status: 'failed',
-                      duration: 12650,
-                      attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(cartHtml) }],
-                      steps: [
-                        { title: 'When the user adds ' + DQ + 'Sauce Labs Backpack' + DQ + ' to the cart', duration: 420 },
-                        { title: 'And the user opens the cart', duration: 240 },
-                        { title: 'And the user removes ' + DQ + 'Sauce Labs Backpack' + DQ + ' from the cart', duration: 10025, error: { message: 'Locator not found' } }
-                      ],
-                      error: { message: 'TimeoutError: locator.click: Timeout 15000ms exceeded.' + NL + 'waiting for getByTestId(' + SQ + 'inventory-Piece' + SQ + ').filter({ has: getByText(' + SQ + 'Sauce Labs Backpack' + SQ + ', { exact: true }) }).getByRole(' + SQ + 'button' + SQ + ', { name: ' + SQ + 'Remove' + SQ + ' })' }
-                    }]
-                  }]
+                  tests: failAll(i => ({
+                    retry: 0,
+                    status: 'failed',
+                    duration: 12450 + i * 180,
+                    attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(cartHtml) }],
+                    steps: [
+                      { title: 'When the user adds ' + DQ + 'Sauce Labs Backpack' + DQ + ' to the cart', duration: 420 },
+                      { title: 'And the user opens the cart', duration: 240 },
+                      { title: 'And the user removes ' + DQ + 'Sauce Labs Backpack' + DQ + ' from the cart', duration: 10025, error: { message: 'Locator not found' } }
+                    ],
+                    error: { message: 'TimeoutError: locator.click: Timeout 15000ms exceeded.' + NL + 'waiting for getByTestId(' + SQ + 'inventory-Piece' + SQ + ').filter({ has: getByText(' + SQ + 'Sauce Labs Backpack' + SQ + ', { exact: true }) }).getByRole(' + SQ + 'button' + SQ + ', { name: ' + SQ + 'Remove' + SQ + ' })' }
+                  }))
                 },
+                {
+                  title: 'Update item quantity recalculates subtotal',
+                  file: 'features/Cart.feature.spec.js',
+                  line: 42,
+                  tags: ['@P0', '@cart'],
+                  tests: failAll(i => ({
+                    retry: 0,
+                    status: 'failed',
+                    duration: 2180 + i * 150,
+                    steps: [
+                      { title: 'Given the cart contains 1 item priced at "$29.99"', duration: 580 },
+                      { title: 'When the user increases quantity to 2', duration: 490 },
+                      { title: 'Then the subtotal displays "$59.98"', duration: 1110, error: { message: 'Value mismatch' } }
+                    ],
+                    error: {
+                      message: 'Error: expect(locator).toHaveText(expected) failed' + NL + 'Expected: ' + DQ + '$59.98' + DQ + NL + 'Received: ' + DQ + '$29.99' + DQ
+                    }
+                  }))
+                },
+                { title: 'Persist cart items after page refresh', file: 'features/Cart.feature.spec.js', line: 64, tags: ['@cart'], tests: passAll(1240) },
                 {
                   title: 'Remove item updates cart counter smoothly',
                   file: 'features/Cart.feature.spec.js',
-                  line: 68,
+                  line: 88,
                   tags: ['@regression'],
-                  tests: [{
-                    projectName: 'webkit',
-                    expectedStatus: 'passed',
-                    status: 'flaky',
-                    results: [
-                      {
-                        retry: 0,
-                        status: 'failed',
-                        duration: 7100,
-                        steps: [{ title: 'When the user clicks Remove button during drawer animation', duration: 7100, error: { message: 'Timeout' } }],
-                        error: { message: 'TimeoutError: expect(cartBadge).toHaveCount(0) timed out on first attempt' }
-                      },
-                      { retry: 1, status: 'passed', duration: 1640 }
-                    ]
-                  }]
+                  tests: [
+                    pass('chromium', 1420),
+                    pass('firefox', 1580),
+                    {
+                      projectName: 'webkit',
+                      expectedStatus: 'passed',
+                      status: 'flaky',
+                      results: [
+                        {
+                          retry: 0,
+                          status: 'failed',
+                          duration: 7100,
+                          steps: [{ title: 'When the user clicks Remove button during drawer animation', duration: 7100, error: { message: 'Timeout' } }],
+                          error: { message: 'TimeoutError: expect(cartBadge).toHaveCount(0) timed out on first attempt' }
+                        },
+                        { retry: 1, status: 'passed', duration: 1640 }
+                      ]
+                    }
+                  ]
                 }
               ]
             }]
           },
           {
-            title: 'features/UserTypes.feature.spec.js',
-            file: 'features/UserTypes.feature.spec.js',
+            title: 'features/Checkout.feature.spec.js',
+            file: 'features/Checkout.feature.spec.js',
             suites: [{
-              title: 'Account types',
-              file: 'features/UserTypes.feature.spec.js',
-              suites: [{
-                title: 'Every account type can place an order',
-                file: 'features/UserTypes.feature.spec.js',
-                specs: [
-                  {
-                    title: 'Example #1: standard user',
-                    file: 'features/UserTypes.feature.spec.js',
-                    line: 42,
-                    tags: ['@P1', '@users'],
-                    tests: [{
-                      projectName: 'chromium',
+              title: 'Checkout & Orders',
+              file: 'features/Checkout.feature.spec.js',
+              specs: [
+                checkoutBug('standard user', 42, 'standard_user'),
+                checkoutBug('express checkout', 78, 'express_user'),
+                checkoutBug('guest checkout', 112, 'guest_user'),
+                { title: 'Apply valid discount coupon reduces total', file: 'features/Checkout.feature.spec.js', line: 146, tags: ['@checkout'], tests: passAll(1450) },
+                {
+                  title: 'Order summary calculates tax correctly',
+                  file: 'features/Checkout.feature.spec.js',
+                  line: 174,
+                  tags: ['@P0', '@checkout'],
+                  tests: failAll(i => ({
+                    retry: 0,
+                    status: 'failed',
+                    duration: 2890 + i * 170,
+                    steps: [
+                      { title: 'Given the user proceeds to checkout with a $105.00 order', duration: 840 },
+                      { title: 'When the user enters shipping state "CA"', duration: 610 },
+                      { title: 'Then the estimated tax shows "$8.40"', duration: 1440, error: { message: 'Value mismatch' } }
+                    ],
+                    error: {
+                      message: 'Error: expect(locator).toHaveText(expected) failed' + NL + 'Expected: ' + DQ + '$8.40' + DQ + NL + 'Received: ' + DQ + '$0.00' + DQ
+                    }
+                  }))
+                },
+                {
+                  title: 'Download order receipt PDF button works',
+                  file: 'features/Checkout.feature.spec.js',
+                  line: 204,
+                  tags: ['@regression'],
+                  tests: [
+                    pass('chromium', 1620),
+                    pass('firefox', 1740),
+                    {
+                      projectName: 'webkit',
                       expectedStatus: 'passed',
                       status: 'unexpected',
                       results: [{
                         retry: 0,
                         status: 'failed',
-                        duration: 12880,
-                        attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(doneHtml) }],
-                        steps: [
-                          { title: 'Given the user is on the login page', duration: 500 },
-                          { title: 'When the user logs in as the ' + DQ + 'standard_user' + DQ + ' user', duration: 320 },
-                          { title: 'Then the order confirmation says ' + DQ + 'Thanking you for your order!' + DQ, duration: 10021, error: { message: 'Heading not visible' } }
-                        ],
-                        error: { message: 'Error: expect(locator).toBeVisible() failed' + NL + 'Locator: getByRole(' + SQ + 'heading' + SQ + ', { name: ' + SQ + 'Thanking you for your order!' + SQ + ' })' + NL + 'Expected: visible' }
+                        duration: 4120,
+                        steps: [{ title: 'Click "Download Receipt"', duration: 3920, error: { message: 'Strict mode violation' } }],
+                        error: { message: 'Error: locator.click: Error: strict mode violation: getByRole(' + SQ + 'button' + SQ + ', { name: ' + SQ + 'Download' + SQ + ' }) resolved to 2 elements' }
                       }]
-                    }]
-                  },
-                  {
-                    title: 'Example #4: problem user',
-                    file: 'features/UserTypes.feature.spec.js',
-                    line: 69,
-                    tags: ['@known'],
-                    tests: [{
-                      projectName: 'chromium',
-                      expectedStatus: 'failed',
-                      status: 'expected',
-                      results: [{
-                        retry: 0,
-                        status: 'failed',
-                        duration: 17290,
-                        error: { message: 'TimeoutError: waiting for getByRole(' + SQ + 'button' + SQ + ', { name: ' + SQ + 'Finish' + SQ + ' })' }
-                      }]
-                    }]
-                  }
-                ]
-              }]
+                    }
+                  ]
+                }
+              ]
+            }]
+          },
+          {
+            title: 'ui/leave.spec.ts',
+            file: 'ui/leave.spec.ts',
+            suites: [{
+              title: 'Leave',
+              file: 'ui/leave.spec.ts',
+              specs: [
+                {
+                  title: 'clearing the date range shows a Required validation',
+                  file: 'ui/leave.spec.ts',
+                  line: 17,
+                  tags: ['@regression'],
+                  tests: [pass('chromium', 6200), pass('firefox', 6410), { projectName: 'webkit', expectedStatus: 'passed', status: 'unexpected', results: [leaveFail] }]
+                },
+                { title: 'submit annual leave request sends approval email', file: 'ui/leave.spec.ts', line: 45, tags: ['@regression'], tests: passAll(1850) },
+                { title: 'cancel pending leave restores balance', file: 'ui/leave.spec.ts', line: 72, tags: ['@regression'], tests: passAll(1620) }
+              ]
+            }]
+          },
+          {
+            title: 'features/Registration.feature.spec.js',
+            file: 'features/Registration.feature.spec.js',
+            suites: [{
+              title: 'Account registration',
+              file: 'features/Registration.feature.spec.js',
+              specs: [
+                {
+                  title: 'New user registration with unique email',
+                  file: 'features/Registration.feature.spec.js',
+                  line: 22,
+                  tags: ['@P1', '@users'],
+                  tests: failAll(i => ({
+                    retry: 0,
+                    status: 'failed',
+                    duration: 8400 + i * 150,
+                    attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(regHtml) }],
+                    steps: [
+                      { title: 'Given the user is on the signup page', duration: 540 },
+                      { title: 'When the user submits email "qa-seed@shopdemo.test"', duration: 380 },
+                      { title: 'Then the welcome dashboard is displayed', duration: 7480, error: { message: 'Duplicate email' } }
+                    ],
+                    error: { message: 'TestDataError: Email already exists in system. Please sign in instead. Test data conflict on signup.' }
+                  }))
+                },
+                {
+                  title: 'Profile update saves display name',
+                  file: 'features/Registration.feature.spec.js',
+                  line: 55,
+                  tags: ['@P1', '@users'],
+                  tests: failAll(i => ({
+                    retry: 0,
+                    status: 'failed',
+                    duration: 2350 + i * 140,
+                    steps: [
+                      { title: 'Given the user opens account profile settings', duration: 690 },
+                      { title: 'When the user updates display name to "Amol Patil" and saves', duration: 780 },
+                      { title: 'Then the profile header shows "Amol Patil" after reload', duration: 880, error: { message: 'Value mismatch' } }
+                    ],
+                    error: {
+                      message: 'Error: expect(locator).toHaveText(expected) failed' + NL + 'Expected: ' + DQ + 'Amol Patil' + DQ + NL + 'Received: ' + DQ + 'User' + DQ
+                    }
+                  }))
+                },
+                { title: 'Password strength meter reflects rules', file: 'features/Registration.feature.spec.js', line: 84, tags: ['@users'], tests: passAll(980) }
+              ]
             }]
           },
           {
@@ -5055,6 +5216,54 @@
                   file: 'features/Shipping.feature.spec.js',
                   line: 15,
                   tags: ['@smoke'],
+                  tests: ['chromium', 'firefox'].map((b, i) => ({
+                    projectName: b,
+                    expectedStatus: 'passed',
+                    status: 'unexpected',
+                    results: [{
+                      retry: 0,
+                      status: 'failed',
+                      duration: 2340 + i * 180,
+                      steps: [{ title: 'When the user navigates to /shipping', duration: 2340, error: { message: 'Network' } }],
+                      error: { message: 'Error: page.goto: net::ERR_CONNECTION_REFUSED at https://staging-rates.internal/quote (status 503)' }
+                    }]
+                  }))
+                },
+                { title: 'Catalog search returns matching products', file: 'features/Shipping.feature.spec.js', line: 35, tags: ['@smoke'], tests: passAll(920) },
+                { title: 'Track shipment displays live courier map', file: 'features/Shipping.feature.spec.js', line: 54, tags: ['@regression'], tests: passAll(1480) },
+                {
+                  title: 'Apply expired promo code shows warning',
+                  file: 'features/Shipping.feature.spec.js',
+                  line: 79,
+                  tags: ['@known'],
+                  tests: [{
+                    projectName: 'chromium',
+                    expectedStatus: 'failed',
+                    status: 'expected',
+                    results: [{
+                      retry: 0,
+                      status: 'failed',
+                      duration: 4290,
+                      error: { message: 'TimeoutError: waiting for getByRole(' + SQ + 'button' + SQ + ', { name: ' + SQ + 'Finish' + SQ + ' })' }
+                    }]
+                  }]
+                },
+                { title: 'Legacy IE11 compatibility notice renders', file: 'features/Shipping.feature.spec.js', line: 96, tags: ['@deprecated'], tests: [skip('chromium')] }
+              ]
+            }]
+          },
+          {
+            title: 'api/payments.spec.ts',
+            file: 'api/payments.spec.ts',
+            suites: [{
+              title: 'Payments API',
+              file: 'api/payments.spec.ts',
+              specs: [
+                {
+                  title: 'POST /api/v1/checkout/charge returns 200 OK',
+                  file: 'api/payments.spec.ts',
+                  line: 14,
+                  tags: ['@api', '@P0'],
                   tests: [{
                     projectName: 'chromium',
                     expectedStatus: 'passed',
@@ -5062,22 +5271,110 @@
                     results: [{
                       retry: 0,
                       status: 'failed',
-                      duration: 2340,
-                      steps: [{ title: 'When the user navigates to /shipping', duration: 2340, error: { message: 'Network' } }],
-                      error: { message: 'Error: page.goto: net::ERR_CONNECTION_REFUSED at https://staging-rates.internal/quote (status 503)' }
+                      duration: 380,
+                      attachments: [{
+                        name: 'testingsatya-api',
+                        contentType: 'application/json',
+                        body: btoa(JSON.stringify([{ method: 'POST', url: 'https://api.shopdemo.internal/api/v1/checkout/charge', status: 422, ms: 312 }]))
+                      }],
+                      steps: [{ title: 'Expect "toBeOK"', duration: 340, error: { message: 'HTTP 422' } }],
+                      error: { message: 'Error: expect(response).toBeOK() failed' + NL + 'Expected HTTP 200, received 422' }
                     }]
                   }]
                 },
                 {
-                  title: 'Catalog search returns matching products',
-                  file: 'features/Shipping.feature.spec.js',
-                  line: 35,
-                  tags: ['@smoke'],
+                  title: 'GET /api/v1/orders/history returns 200 OK',
+                  file: 'api/payments.spec.ts',
+                  line: 32,
+                  tags: ['@api'],
+                  tests: [{
+                    projectName: 'chromium',
+                    expectedStatus: 'passed',
+                    status: 'unexpected',
+                    results: [{
+                      retry: 0,
+                      status: 'failed',
+                      duration: 145,
+                      attachments: [{
+                        name: 'testingsatya-api',
+                        contentType: 'application/json',
+                        body: btoa(JSON.stringify([{ method: 'GET', url: 'https://api.shopdemo.internal/api/v1/orders/history', status: 401, ms: 98 }]))
+                      }],
+                      steps: [{ title: 'Expect "toBeOK"', duration: 120, error: { message: 'HTTP 401' } }],
+                      error: { message: 'Error: expect(response).toBeOK() failed' + NL + 'Expected HTTP 200, received 401 Unauthorized' }
+                    }]
+                  }]
+                },
+                { title: 'GET /api/v1/products/featured returns 200 OK', file: 'api/payments.spec.ts', line: 52, tags: ['@api'], tests: passAll(190) },
+                { title: 'POST /api/v1/webhooks/stripe validates signature', file: 'api/payments.spec.ts', line: 74, tags: ['@api'], tests: [pass('chromium', 210)] },
+                { title: 'GET /api/v1/health returns uptime metrics', file: 'api/payments.spec.ts', line: 92, tags: ['@api'], tests: [pass('chromium', 95)] }
+              ]
+            }]
+          },
+          {
+            title: 'ui/dashboard.spec.ts',
+            file: 'ui/dashboard.spec.ts',
+            suites: [{
+              title: 'Dashboard & Reports',
+              file: 'ui/dashboard.spec.ts',
+              specs: [
+                {
+                  title: 'Dashboard analytics widgets load within SLA',
+                  file: 'ui/dashboard.spec.ts',
+                  line: 12,
+                  tags: ['@regression'],
                   tests: [
-                    { projectName: 'chromium', expectedStatus: 'passed', status: 'expected', results: [{ retry: 0, status: 'passed', duration: 920 }] },
-                    { projectName: 'firefox', expectedStatus: 'passed', status: 'expected', results: [{ retry: 0, status: 'passed', duration: 1150 }] }
+                    pass('chromium', 1650),
+                    {
+                      projectName: 'firefox',
+                      expectedStatus: 'passed',
+                      status: 'flaky',
+                      results: [
+                        {
+                          retry: 0,
+                          status: 'failed',
+                          duration: 5820,
+                          steps: [{ title: 'Expect "toBeVisible"', duration: 5400, error: { message: 'Timeout' } }],
+                          error: { message: 'TimeoutError: expect(revenueChart).toBeVisible() timed out on first attempt' }
+                        },
+                        { retry: 1, status: 'passed', duration: 1410 }
+                      ]
+                    },
+                    pass('webkit', 1720)
                   ]
-                }
+                },
+                {
+                  title: 'Export monthly invoice PDF',
+                  file: 'ui/dashboard.spec.ts',
+                  line: 40,
+                  tags: ['@regression'],
+                  tests: [
+                    pass('chromium', 1890),
+                    {
+                      projectName: 'firefox',
+                      expectedStatus: 'passed',
+                      status: 'unexpected',
+                      results: [
+                        {
+                          retry: 0,
+                          status: 'failed',
+                          duration: 10120,
+                          steps: [{ title: 'Before Hooks', duration: 10100, error: { message: 'Hook timeout' } }],
+                          error: { message: 'Test timeout of 10000ms exceeded while running "beforeEach" hook.' }
+                        },
+                        {
+                          retry: 1,
+                          status: 'failed',
+                          duration: 10080,
+                          steps: [{ title: 'Before Hooks', duration: 10060, error: { message: 'Hook timeout' } }],
+                          error: { message: 'Test timeout of 10000ms exceeded while running "beforeEach" hook.' }
+                        }
+                      ]
+                    },
+                    pass('webkit', 1940)
+                  ]
+                },
+                { title: 'Legacy CSV export modal (deprecated)', file: 'ui/dashboard.spec.ts', line: 74, tags: ['@deprecated'], tests: browsers.map(skip) }
               ]
             }]
           }
