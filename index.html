@@ -783,6 +783,7 @@
     .rc-card summary strong { display: block; }
     .rc-more { display: block; color: #14b8a6; text-decoration: underline; margin-top: 2px; }
     .rc-card[open] .rc-more { display: none; }
+    .rc-card[open] .rc-preview { display: none; }
     .rc-test { display: block; width: 100%; text-align: left; margin-top: 4px; padding: 4px 0; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
     .bug-view { min-height: 32px; background: transparent; border: 1px solid #14b8a6; color: #14b8a6; }
     .bug-view:hover { background: rgba(20,184,166,0.15); }
@@ -867,6 +868,41 @@
     .ep-tbl th, .ep-tbl td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
     .ep-tbl tr:last-child td { border-bottom: none; }
     .ep-tbl th { background: var(--surface2); font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    #tab-xb .ep-tbl th { white-space: nowrap; overflow-wrap: normal; vertical-align: middle; }
+    #tab-xb .xb-quick-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    #tab-xb .xb-quick-row .filters { gap: 6px; }
+    #tab-xb .xb-bar select { min-width: 132px; }
+    #tab-xb .ep-tbl td { vertical-align: middle; overflow-wrap: break-word; }
+    #tab-xb select, #tab-xb input[type=search] { background: var(--surface2); color: inherit; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 12px; }
+    #tab-xb th select { display: block; margin-top: 6px; text-transform: none; font-weight: 400; }
+    #tab-xb button.badge { cursor: pointer; font-family: inherit; }
+    #tab-xb .xb-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    #tab-xb .xb-bar input { flex: 1; min-width: 180px; }
+    .xb-pat-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .xb-pat { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .xb-pat[open] { border-color: var(--accent); }
+    .xb-pat summary { list-style: none; cursor: pointer; padding: 11px 13px; display: flex; flex-direction: column; gap: 5px; }
+    .xb-pat summary::-webkit-details-marker { display: none; }
+    .xb-pat-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .xb-pat-title { font-size: 13.5px; font-weight: 600; color: var(--text); flex: 1; min-width: 200px; overflow-wrap: anywhere; }
+    .xb-pat-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-size: 12px; color: var(--muted); }
+    .xb-pat-toggle { color: var(--accent); font-weight: 600; margin-left: auto; }
+    .xb-pat[open] .xb-pat-toggle { display: none; }
+    .xb-pat-body { padding: 10px 13px 13px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; }
+    .xb-pat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 3px; }
+    .xb-pat-hits { display: flex; flex-direction: column; gap: 2px; }
+    #xbDialog { margin: auto; padding: 0; width: min(760px, 94vw); max-width: 94vw; max-height: 88vh; overflow: hidden; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,0.45); }
+    #xbDialog[open] { display: flex; flex-direction: column; }
+    #xbDialog::backdrop { background: rgba(0,0,0,0.62); }
+    #xbDialog .modal-head { align-items: flex-start; }
+    #xbDialog .modal-head h2 { overflow-wrap: anywhere; }
+    #xbDialog .modal-head small { display: block; margin-top: 2px; }
+    #xbDialog .modal-body { flex: 1; min-height: 0; color: var(--text); scrollbar-color: var(--border) transparent; }
+    #xbDialog .loc-code { color: var(--accent); padding: 8px; }
+    #xbDialog .page-ev small { color: var(--red); }
+    #xbDialog .sel-hl code { background: none; border: 0; padding: 0; }
+    #xbDialog .xb-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-top: 1px solid var(--border); }
+    #tab-xb small { color: var(--muted); }
     .ep-tbl details summary { cursor: pointer; color: var(--accent); font-weight: 600; }
     .ep-test { display: block; width: 100%; text-align: left; margin-top: 4px; padding: 3px 0; background: none; border: 0; color: var(--text); text-decoration: underline; cursor: pointer; font: inherit; font-size: 12px; }
     .req-box { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); font-size: 12px; }
@@ -1035,7 +1071,10 @@
         <button type="button" class="tab" role="tab" aria-selected="false" data-tab="qa">Bug Reports</button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-tab="mgr">Manager Summary</button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-tab="arch">Suite Health</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="xb">Cross-Browser</button>
       </div>
+
+      <div id="tab-xb" role="tabpanel" style="display:none;"></div>
 
       <div id="tab-eng" role="tabpanel">
         <div class="toolbar">
@@ -1066,6 +1105,7 @@
       <div id="tab-qa" role="tabpanel" style="display:none"></div>
       <div id="tab-mgr" role="tabpanel" style="display:none"></div>
       <div id="tab-arch" role="tabpanel" style="display:none"></div>
+      <div id="issueDlgHost"></div>
     </div>
   </div>
 
@@ -1109,13 +1149,20 @@
         </div>
           <p>For locator suggestions, add this fixture inside <code>base.extend({ ... })</code>:</p>
           <div class="howto-code-row">
-            <code class="howto-code" id="howtoFixCode">testingsatyaDom: [async ({ page }, use, testInfo) =&gt; {
-  await use();
-  if (testInfo.status !== testInfo.expectedStatus) {
-    const html = await page.content().catch(() =&gt; null);
-    if (html) await testInfo.attach('testingsatya-dom', { body: html, contentType: 'text/html' });
-  }
-}, { auto: true }],</code>
+            <code class="howto-code" id="howtoFixCode">page: async ({ page }, use, testInfo) =&gt; {
+  await use(page);
+  if (testInfo.status === testInfo.expectedStatus) return;
+  const html = await page.evaluate(() =&gt; {
+    document.querySelectorAll('input, textarea').forEach((el) =&gt; {
+      const field = el as HTMLInputElement;
+      if (field.type !== 'password' &amp;&amp; field.type !== 'file') field.setAttribute('data-ts-value', field.value);
+    });
+    return document.documentElement.outerHTML;
+  }).catch(() =&gt; null);
+  if (!html) return;
+  const safe = html.replace(/(\s:?[\w-]*token[\w-]*=)"[^"]*"/gi, '$1"[redacted]"');
+  await testInfo.attach('testingsatya-dom', { body: safe, contentType: 'text/html' });
+},</code>
             <button type="button" class="btn btn-sec btn-sm" id="howtoCopyFixBtn">Copy</button>
           </div>
         </details>
@@ -2053,13 +2100,20 @@
     }
 
     const DOM_FIXTURE = [
-      "testingsatyaDom: [async ({ page }, use, testInfo) => {",
-      "  await use();",
-      "  if (testInfo.status !== testInfo.expectedStatus) {",
-      "    const html = await page.content().catch(() => null);",
-      "    if (html) await testInfo.attach('testingsatya-dom', { body: html, contentType: 'text/html' });",
-      "  }",
-      "}, { auto: true }],"
+      "page: async ({ page }, use, testInfo) => {",
+      "  await use(page);",
+      "  if (testInfo.status === testInfo.expectedStatus) return;",
+      "  const html = await page.evaluate(() => {",
+      "    document.querySelectorAll('input, textarea').forEach((el) => {",
+      "      const field = el as HTMLInputElement;",
+      "      if (field.type !== 'password' && field.type !== 'file') field.setAttribute('data-ts-value', field.value);",
+      "    });",
+      "    return document.documentElement.outerHTML;",
+      "  }).catch(() => null);",
+      "  if (!html) return;",
+      "  const safe = html.replace(/(\\s:?[\\w-]*token[\\w-]*=)\"[^\"]*\"/gi, '$1\"[redacted]\"');",
+      "  await testInfo.attach('testingsatya-dom', { body: safe, contentType: 'text/html' });",
+      "},"
     ].join(NL);
 
     const API_FIXTURE = [
@@ -2093,6 +2147,11 @@
       "  }",
       "},"
     ].join(NL);
+
+    // Report values go into copied shell commands: drop characters that can break out of the quotes
+    function shellArg(v) {
+      return '"' + String(v).replace(/["$`%!\\\r\n\u201C\u201D\u201E]/g, '') + '"';
+    }
 
     function fixtureSteps(msg) {
       return '<div class="note fx-note"><span>' + escHtml(msg) + '</span><button type="button" class="btn btn-accent btn-sm how-fixture">How to do</button></div>';
@@ -2350,7 +2409,74 @@
       return best >= 0.8 && actual.indexOf(expected) === -1 ? { expected: expected, actual: actual } : null;
     }
 
+    // A message is missing after the test emptied a field: check the field before blaming the locator
+    function emptiedField(item, pageHtml) {
+      const msg = String(item.errorMsg || '').replace(/\x1b\[[0-9;]*m/g, '');
+      if (!/element\(s\) not found/i.test(msg) || !/(message|error|alert|toast)/i.test(msg)) return null;
+      const code = (item.attempts || []).map(a => a.snippet || '').join('\n');
+      const filled = /await\s+([^\n]*?\(\s*['"]([^'"]+)['"]\s*\))\s*\.(?:fill\(\s*(?:''|"")\s*\)|clear\(\))/.exec(code);
+      if (!filled) return null;
+      const expr = filled[1], name = filled[2];
+      const html = item.embeddedHtml || pageHtml;
+      let value = null;
+      if (html) {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const label = Array.from(doc.querySelectorAll('label')).find(l => l.textContent.replace(/\*/g, '').trim() === name);
+        for (let n = label && label.parentElement, d = 0; n && d < 3; n = n.parentElement, d++) {
+          const inputs = n.querySelectorAll('input, textarea');
+          if (inputs.length) {
+            if (inputs.length === 1) value = inputs[0].getAttribute('data-ts-value');
+            break;
+          }
+        }
+      }
+      return { name: name, expr: expr, value: value };
+    }
+
+    function timingHelpHtml(it, html) {
+      const c = emptiedField(it, html);
+      if (!c || it.isKnown || it.isFlaky) return { evidence: '', fix: '', sections: '' };
+      const sec = (h, body) => '<div class="sec"><h3>' + h + '</h3>' + body + '</div>';
+      const code = t => '<code class="loc-code" style="display:block;white-space:pre-wrap;">' + escHtml(maskSecrets(t)) + '</code><button type="button" class="btn btn-sec btn-sm copy-btn" data-copy-id="' + escHtml(regCopy(t)) + '">Copy</button>';
+      const ev = [c.value ? '"' + c.name + '" had a value at the time of failure' : c.value === '' ? '"' + c.name + '" was empty at the time of failure' : 'The value of "' + c.name + '" was not recorded'];
+      const passed = (state.tests || []).filter(t => t.isPassed && t.file === it.file && t.line === it.line && t.title === it.title && t.project !== it.project).map(t => t.project);
+      if (passed.length) ev.push('The same test passed on ' + Array.from(new Set(passed)).join(' and '));
+      ev.push('The expected message was not found on the page');
+      const evidence = '<div style="margin-top:12px;padding:10px 12px;border:1px solid #d9a441;border-left-width:4px;border-radius:6px;background:rgba(217,164,65,0.14);">' +
+        '<strong style="color:#d9a441;">Evidence</strong><ul style="margin:6px 0 0;padding-left:18px;">' + ev.map(e => '<li>' + escHtml(maskSecrets(e)) + '</li>').join('') + '</ul></div>';
+      let fix = '';
+      if (c.value !== '') {
+        const v = c.name.replace(/[^A-Za-z0-9 ]/g, '').trim().split(/\s+/).map((w, i) => i ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w.toLowerCase()).join('') || 'field';
+        fix += '<div style="margin-top:10px;">' + code('const ' + v + ' = ' + c.expr + ';\nawait expect(' + v + ").not.toHaveValue('');  // wait for the default\nawait " + v + ".fill('');\nawait expect(" + v + ").toHaveValue('');      // confirm it is cleared") + '</div>';
+        fix += '<div style="margin-top:10px;"><strong>Verify with</strong>' + code('npx playwright test ' + shellArg(it.file.split('/').pop() + ':' + it.line) + ' --project=' + shellArg(it.project) + ' --repeat-each=5') + '</div>';
+      }
+      return { evidence: evidence, fix: fix, sections: sec('Locator Suggestions', '<div class="note">Not needed. The locator targets a message that was never displayed.</div>') };
+    }
+
     function classifyItem(item, pageHtml) {
+      const cleared = emptiedField(item, pageHtml);
+      if (cleared) {
+        const base = classifyByContext(item, pageHtml);
+        if (base.verdictType !== 'known' && base.verdictType !== 'flaky') {
+          const field = '"' + cleared.name + '"';
+          if (cleared.value) {
+            return Object.assign({}, base, {
+              category: 'Timing / Synchronization', overviewCat: 'Automation Script Issue', conclusion: 'Test timing issue: do not change the locator',
+              verdictType: 'auto', badgeClass: 'b-auto', bannerClass: 'v-auto', shouldRaiseBug: false, confidence: 85,
+              why: 'The test emptied ' + field + ', but it held "' + maskSecrets(cleared.value) + '" when the test failed, so the expected message was not shown.',
+              action: 'Before emptying the field, wait for its default value: await expect(field).not.toHaveValue(\'\'). After fill, check await expect(field).toHaveValue(\'\').'
+            });
+          }
+          const known = cleared.value === '';
+          return Object.assign({}, base, {
+            category: 'Unknown / Needs Triage', overviewCat: 'Unknown / Insufficient Evidence',
+            conclusion: known ? 'Needs triage: possible product bug' : 'Needs triage: likely test timing issue',
+            verdictType: 'unknown', badgeClass: 'b-known', bannerClass: 'v-known', shouldRaiseBug: false, confidence: 55,
+            why: known ? field + ' was empty, but the expected message was not shown.' : 'The expected message never appeared. The test emptied ' + field + ', and the page may have filled it again. The report does not record its value, so this is not confirmed.',
+            action: known ? 'Repeat the steps by hand. Raise a bug if the message should appear.' : 'Wait for the default value before emptying the field, then check that it is empty.'
+          });
+        }
+      }
       const diff = textMismatch(item, pageHtml);
       if (diff) {
         item.callLog = Object.assign({}, item.callLog, diff);
@@ -2901,6 +3027,7 @@
                   } catch (e) {}
                 }
                 return {
+                  attNames: rAtts.map(a => maskSecrets(String((a && a.name) || ''))).filter(Boolean),
                   retry: Math.max(0, Math.floor(toFiniteNum(r.retry, 0))),
                   status: String(r.status || 'unknown'),
                   duration: Math.max(0, toFiniteNum(r.duration, 0)),
@@ -2929,7 +3056,7 @@
                 scenarioName: scenarioName,
                 file: maskSecrets(normPath(sp.file || 'test.spec.ts')),
                 line: Math.max(0, Math.floor(toFiniteNum(sp.line, 1))),
-                project: String(t.projectName || 'chromium'),
+                project: String(t.projectName || 'Unknown browser'),
                 attempts: mappedAttempts,
                 attemptCount: Math.max(1, Math.floor(toFiniteNum(mappedAttempts.length, 1))),
                 defaultAttempt: firstErrIdx,
@@ -3014,6 +3141,7 @@
       }
 
       state.tests = all;
+      state.declared = ((parsed.config && Array.isArray(parsed.config.projects)) ? parsed.config.projects : []).map(p => p && p.name).filter(n => typeof n === 'string' && n);
       state.issues = all.filter(x => x.isFailed || x.isFlaky || x.isKnown);
       createdBugs.clear();
       state.flaky = all.filter(x => x.isFlaky);
@@ -3087,6 +3215,329 @@
       setActiveTab('eng');
     }
 
+    const XB_LABEL = { failed: 'Failed', flaky: 'Flaky', passed: 'Passed', expected: 'Expected fail', skipped: 'Skipped', notrun: 'Not executed' };
+    const xbView = { browser: 'ALL', status: 'ALL', pattern: 'ALL', quick: 'ALL', q: '', open: null, att: 0 };
+    let xbData = null, xbSource = null;
+
+    function xbStatus(runs) {
+      if (!runs || !runs.length) return 'notrun';
+      const has = f => runs.some(f);
+      if (has(x => x.isFlaky) || (has(x => x.isFailed) && has(x => x.isPassed))) return 'flaky';
+      if (has(x => x.isFailed)) return 'failed';
+      if (has(x => x.isPassed && x.attempts.length)) return 'passed';
+      if (has(x => x.isKnown)) return 'expected';
+      return has(x => x.isSkipped) ? 'skipped' : 'notrun';
+    }
+
+    function xbBuild(tests) {
+      const rows = {}, names = new Set(), hidden = new Set();
+      const nonBrowserRe = /^(setup|api|hybrid|teardown)$/i;
+      tests.forEach(t => {
+        if (nonBrowserRe.test(t.project)) { hidden.add(t.project); return; }
+        names.add(t.project);
+        const key = [t.file, t.line, t.title].join('|');
+        const r = rows[key] || (rows[key] = { key: key, t: t, runs: {} });
+        (r.runs[t.project] || (r.runs[t.project] = [])).push(t);
+      });
+      (state.declared || []).forEach(n => {
+        if (nonBrowserRe.test(n)) { hidden.add(n); return; }
+        names.add(n);
+      });
+      const browsers = Array.from(names).sort();
+      const list = Object.values(rows);
+      list.forEach(r => {
+        r.st = {};
+        browsers.forEach(b => { r.st[b] = xbStatus(r.runs[b]); });
+        const ran = browsers.filter(b => ['passed', 'failed', 'flaky'].indexOf(r.st[b]) !== -1);
+        const bad = ran.filter(b => r.st[b] === 'failed');
+        const hasFlaky = ran.some(b => r.st[b] === 'flaky');
+        const badRuns = bad.length === 1 ? (r.runs[bad[0]] || []) : [];
+        const repeated = badRuns.length > 1 || badRuns.some(x => toFiniteNum(x.attemptCount, 1) > 1);
+        r.pattern = !ran.length ? 'No result'
+          : !bad.length && hasFlaky ? 'Flaky'
+          : !bad.length ? 'No failure'
+          : ran.length < 2 ? 'Failed, one browser ran'
+          : bad.length === ran.length ? 'Shared failure'
+          : bad.length === 1 ? (repeated ? 'Browser-specific, repeated' : 'Browser-only, unconfirmed')
+          : 'Fails on some browsers';
+      });
+      return { browsers: browsers, rows: list, hiddenProjects: Array.from(hidden).sort() };
+    }
+
+    // History helpers: a regression needs two runs
+    function snapshotRun() {
+      const d = xbBuild(state.tests || []), out = {};
+      d.rows.forEach(r => d.browsers.forEach(b => { out[r.key + '|' + b] = r.st[b]; }));
+      return out;
+    }
+    function compareRuns(before, after) {
+      const res = { newFailures: [], fixed: [], stillFailing: [], notComparable: [] };
+      if (!before || !after) return res;
+      Object.keys(after).forEach(k => {
+        const a = before[k], b = after[k];
+        if (a === 'passed' && b === 'failed') res.newFailures.push(k);
+        else if (a === 'failed' && b === 'passed') res.fixed.push(k);
+        else if (a === 'failed' && b === 'failed') res.stillFailing.push(k);
+        else if (a !== b) res.notComparable.push(k);
+      });
+      return res;
+    }
+
+    function xbPatterns(d) {
+      const groups = {};
+      const priority = { 'Locator': 4, 'Navigation target': 3, 'Authentication': 3, 'Error': 2, 'Failed step': 1 };
+      const add = (type, value, r, b, it, stepTitle) => {
+        if (!value) return;
+        const g = groups[type + '|' + value] || (groups[type + '|' + value] = {
+          type: type,
+          value: value,
+          priority: priority[type] || 1,
+          tests: new Set(),
+          browsers: new Set(),
+          stepCounts: {},
+          selector: it.selector || '',
+          cls: it.cls || null,
+          hits: []
+        });
+        g.tests.add(r.key);
+        g.browsers.add(b);
+        if (stepTitle) g.stepCounts[stepTitle] = (g.stepCounts[stepTitle] || 0) + 1;
+        if (!g.selector && it.selector) g.selector = it.selector;
+        g.hits.push({ label: r.t.title + ' (' + b + ')', id: it.id });
+      };
+      d.rows.forEach(r => d.browsers.forEach(b => {
+        const it = (r.runs[b] || []).find(x => x.isFailed || x.isFlaky);
+        if (!it) return;
+        const msg = it.errorMsg || '';
+        const nav = /navigating to "([^"]+)"/.exec(msg);
+        const step = (it.steps || []).find(s => s.failed);
+        const cleanStep = step && !/^(expect|click|fill|(before|after) hooks)\b/i.test(step.title) ? step.title : '';
+        add('Locator', it.selector, r, b, it, cleanStep);
+        add('Navigation target', nav && nav[1], r, b, it, cleanStep);
+        const first = msg.split('\n')[0].trim();
+        // A default timeout or assertion headline says nothing about a shared cause
+        const generic = /^(\w*Error: )?((locator|page)\.\w+: )?(Test )?Timeout( of)? \d+ms|^(\w*Error: )?expect\(.*\)\S* (failed|timed out)/i.test(first);
+        add('Error', generic ? '' : first, r, b, it, cleanStep);
+        add('Failed step', cleanStep, r, b, it, cleanStep);
+        add('Authentication', it.cls && /auth/i.test(it.cls.category) ? it.cls.category : '', r, b, it, cleanStep);
+      }));
+
+      // Deduplicate groups that cover the exact same set of failing runs
+      const raw = Object.values(groups)
+        .filter(g => g.hits.length > 1)
+        .sort((a, b) => b.priority - a.priority || b.hits.length - a.hits.length);
+      const byHits = new Map();
+      raw.forEach(g => {
+        const sig = g.hits.map(h => h.id).sort((a, b) => a - b).join(',');
+        if (byHits.has(sig)) {
+          const kept = byHits.get(sig);
+          Object.keys(g.stepCounts).forEach(st => {
+            kept.stepCounts[st] = (kept.stepCounts[st] || 0) + g.stepCounts[st];
+          });
+          if (!kept.selector && g.selector) kept.selector = g.selector;
+          return;
+        }
+        byHits.set(sig, g);
+      });
+
+      return Array.from(byHits.values()).map(g => {
+        const topStep = Object.keys(g.stepCounts).sort((a, b) => g.stepCounts[b] - g.stepCounts[a])[0] || '';
+        const title = topStep
+          || (g.type === 'Navigation target' ? 'Page failed to open: ' + g.value
+            : g.type === 'Authentication' ? 'Sign-in / access failed across tests'
+            : g.type === 'Locator' ? 'Same element could not be found'
+            : g.value);
+        return {
+          type: g.type,
+          title: title,
+          value: g.value,
+          selector: g.selector,
+          cls: g.cls,
+          testCount: g.tests.size,
+          browsers: Array.from(g.browsers).sort(),
+          hits: g.hits
+        };
+      }).sort((a, b) => b.testCount - a.testCount || b.hits.length - a.hits.length);
+    }
+
+    function xbMatchQuick(r, cols, quick) {
+      if (quick === 'issues') return cols.some(b => r.st[b] === 'failed' || r.st[b] === 'flaky');
+      if (quick === 'shared') return r.pattern === 'Shared failure';
+      if (quick === 'browserOnly') return /^Browser-/.test(r.pattern);
+      if (quick === 'flaky') return cols.some(b => r.st[b] === 'flaky');
+      if (quick === 'passed') return cols.some(b => r.st[b] === 'passed') && !cols.some(b => r.st[b] === 'failed' || r.st[b] === 'flaky');
+      return true;
+    }
+
+    function xbVisible() {
+      const q = xbView.q.toLowerCase();
+      const cols = xbData.browsers.filter(b => xbView.browser === 'ALL' || xbView.browser === b);
+      const rows = xbData.rows.filter(r =>
+        (xbView.browser === 'ALL' || r.st[xbView.browser] !== 'notrun') &&
+        xbMatchQuick(r, cols, xbView.quick) &&
+        (xbView.pattern === 'ALL' || r.pattern === xbView.pattern) &&
+        (xbView.status === 'ALL' || cols.some(b => r.st[b] === xbView.status)) &&
+        (!q || (r.t.title + ' ' + r.t.file).toLowerCase().indexOf(q) !== -1));
+      return { cols: cols, rows: rows };
+    }
+
+    function xbOptions(all, map, current) {
+      return '<option value="ALL">' + escHtml(all) + '</option>' + Object.keys(map).map(k => '<option value="' + escHtml(k) + '"' + (k === current ? ' selected' : '') + '>' + escHtml(map[k]) + '</option>').join('');
+    }
+
+    function xbHasFilters() {
+      return xbView.browser !== 'ALL' || xbView.status !== 'ALL' || xbView.pattern !== 'ALL' || xbView.quick !== 'ALL' || !!xbView.q;
+    }
+
+    function xbRenderQuickBar() {
+      const el = document.getElementById('xbQuickBar');
+      if (!el || !xbData) return;
+      const cols = xbData.browsers.filter(b => xbView.browser === 'ALL' || xbView.browser === b);
+      const base = xbData.rows.filter(r => xbView.browser === 'ALL' || r.st[xbView.browser] !== 'notrun');
+      const defs = [
+        ['ALL', 'All', base.length],
+        ['issues', 'Issues only', base.filter(r => xbMatchQuick(r, cols, 'issues')).length],
+        ['shared', 'Shared failures', base.filter(r => xbMatchQuick(r, cols, 'shared')).length],
+        ['browserOnly', 'Browser-only', base.filter(r => xbMatchQuick(r, cols, 'browserOnly')).length],
+        ['flaky', 'Flaky', base.filter(r => xbMatchQuick(r, cols, 'flaky')).length],
+        ['passed', 'Passed', base.filter(r => xbMatchQuick(r, cols, 'passed')).length]
+      ].filter((d, i) => i === 0 || d[2] > 0);
+      if (!defs.some(d => d[0] === xbView.quick)) xbView.quick = 'ALL';
+      el.innerHTML = defs.map(d =>
+        '<button type="button" class="f-btn' + (xbView.quick === d[0] ? ' active' : '') + '" data-xb-quick="' + escHtml(d[0]) + '">' + escHtml(d[1]) + ' (' + escHtml(String(d[2])) + ')</button>'
+      ).join('');
+    }
+
+    function xbTable(rebuildHead) {
+      xbRenderQuickBar();
+      const v = xbVisible();
+      const wrap = document.getElementById('xbTable');
+      const countEl = document.getElementById('xbCount');
+      const resetBtn = document.querySelector('#tab-xb [data-xb-reset]');
+      const body = v.rows.map(r => '<tr><td>' + escHtml(maskSecrets(r.t.title)) + '<br><small>' + escHtml(r.t.file) + '</small></td>' +
+        v.cols.map(b => {
+          const s = r.st[b], text = XB_LABEL[s];
+          if (s !== 'failed' && s !== 'flaky') return '<td><span class="badge ' + (s === 'passed' ? 'b-pass' : 'b-known') + '">' + text + '</span></td>';
+          const it = r.runs[b].find(x => x.isFailed || x.isFlaky);
+          return '<td><button type="button" class="badge ' + (s === 'failed' ? 'b-bug' : 'b-flaky') + '" data-open="' + escHtml(it.id) + '">' + text + ' &rsaquo;</button></td>';
+        }).join('') + '<td>' + escHtml(r.pattern) + '</td></tr>').join('');
+      const bodyHtml = body || '<tr><td colspan="' + (v.cols.length + 2) + '">No tests match the current filters.</td></tr>';
+      const existingBody = document.getElementById('xbTbody');
+      if (!rebuildHead && existingBody) {
+        existingBody.innerHTML = bodyHtml;
+      } else {
+        const head = '<tr><th>Test</th>' +
+          v.cols.map(b => '<th>' + escHtml(b) + '</th>').join('') +
+          '<th>Pattern</th></tr>';
+        wrap.innerHTML = '<table class="ep-tbl"><thead>' + head + '</thead><tbody id="xbTbody">' + bodyHtml + '</tbody></table>';
+      }
+      if (countEl) countEl.textContent = 'Showing ' + v.rows.length + ' of ' + xbData.rows.length + ' tests';
+      if (resetBtn) resetBtn.disabled = !xbHasFilters();
+    }
+
+    function openIssueDialog(it) {
+      if (!it) return;
+      xbView.open = it.id;
+      xbView.att = it.defaultAttempt || 0;
+      xbPanel();
+    }
+
+    function xbPanel() {
+      const box = document.getElementById('issueDlgHost') || document.getElementById('xbPanel');
+      if (!box) return;
+      const it = (state.tests || []).find(x => x.id === xbView.open);
+      if (!it) { box.innerHTML = ''; return; }
+      const cmd = 'npx playwright test ' + shellArg(it.file + ':' + it.line) + (it.project === 'Unknown browser' ? '' : ' --project=' + shellArg(it.project)) + ' --repeat-each=5';
+      box.innerHTML = '<dialog id="xbDialog" aria-labelledby="xbTitle">' +
+        '<div class="modal-head"><h2 id="xbTitle">Failure investigation: ' + escHtml(it.project) + '</h2><button type="button" class="modal-close" data-close aria-label="Close">&times;</button></div>' +
+        '<div class="modal-body"><div id="xbBody"></div></div>' +
+        '<div class="xb-foot"><button type="button" class="btn btn-sec btn-sm copy-btn" data-copy-id="' + escHtml(regCopy(cmd)) + '">Copy rerun command</button>' +
+        '<button type="button" class="btn btn-accent btn-sm" data-triage="' + escHtml(it.id) + '">Open in Failure Triage</button></div></dialog>';
+      renderInspector(it, document.getElementById('xbBody'));
+      const dlg = document.getElementById('xbDialog');
+      dlg.addEventListener('close', () => { xbView.open = null; });
+      dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+      dlg.showModal();
+    }
+
+    function xbCsv() {
+      const v = xbVisible();
+      const cell = x => {
+        let s = maskSecrets(String(x));
+        if (/^\s*[=+\-@]|^[\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      };
+      return [['Test', 'File'].concat(v.cols, 'Pattern')].concat(v.rows.map(r => [r.t.title, r.t.file].concat(v.cols.map(b => XB_LABEL[r.st[b]]), r.pattern)))
+        .map(row => row.map(cell).join(',')).join('\r\n');
+    }
+
+    function renderCrossBrowser() {
+      const box = document.getElementById('tab-xb');
+      if (xbSource !== state.tests) { xbSource = state.tests; Object.assign(xbView, { browser: 'ALL', status: 'ALL', pattern: 'ALL', quick: 'ALL', q: '', open: null }); }
+      const d = xbData = xbBuild(state.tests || []);
+      if (!d.rows.length) {
+        const hiddenMsg = d.hiddenProjects.length ? ' (Hidden non-browser project(s): ' + d.hiddenProjects.join(', ') + '.)' : '';
+        box.innerHTML = '<div class="card">No browser tests in this report.' + escHtml(hiddenMsg) + '</div>';
+        return;
+      }
+      const count = (b, s) => d.rows.filter(r => r.st[b] === s).length;
+      const stats = d.browsers.map(b => {
+        const done = count(b, 'passed') + count(b, 'failed') + count(b, 'flaky');
+        const only = d.rows.filter(r => /^Browser-/.test(r.pattern) && r.st[b] === 'failed').length;
+        return '<tr><td>' + escHtml(b) + '</td>' + Object.keys(XB_LABEL).map(s => '<td>' + count(b, s) + '</td>').join('') + '<td>' + only + '</td><td>' + (done ? Math.round(count(b, 'passed') * 100 / done) + '%' : 'N/A') + '</td></tr>';
+      }).join('');
+      const failing = d.rows.filter(r => d.browsers.some(b => r.st[b] === 'failed' || r.st[b] === 'flaky'));
+      const shared = d.rows.filter(r => r.pattern === 'Shared failure').length;
+      const summary = [failing.length + ' test(s) with a failed or flaky browser result. Shared failures: ' + shared + '.']
+        .concat(failing.map(r => '- ' + r.t.title + ': ' + d.browsers.filter(b => r.st[b] === 'failed' || r.st[b] === 'flaky').join(', ') + ' (' + r.pattern + ')')).join('\n');
+      const pats = xbPatterns(d).map(g => {
+        const tLabel = g.testCount + ' test' + (g.testCount === 1 ? '' : 's');
+        const bLabel = g.browsers.length + ' browser' + (g.browsers.length === 1 ? '' : 's') + ' (' + g.browsers.join(', ') + ')';
+        const fLabel = g.hits.length + ' failure' + (g.hits.length === 1 ? '' : 's');
+        const badge = g.cls ? '<span class="badge ' + escHtml(g.cls.badgeClass) + '">' + escHtml(g.cls.category) + '</span>' : '';
+        const detailVal = g.selector
+          ? '<div><div class="xb-pat-label">Failing selector</div><code class="loc-code">' + escHtml(maskSecrets(g.selector)) + '</code></div>'
+          : (g.value && g.value !== g.title
+            ? '<div><div class="xb-pat-label">' + escHtml(g.type) + '</div><code class="loc-code">' + escHtml(maskSecrets(g.value)) + '</code></div>'
+            : '');
+        const actionHtml = g.cls && g.cls.action
+          ? '<div><div class="xb-pat-label">What to check</div><div>' + escHtml(maskSecrets(g.cls.action)) + '</div></div>'
+          : '';
+        return '<details class="xb-pat">' +
+          '<summary>' +
+            '<div class="xb-pat-top"><span class="xb-pat-title">' + escHtml(maskSecrets(g.title)) + '</span>' + badge + '</div>' +
+            '<div class="xb-pat-meta"><span>' + escHtml(tLabel) + '</span><span>&middot;</span><span>' + escHtml(bLabel) + '</span><span>&middot;</span><span>' + escHtml(fLabel) + '</span><span class="xb-pat-toggle">View affected tests &rsaquo;</span></div>' +
+          '</summary>' +
+          '<div class="xb-pat-body">' +
+            detailVal +
+            actionHtml +
+            '<div><div class="xb-pat-label">Affected tests (click to investigate)</div><div class="xb-pat-hits">' + g.hits.map(h => '<button type="button" class="ep-test" data-open="' + escHtml(h.id) + '">' + escHtml(maskSecrets(h.label)) + '</button>').join('') + '</div></div>' +
+          '</div>' +
+        '</details>';
+      }).join('');
+      const browsers = {};
+      d.browsers.forEach(b => { browsers[b] = b; });
+      const patterns = {};
+      d.rows.forEach(r => { patterns[r.pattern] = r.pattern; });
+      const hiddenNote = d.hiddenProjects.length ? ' &middot; Hidden non-browser project(s): ' + escHtml(d.hiddenProjects.join(', ')) : '';
+      box.innerHTML = '<div class="ep-wrap"><h3>Browser Results</h3><table class="ep-tbl"><thead><tr><th>Browser</th>' + Object.values(XB_LABEL).map(x => '<th>' + x + '</th>').join('') + '<th title="Tests that failed on only this browser (includes unconfirmed)">Browser-only</th><th title="Excludes flaky retries and known/expected failures">Clean pass rate</th></tr></thead><tbody>' + stats + '</tbody></table></div>' +
+        '<div class="xb-bar"><small>Shared failures: ' + shared + ' &middot; Clean pass rate = passed / (passed + failed + flaky) (excl. flaky &amp; known)' + hiddenNote + '</small><button type="button" class="btn btn-sec btn-sm copy-btn" style="margin-left:auto;" data-copy-id="' + escHtml(regCopy(summary)) + '">Copy Summary</button></div>' +
+        '<div class="ep-wrap"><h3>Execution Matrix</h3>' +
+        '<div class="xb-quick-row"><div class="filters" id="xbQuickBar" aria-label="Quick filters"></div><small id="xbCount"></small></div>' +
+        '<div class="xb-bar">' +
+        '<select data-browser aria-label="Browser">' + xbOptions('All browsers', browsers, xbView.browser) + '</select>' +
+        '<select data-status aria-label="Status">' + xbOptions('All statuses', XB_LABEL, xbView.status) + '</select>' +
+        '<select data-pattern aria-label="Pattern">' + xbOptions('All patterns', patterns, xbView.pattern) + '</select>' +
+        '<input type="search" data-search placeholder="Search test or file..." value="' + escHtml(xbView.q) + '">' +
+        '<button type="button" class="btn btn-sec btn-sm" data-xb-reset disabled>Reset</button>' +
+        '<button type="button" class="btn btn-accent btn-sm" data-csv title="Exports the currently filtered rows and columns">Export CSV</button></div>' +
+        '<div id="xbTable" style="overflow-x:auto;"></div></div>' +
+        '<div id="xbPanel" style="margin-bottom:12px;"></div>' +
+        '<div class="ep-wrap"><h3>Failure Patterns</h3><small>Tests sharing the same failing step, locator, or error across browsers &mdash; grouped so you can investigate once.</small>' + (pats ? '<div class="xb-pat-list">' + pats + '</div>' : '<p style="margin-top:8px;color:var(--muted);">No repeated pattern found.</p>') + '</div>';
+      xbTable(true);
+      xbPanel();
+    }
+
     function setActiveTab(tabKey) {
       state.activeTab = tabKey;
       document.querySelectorAll('.tab').forEach(t => {
@@ -3094,7 +3545,8 @@
         t.classList.toggle('active', isAct);
         t.setAttribute('aria-selected', isAct ? 'true' : 'false');
       });
-      ['eng', 'qa', 'mgr', 'arch'].forEach(k => {
+      if (tabKey === 'xb') renderCrossBrowser();
+      ['eng', 'qa', 'mgr', 'arch', 'xb'].forEach(k => {
         document.getElementById('tab-' + k).style.display = k === tabKey ? 'block' : 'none';
       });
     }
@@ -3213,6 +3665,7 @@
       renderQa();
       renderMgr();
       renderArch();
+      renderCrossBrowser();
     }
 
     function renderRunMeta() {
@@ -3591,8 +4044,8 @@
           hideNotice();
           state.specs = state.specs || {};
           state.specs[name] = String(ev.target.result);
-          const t = state.tests.find(x => x.id === state.selectedId);
-          if (t && !testFromSpec(t.attempts[state.selectedAttempt] || t.attempts[0], t)) {
+          const t = state.tests.find(x => x.id === (xbView.open || state.selectedId));
+          if (t && !testFromSpec(t.attempts[xbView.open ? xbView.att : state.selectedAttempt] || t.attempts[0], t)) {
             showNotice('This test was not found at line ' + t.line + ' of ' + name + '. Use the file version that produced the report.', 'err');
           }
           render();
@@ -3685,9 +4138,10 @@
       };
     }
 
-    function renderInspector(it) {
-      const inspEl = document.getElementById('inspector');
-      const att = it.attempts[state.selectedAttempt] || it.attempts[0] || {
+    function renderInspector(it, target) {
+      const inspEl = target || document.getElementById('inspector');
+      const attIdx = target ? xbView.att : state.selectedAttempt;
+      const att = it.attempts[attIdx] || it.attempts[0] || {
         errorMsg: it.errorMsg,
         callLog: it.callLog,
         steps: it.steps,
@@ -3708,11 +4162,12 @@
           })
         : it;
       const net = it.cls.overviewCat === 'Network / Environment Issue' ? explainNetwork(it) : null;
-      const slow = it.cls.category === 'Timing / Synchronization' ? explainTimeout(it) : null;
+      const slow = it.cls.category === 'Timing / Synchronization' && !emptiedField(it, activeHtml) ? explainTimeout(it) : null;
       const cls = slow ? Object.assign({}, it.cls, { conclusion: slow.conclusion, why: slow.why, action: slow.fix }) : net && net.why ? Object.assign({}, it.cls, { why: net.why, action: net.fix }) : it.cls;
       if (/\.feature/i.test(it.file || '') && cls.verdictType === 'bug') cls.action = cls.action.replace('update the step.', 'update the feature file.').replace('in the test.', 'in the feature file.');
       const netHtml = slow ? '<div class="sec"><h3>Where The Time Went</h3><ul class="ev-list">' + slow.rows.map(x => '<li>' + escHtml(maskSecrets(x)) + '</li>').join('') + '</ul></div>' : net ? '<div class="sec"><h3>What Happened On Each Attempt</h3><ul class="ev-list">' + net.rows.map(x => '<li>' + escHtml(maskSecrets(x)) + '</li>').join('') + '</ul></div>' : '';
 
+      const help = timingHelpHtml(it, activeHtml);
       const showLocSection = (cls.verdictType === 'auto' && cls.category.indexOf('Locator') !== -1);
       const locs = activeHtml ? suggestLocators(activeHtml, errForLoc) : [];
       const pageMsgs = extractPageErrors(activeHtml);
@@ -3727,7 +4182,7 @@
       const attTabsHtml = it.attemptCount > 1
         ? '<div class="att-tabs">' + it.attempts.map((a, idx) => {
             const rNum = toFiniteNum(a.retry, 0);
-            return '<button type="button" class="att-btn' + (idx === state.selectedAttempt ? ' active' : '') + '" data-att="' + escHtml(toFiniteNum(idx, 0)) + '">' + (rNum > 0 ? 'Retry #' + escHtml(rNum) : 'Attempt #1') + ' (' + escHtml(a.status) + ')</button>';
+            return '<button type="button" class="att-btn' + (idx === attIdx ? ' active' : '') + '" data-att="' + escHtml(toFiniteNum(idx, 0)) + '">' + (rNum > 0 ? 'Retry #' + escHtml(rNum) : 'Attempt #1') + ' (' + escHtml(a.status) + ')</button>';
           }).join('') + '</div>'
         : '';
 
@@ -3785,9 +4240,7 @@
       const strictCount = /strict mode violation/i.test(it.errorMsg || '') ? ((att.callLog && att.callLog.strictCount) || (it.callLog && it.callLog.strictCount) || 0) : 0;
       const cleanErr = maskSecrets(errForLoc || '').trim();
       const errSecHtml = cleanErr
-        ? (cls.verdictType === 'unknown'
-            ? '<div class="sec"><h3>Execution Error</h3><pre>' + escHtml(cleanErr) + '</pre></div>'
-            : '<div class="sec"><details><summary style="cursor:pointer;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Execution Error</summary><pre style="margin-top:8px;">' + escHtml(cleanErr) + '</pre></details></div>')
+        ? '<div class="sec"><details><summary style="cursor:pointer;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Execution Error</summary><pre style="margin-top:8px;">' + escHtml(cleanErr) + '</pre></details></div>'
         : '';
 
       const showApiBox = isApiIssue(it);
@@ -3812,15 +4265,16 @@
         '<div class="sec">' +
           '<div class="detail-grid">' +
             '<div class="detail-box"><small>What Failed</small><p><strong>Feature:</strong> ' + escHtml(it.featureName || 'General') + '<br><strong>Scenario:</strong> ' + escHtml(it.scenarioName || it.title) + '<br>' + escHtml(it.file) + ':' + escHtml(toFiniteNum(it.line, 1)) + (activeSelector ? (showLocSection ? '<span class="sel-hl"><b>Failing selector</b><code>' + escHtml(maskSecrets(activeSelector)) + '</code></span>' : '<br>Selector: <code>' + escHtml(maskSecrets(activeSelector)) + '</code>') : '') + (strictCount ? '<br>Strict Mode Matches: <strong>' + escHtml(strictCount) + ' elements</strong>' : '') + '</p>' + reqBoxHtml + '</div>' +
-            '<div class="detail-box"><small>Why It Failed</small><p>' + escHtml(maskSecrets(cls.why)) + '</p>' + pageEvHtml + '</div>' +
-            '<div class="detail-box" style="grid-column:1 / -1;"><small>Recommended Fix</small><p>' + escHtml(maskSecrets(cls.action)) + '</p></div>' +
+            '<div class="detail-box"><small>Why It Failed</small><p>' + escHtml(maskSecrets(cls.why)) + '</p>' + pageEvHtml + help.evidence + '</div>' +
+            '<div class="detail-box" style="grid-column:1 / -1;"><small>Recommended Fix</small><p>' + escHtml(maskSecrets(cls.action)) + '</p>' + help.fix + '</div>' +
           '</div>' +
         '</div>' +
         netHtml +
         diffHtml +
+        help.sections +
         (showLocSection ? '<div class="sec"><h3>Locator Suggestions</h3>' + locHtml + '</div>' : '') +
         errSecHtml +
-        '<div class="sec"><h3>Execution Steps</h3>' + stepsHtml + '</div>' +
+        '<div class="sec"><details><summary style="cursor:pointer;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);">Execution Steps</summary><div style="margin-top:8px;">' + stepsHtml + '</div></details></div>' +
         bugSecHtml;
       inspEl.querySelectorAll('.bug-view').forEach(b => b.addEventListener('click', () => {
         document.querySelector('.tab[data-tab="qa"]').click();
@@ -3828,7 +4282,7 @@
         const card = Array.from(document.querySelectorAll('#tab-qa .card')).find(c => causeOf(state.issues[Number(c.getAttribute('data-i'))]).some(x => bugGroupKey(x) === key));
         if (card) card.scrollIntoView({ block: 'start' });
       }));
-      inspEl.querySelectorAll('.bug-toggle').forEach(b => b.addEventListener('click', () => { toggleBug(it); renderInspector(it); renderQa(); renderMgr(); renderArch(); }));
+      inspEl.querySelectorAll('.bug-toggle').forEach(b => b.addEventListener('click', () => { toggleBug(it); renderInspector(it, target); renderQa(); renderMgr(); renderArch(); }));
     }
 
     // Failures with the same selector, expected and actual value are one bug
@@ -4221,20 +4675,38 @@
       ).join('') || '<div class="note">No failures recorded.</div>';
 
       const groups = {};
-      uniqueIssues(state.issues).filter(x => !x.isKnown && !x.isFlaky).forEach(it => {
+      const activeUnique = uniqueIssues(state.issues).filter(x => !x.isKnown && !x.isFlaky);
+      activeUnique.forEach(it => {
         const c = rootCause(it);
         const key = [it.cls.category, c.kind, c.text].join('|');
         (groups[key] = groups[key] || { cause: c, cls: it.cls, items: [] }).items.push(it);
       });
-      const grpHtml = Object.values(groups).filter(g => g.items.length > 1).sort((a, b) => b.items.length - a.items.length).map((g, n) =>
+      const allGroups = Object.values(groups);
+      const recurringGroups = allGroups.filter(g => g.items.length > 1).sort((a, b) => b.items.length - a.items.length);
+      const singleItems = allGroups.filter(g => g.items.length === 1).map(g => g.items[0]);
+      const recurringCount = recurringGroups.reduce((n, g) => n + g.items.length, 0);
+      const countNote = activeUnique.length
+        ? '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Showing all <strong>' + escHtml(activeUnique.length) + '</strong> unique failure' + (activeUnique.length === 1 ? '' : 's') +
+          ' (' + escHtml(recurringCount) + ' recurring, ' + escHtml(singleItems.length) + ' single-test)' +
+          (state.flaky.length ? ' &middot; ' + escHtml(state.flaky.length) + ' flaky listed separately' : '') + '</div>'
+        : '';
+      const recurringHtml = recurringGroups.map((g, n) =>
         '<details class="note rc-card"><summary><strong>' + (n + 1) + ') ' + escHtml(g.cls.category) + ' &ndash; ' + escHtml(g.items.length) + ' tests</strong>' +
-        '<span style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">' + escHtml(maskSecrets(g.cause.text).slice(0, 120)) + '</span>' +
+        '<span class="rc-preview" style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">' + escHtml(maskSecrets(g.cause.text).slice(0, 120)) + '</span>' +
         '<span class="rc-more">Click to view all ' + escHtml(g.items.length) + ' tests</span></summary>' +
         '<div class="rc-cause"><small>' + escHtml(g.cause.kind) + '</small>' + escHtml(maskSecrets(g.cause.text)) + '</div>' +
         '<div><small>Fix</small> ' + escHtml(g.cls.action || '') + '</div>' +
         g.items.map(x => '<button type="button" class="rc-test" data-id="' + escHtml(x.id) + '">' + escHtml(x.title) + '</button>').join('') +
         '</details>'
-      ).join('') || '<div class="note">No recurring issues. Each failure has its own cause.</div>';
+      ).join('');
+      const singleHtml = singleItems.length
+        ? '<details class="note rc-card"><summary><strong>Other unique failures &ndash; ' + escHtml(singleItems.length) + ' test' + (singleItems.length === 1 ? '' : 's') + '</strong>' +
+          '<span class="rc-preview" style="display:block;font-size:12px;color:var(--muted);margin-top:2px;">Failures with their own unique cause</span>' +
+          '<span class="rc-more">Click to view ' + escHtml(singleItems.length) + ' test' + (singleItems.length === 1 ? '' : 's') + '</span></summary>' +
+          singleItems.map(x => '<div style="margin-top:6px;"><span class="badge ' + escHtml(x.cls.badgeClass) + '" style="margin-right:6px;">' + escHtml(x.cls.category) + '</span><button type="button" class="rc-test" style="display:inline;width:auto;" data-id="' + escHtml(x.id) + '">' + escHtml(x.title) + '</button></div>').join('') +
+          '</details>'
+        : '';
+      const grpHtml = countNote + (recurringHtml || singleHtml ? (recurringHtml + singleHtml) : '<div class="note">No recurring issues. Each failure has its own cause.</div>');
 
       const flakyHtml = state.flaky.length
         ? state.flaky.map(f => '<div class="note" style="margin-bottom:8px;"><strong>' + escHtml(f.title) + '</strong> (' + escHtml(f.project) + ') &mdash; ' + escHtml(toFiniteNum(f.attemptCount, 1)) + ' attempts, retry cost ' + escHtml(fmtMs(f.retryWaste)) + '<br>' + escHtml(f.signature) + '</div>').join('')
@@ -4246,14 +4718,7 @@
       el.querySelectorAll('.rc-test').forEach(b => b.addEventListener('click', () => {
         const found = state.issues.find(x => String(x.id) === b.getAttribute('data-id'));
         if (!found) return;
-        document.getElementById('searchInput').value = '';
-        document.getElementById('searchBtn').click();
-        document.querySelector('.f-btn[data-filter="ALL"]').click();
-        document.querySelector('.tab').click();
-        state.selectedId = found.id;
-        state.selectedAttempt = found.defaultAttempt || 0;
-        renderEng();
-        document.getElementById('inspector').scrollIntoView({ block: 'start' });
+        openIssueDialog(found);
       }));
       const copyRich = (btn, plain, html) => {
         const put = e => {
@@ -4294,8 +4759,12 @@
       const first = err.split('\n')[0].trim();
       const cat = it.cls.category;
       if (cat === 'Product defect' && (log.expected || log.received)) {
-        const bare = v => String(v).replace(/^(Expected|Received)[^:]*:\s*/i, '');
-        return { kind: 'Expected vs actual', text: bare(log.expected) + ' → ' + bare(log.received) };
+        const bare = v => String(v || '').replace(/^(Expected|Received)[^:]*:\s*/i, '').trim();
+        const exp = bare(log.expected);
+        const rec = bare(log.received);
+        if (exp && rec) return { kind: 'Expected vs actual', text: exp + ' → ' + rec };
+        if (exp) return { kind: 'Expected', text: exp };
+        if (rec) return { kind: 'Actual', text: rec };
       }
       if (cat.indexOf('Locator') !== -1 && (log.selector || it.selector)) return { kind: 'Failing selector', text: log.selector || it.selector };
       const url = /https?:\/\/[^\s"')]+/.exec(first);
@@ -4392,10 +4861,49 @@
       const loginHtml = '<html><body><main><form id=login-form><label for=email>Work Email</label><input id=email type=email placeholder=name@company.com><label for=pwd>Password</label><input id=pwd type=password><button id=signin-btn data-testid=login-submit type=submit class=btn-primary>Sign In</button></form></main></body></html>';
       const cartHtml = '<html><body><div class=cart_list data-test=cart-list><div class=cart_item data-test=inventory-item><div class=inventory_item_name data-test=inventory-item-name>Sauce Labs Backpack</div><button data-test=remove-sauce-labs-backpack>Remove</button></div><div class=cart_item data-test=inventory-item><div class=inventory_item_name data-test=inventory-item-name>Sauce Labs Bike Light</div><button data-test=remove-sauce-labs-bike-light>Remove</button></div></div></body></html>';
       const doneHtml = '<html><body><div id=checkout_complete_container><h2 class=complete-header data-test=complete-header>Thank you for your order!</h2></div></body></html>';
+      const leaveHtml = '<html><body><div class="oxd-table-filter"><div class="oxd-input-group"><label>From Date</label><input class="oxd-input" placeholder="yyyy-dd-mm"></div><button type="submit">Search</button></div></body></html>';
+      const leaveSel = "locator('.oxd-table-filter').locator('.oxd-input-group').filter({ has: locator('label').filter({ hasText: /^From Date\\s*\\*?$/ }) }).locator('.oxd-input-group__message')";
+      const leaveSnippet = [
+        "  17 |   test('clearing the date range shows a Required validation', async ({ leaveList }) => {",
+        "  18 |     await leaveList.goto();",
+        "  19 |     await leaveList.filters.input('From Date').fill('');",
+        "  20 |     await leaveList.filters.button('Search').click();",
+        "> 21 |     await expect(leaveList.filters.error('From Date')).toHaveText('Required');",
+        "  22 |   });"
+      ].join(NL);
+      const leaveFail = {
+        retry: 0, status: 'failed', duration: 18830,
+        attachments: [{ name: 'testingsatya-dom', contentType: 'text/html', body: btoa(leaveHtml) }],
+        steps: [
+          { title: 'Fill ""', duration: 166 },
+          { title: 'Click', duration: 938 },
+          { title: 'Expect "toHaveText"', duration: 10019, error: { message: 'element(s) not found' } }
+        ],
+        error: {
+          message: ['Error: expect(locator).toHaveText(expected) failed', '', 'Locator: ' + leaveSel, 'Expected: "Required"', 'Timeout: 10000ms', 'Error: element(s) not found', '', 'Call log:', '  - waiting for ' + leaveSel].join(NL),
+          snippet: leaveSnippet
+        }
+      };
+      const leavePass = name => ({ projectName: name, expectedStatus: 'passed', status: 'expected', results: [{ retry: 0, status: 'passed', duration: 6200 }] });
       const sample = {
         config: { version: '1.58.0', workers: 4, filteredProjects: [{ use: { testIdAttribute: 'data-testid' } }] },
         stats: { duration: 41250 },
         suites: [
+          {
+            title: 'ui/leave.spec.ts',
+            file: 'ui/leave.spec.ts',
+            suites: [{
+              title: 'Leave',
+              file: 'ui/leave.spec.ts',
+              specs: [{
+                title: 'clearing the date range shows a Required validation',
+                file: 'ui/leave.spec.ts',
+                line: 17,
+                tags: ['@regression'],
+                tests: [leavePass('chromium'), leavePass('firefox'), { projectName: 'webkit', expectedStatus: 'passed', status: 'unexpected', results: [leaveFail] }]
+              }]
+            }]
+          },
           {
             title: 'features/Authentication.feature.spec.js',
             file: 'features/Authentication.feature.spec.js',
@@ -4892,6 +5400,75 @@
         }
       }
     });
+
+    document.getElementById('issueDlgHost').addEventListener('click', e => {
+      const btn = e.target.closest('.copy-btn');
+      if (btn) copyFromBank(Number(btn.getAttribute('data-copy-id')), btn);
+      const ab = e.target.closest('.att-btn');
+      if (ab) {
+        xbView.att = Number(ab.getAttribute('data-att'));
+        renderInspector(state.tests.find(x => x.id === xbView.open), document.getElementById('xbBody'));
+      }
+      const spec = e.target.closest('.spec-btn');
+      if (spec) pickSpecFile(spec.getAttribute('data-spec'));
+      // These open another view or window, which the modal popup would cover
+      const dlg = document.getElementById('xbDialog');
+      if (dlg && (e.target.closest('.how-fixture') || e.target.closest('.bug-view') || e.target.closest('[data-close]'))) dlg.close();
+      const go = e.target.closest('[data-triage]');
+      const it = go && state.tests.find(x => x.id === Number(go.getAttribute('data-triage')));
+      if (it && dlg) {
+        dlg.close();
+        Object.assign(state, { kpiCard: null, totalExpandedId: null, filter: 'ALL', projFilter: it.project, selectedId: it.id, selectedAttempt: it.defaultAttempt || 0 });
+        const search = document.getElementById('searchInput');
+        if (search) search.value = '';
+        state.search = '';
+        setActiveTab('eng');
+        renderKpis();
+        renderFilterBar();
+        renderEng();
+      }
+    });
+
+    document.getElementById('tab-xb').addEventListener('click', e => {
+      const btn = e.target.closest('.copy-btn');
+      if (btn) copyFromBank(Number(btn.getAttribute('data-copy-id')), btn);
+      const open = e.target.closest('[data-open]');
+      if (open) {
+        openIssueDialog(state.tests.find(x => x.id === Number(open.getAttribute('data-open'))));
+      }
+      const quickBtn = e.target.closest('[data-xb-quick]');
+      if (quickBtn) {
+        xbView.quick = quickBtn.getAttribute('data-xb-quick');
+        xbTable(false);
+      }
+      if (e.target.closest('[data-xb-reset]')) {
+        Object.assign(xbView, { browser: 'ALL', status: 'ALL', pattern: 'ALL', quick: 'ALL', q: '' });
+        const brSel = document.querySelector('#tab-xb [data-browser]');
+        const stSel = document.querySelector('#tab-xb [data-status]');
+        const patSel = document.querySelector('#tab-xb [data-pattern]');
+        const qInp = document.querySelector('#tab-xb [data-search]');
+        if (brSel) brSel.value = 'ALL';
+        if (stSel) stSel.value = 'ALL';
+        if (patSel) patSel.value = 'ALL';
+        if (qInp) qInp.value = '';
+        xbTable(true);
+      }
+      if (e.target.closest('[data-csv]')) {
+        downloadText('cross-browser.csv', '\uFEFF' + xbCsv(), 'text/csv;charset=utf-8');
+      }
+    });
+    ['input', 'change'].forEach(type => document.getElementById('tab-xb').addEventListener(type, e => {
+      const el = e.target;
+      let rebuildHead = false;
+      if (el.hasAttribute('data-search')) xbView.q = el.value;
+      else if (el.hasAttribute('data-browser')) {
+        xbView.browser = el.value;
+        rebuildHead = true;
+      }
+      else if (el.hasAttribute('data-pattern')) xbView.pattern = el.value;
+      else if (el.hasAttribute('data-status')) xbView.status = el.value;
+      xbTable(rebuildHead);
+    }));
 
     document.getElementById('inspector').addEventListener('click', e => {
       const ab = e.target.closest('.att-btn');
