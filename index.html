@@ -3293,24 +3293,9 @@
           index.get(key).count++;
         });
       });
-      return Array.from(byHits.values()).map(g => {
-        const topStep = Object.keys(g.stepCounts).sort((a, b) => g.stepCounts[b] - g.stepCounts[a])[0] || '';
-        const title = topStep
-          || (g.type === 'Navigation target' ? 'Page failed to open: ' + g.value
-            : g.type === 'Authentication' ? 'Sign-in / access failed across tests'
-            : g.type === 'Locator' ? 'Same element could not be found'
-            : g.value);
-        return {
-          type: g.type,
-          title: title,
-          value: g.value,
-          selector: g.selector,
-          cls: g.cls,
-          testCount: g.tests.size,
-          browsers: Array.from(g.browsers).sort(),
-          hits: g.hits
-        };
-      }).sort((a, b) => b.testCount - a.testCount || b.hits.length - a.hits.length);
+      const options = Array.from(index.values()).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+      if (untaggedCount) options.push({ key: UNTAGGED_TAG_KEY, label: 'Untagged', count: untaggedCount });
+      return options;
     }
 
     function xbMatchQuick(r, cols, quick) {
