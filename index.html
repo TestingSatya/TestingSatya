@@ -1111,6 +1111,7 @@
           <button type="button" class="tab" role="tab" aria-selected="false" data-tab="qa">Bug Reports</button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-tab="mgr">Manager Summary</button>
           <button type="button" class="tab" role="tab" aria-selected="false" data-tab="arch">Suite Health</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="xb">Cross-Browser</button>
         </div>
         <div class="global-filter-wrap" id="globalTagFilter" aria-label="Global test tag filter">
           <button type="button" class="tag-picker-toggle" id="tagPickerToggle" aria-expanded="false" aria-controls="tagPickerMenu">
@@ -1137,6 +1138,7 @@
           </div>
         </div>
       </div>
+      <div id="tab-xb" role="tabpanel" style="display:none;"></div>
       <div id="tab-eng" role="tabpanel">
         <div class="toolbar">
           <div class="filters" id="filterBar">
@@ -3298,6 +3300,102 @@
       return options;
     }
 
+    const XB_LABEL = { failed: 'Failed', flaky: 'Flaky', passed: 'Passed', expected: 'Expected fail', skipped: 'Skipped', notrun: 'Not executed' };
+    const xbView = { browser: 'ALL', status: 'ALL', pattern: 'ALL', quick: 'ALL', q: '', open: null, att: 0 };
+    let xbData = null, xbSource = null;
+
+    function xbStatus(runs) {
+      if (!runs || !runs.length) return 'notrun';
+      const has = f => runs.some(f);
+      if (has(x => x.isFlaky) || (has(x => x.isFailed) && has(x => x.isPassed))) return 'flaky';
+      if (has(x => x.isFailed)) return 'failed';
+      if (has(x => x.isPassed && x.attempts.length)) return 'passed';
+      if (has(x => x.isKnown)) return 'expected';
+      return has(x => x.isSkipped) ? 'skipped' : 'notrun';
+    }
+
+    function xbBuild(tests) {
+      const rows = {}, names = new Set(), hidden = new Set();
+      const nonBrowserRe = /^(setup|api|hybrid|teardown)$/i;
+      tests.forEach(t => {
+        if (nonBrowserRe.test(t.project)) { hidden.add(t.project); return; }
+        names.add(t.project);
+        const key = [t.file, t.line, t.title].join('|');
+        const r = rows[key] || (rows[key] = { key: key, t: t, runs: {} });
+        (r.runs[t.project] || (r.runs[t.project] = [])).push(t);
+      });
+      (state.declared || []).forEach(n => {
+        if (nonBrowserRe.test(n)) { hidden.add(n); return; }
+        names.add(n);
+      });
+      const browsers = Array.from(names).sort();
+      const list = Object.values(rows);
+      list.forEach(r => {
+        r.st = {};
+        browsers.forEach(b => { r.st[b] = xbStatus(r.runs[b]); });
+        const ran = browsers.filter(b => ['passed', 'failed', 'flaky'].indexOf(r.st[b]) !== -1);
+        const bad = ran.filter(b => r.st[b] === 'failed');
+        const hasFlaky = ran.some(b => r.st[b] === 'flaky');
+        r.pattern = !ran.length ? 'No result'
+          : !bad.length && hasFlaky ? 'Flaky'
+          : !bad.length ? 'No failure'
+          : ran.length < 2 ? 'Failed, one browser ran'
+          : bad.length === ran.length ? 'Shared failure'
+          : bad.length === 1 ? 'Browser-only, unconfirmed'
+          : 'Fails on some browsers';
+      });
+      return { browsers: browsers, rows: list, hiddenProjects: Array.from(hidden).sort() };
+    }
+
+    function xbPatterns(d) {
+      const groups = {};
+      const priority = { 'Locator': 4, 'Navigation target': 3, 'Authentication': 3, 'Error': 2, 'Failed step': 1 };
+      const add = (type, value, r, b, it, stepTitle) => {
+        if (!value) return;
+        const g = groups[type + '|' + value] || (groups[type + '|' + value] = {
+          type: type, value: value, priority: priority[type] || 1,
+          tests: new Set(), browsers: new Set(), stepCounts: {}, selector: it.selector || '', cls: it.cls || null, hits: []
+        });
+        g.tests.add(r.key);
+        g.browsers.add(b);
+        if (stepTitle) g.stepCounts[stepTitle] = (g.stepCounts[stepTitle] || 0) + 1;
+        if (!g.selector && it.selector) g.selector = it.selector;
+        g.hits.push({ label: r.t.title + ' (' + b + ')', id: it.id });
+      };
+      d.rows.forEach(r => d.browsers.forEach(b => {
+        const it = (r.runs[b] || []).find(x => x.isFailed || x.isFlaky);
+        if (!it) return;
+        const msg = it.errorMsg || '';
+        const nav = /navigating to "([^"]+)"/.exec(msg);
+        const step = (it.steps || []).find(s => s.failed);
+        const cleanStep = step && !/^(expect|click|fill|(before|after) hooks)\b/i.test(step.title) ? step.title : '';
+        add('Locator', it.selector, r, b, it, cleanStep);
+        add('Navigation target', nav && nav[1], r, b, it, cleanStep);
+        const first = msg.split('\n')[0].trim();
+        const generic = /^((locator|page)\.\w+: )?(Test )?Timeout( of)? \d+ms|^expect\(.*\)\S* (failed|timed out)/i.test(first);
+        add('Error', generic ? '' : first, r, b, it, cleanStep);
+        add('Failed step', cleanStep, r, b, it, cleanStep);
+        add('Authentication', it.cls && /auth/i.test(it.cls.category) ? it.cls.category : '', r, b, it, cleanStep);
+      }));
+      const raw = Object.values(groups).filter(g => g.hits.length > 1).sort((a, b) => b.priority - a.priority || b.hits.length - a.hits.length);
+      const byHits = new Map();
+      raw.forEach(g => {
+        const sig = g.hits.map(h => h.id).sort((a, b) => a - b).join(',');
+        if (byHits.has(sig)) {
+          const kept = byHits.get(sig);
+          Object.keys(g.stepCounts).forEach(st => { kept.stepCounts[st] = (kept.stepCounts[st] || 0) + g.stepCounts[st]; });
+          if (!kept.selector && g.selector) kept.selector = g.selector;
+          return;
+        }
+        byHits.set(sig, g);
+      });
+      return Array.from(byHits.values()).map(g => {
+        const topStep = Object.keys(g.stepCounts).sort((a, b) => g.stepCounts[b] - g.stepCounts[a])[0] || '';
+        const title = topStep || (g.type === 'Navigation target' ? 'Page failed to open: ' + g.value : g.type === 'Authentication' ? 'Sign-in / access failed across tests' : g.type === 'Locator' ? 'Same element could not be found' : g.value);
+        return { type: g.type, title: title, value: g.value, selector: g.selector, cls: g.cls, testCount: g.tests.size, browsers: Array.from(g.browsers).sort(), hits: g.hits };
+      }).sort((a, b) => b.testCount - a.testCount || b.hits.length - a.hits.length);
+    }
+
     function xbMatchQuick(r, cols, quick) {
       if (quick === 'issues') return cols.some(b => r.st[b] === 'failed' || r.st[b] === 'flaky');
       if (quick === 'shared') return r.pattern === 'Shared failure';
@@ -3484,9 +3582,6 @@
         '<div class="ep-wrap"><h3>Failure Patterns</h3><small>Tests sharing the same failing step, locator, or error across browsers &mdash; grouped so you can investigate once.</small>' + (pats ? '<div class="xb-pat-list">' + pats + '</div>' : '<p style="margin-top:8px;color:var(--muted);">No repeated pattern found.</p>') + '</div>';
       xbTable(true);
       xbPanel();
-      const options = Array.from(index.values()).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-      if (untaggedCount) options.push({ key: UNTAGGED_TAG_KEY, label: 'Untagged', count: untaggedCount });
-      return options;
     }
     function testMatchesSelectedTags(test) {
       const selected = state.selectedTags || new Set();
@@ -3578,6 +3673,7 @@
       renderQa();
       renderMgr();
       renderArch();
+      renderCrossBrowser();
       renderRunMeta();
     }
 
@@ -3588,7 +3684,8 @@
         t.classList.toggle('active', isAct);
         t.setAttribute('aria-selected', isAct ? 'true' : 'false');
       });
-      ['eng', 'qa', 'mgr', 'arch'].forEach(k => {
+      if (tabKey === 'xb') renderCrossBrowser();
+      ['eng', 'qa', 'mgr', 'arch', 'xb'].forEach(k => {
         document.getElementById('tab-' + k).style.display = k === tabKey ? 'block' : 'none';
       });
     }
@@ -6013,6 +6110,43 @@
       if (!btn) return;
       setActiveTab(btn.getAttribute('data-tab'));
     });
+
+    document.getElementById('tab-xb').addEventListener('click', e => {
+      const btn = e.target.closest('.copy-btn');
+      if (btn) copyFromBank(Number(btn.getAttribute('data-copy-id')), btn);
+      const open = e.target.closest('[data-open]');
+      if (open) openIssueDialog(state.tests.find(x => x.id === Number(open.getAttribute('data-open'))));
+      const quickBtn = e.target.closest('[data-xb-quick]');
+      if (quickBtn) {
+        xbView.quick = quickBtn.getAttribute('data-xb-quick');
+        xbTable(false);
+      }
+      if (e.target.closest('[data-xb-reset]')) {
+        Object.assign(xbView, { browser: 'ALL', status: 'ALL', pattern: 'ALL', quick: 'ALL', q: '' });
+        const brSel = document.querySelector('#tab-xb [data-browser]');
+        const stSel = document.querySelector('#tab-xb [data-status]');
+        const patSel = document.querySelector('#tab-xb [data-pattern]');
+        const qInp = document.querySelector('#tab-xb [data-search]');
+        if (brSel) brSel.value = 'ALL';
+        if (stSel) stSel.value = 'ALL';
+        if (patSel) patSel.value = 'ALL';
+        if (qInp) qInp.value = '';
+        xbTable(true);
+      }
+      if (e.target.closest('[data-csv]')) downloadText('cross-browser.csv', '\uFEFF' + xbCsv(), 'text/csv;charset=utf-8');
+    });
+
+    ['input', 'change'].forEach(type => document.getElementById('tab-xb').addEventListener(type, e => {
+      const el = e.target;
+      let rebuildHead = false;
+      if (el.hasAttribute('data-search')) xbView.q = el.value;
+      else if (el.hasAttribute('data-browser')) {
+        xbView.browser = el.value;
+        rebuildHead = true;
+      } else if (el.hasAttribute('data-pattern')) xbView.pattern = el.value;
+      else if (el.hasAttribute('data-status')) xbView.status = el.value;
+      xbTable(rebuildHead);
+    }));
 
     document.getElementById('filterBar').addEventListener('click', e => {
       const btn = e.target.closest('.f-btn');
