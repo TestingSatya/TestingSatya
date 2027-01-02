@@ -314,9 +314,88 @@
       gap: 10px;
       flex-wrap: wrap;
     }
-    .empty-cta #emptyUploadBtn,
+    .empty-cta #emptyUploadBtn {
+      display: inline-flex;
+    }
     .empty-cta #emptyAnalyseBtn {
       display: none;
+    }
+    .hero-steps {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      margin: 0 auto 22px;
+      max-width: 720px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .hero-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .hero-step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .triage-headline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .triage-headline.has-bug { border-left-color: var(--red); }
+    .triage-headline.has-warn { border-left-color: var(--amber); }
+    .triage-headline-text { color: var(--text); min-width: 0; }
+    .triage-headline-text strong { color: var(--text); }
+    .triage-headline-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .search-clear {
+      padding: 5px 8px;
+      min-width: 28px;
+      line-height: 1;
+      font-size: 14px;
+    }
+    .early-access-bar {
+      max-width: 1420px;
+      width: 100%;
+      margin: 0 auto 10px;
+      padding: 0 20px;
+    }
+    .early-access-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .early-access-inner strong { color: var(--text); }
+    @media (max-width: 520px) {
+      .early-access-bar { padding: 0 10px; }
     }
 
     /* Core Features Section (Compact) */
@@ -980,7 +1059,7 @@
       <div class="drop-box" id="htmlDropBox">
         <div>
           <label for="htmlFile">2. Optional: Playwright HTML Report</label>
-          <small id="htmlStatus">Select or drop playwright-report/index.html</small>
+          <small id="htmlStatus">Select or drop playwright-report/index.html or page HTML</small>
         </div>
         <input type="file" id="htmlFile" accept=".html,.htm,text/html" style="display:none">
         <button type="button" class="btn btn-sec btn-sm" id="uploadHtmlBtn">Upload HTML</button>
@@ -1000,11 +1079,16 @@
     <div class="empty" id="emptyState">
       <div class="empty-hero">
         <h2>Playwright Test Failure Intelligence</h2>
-        <p>Upload your Playwright JSON report and optional Playwright HTML report above, then click <strong>Analyze test results</strong>. Everything runs locally in your browser, no sign-up required and zero report data stored.</p>
+        <p>Find out <strong>why</strong> Playwright tests failed, recover broken locators, spot flaky retries, and copy Jira-ready bug reports in seconds — 100% locally in your browser with zero data stored.</p>
+        <div class="hero-steps" aria-label="How it works">
+          <span class="hero-step"><span class="hero-step-num">1</span>Upload Playwright JSON</span>
+          <span class="hero-step"><span class="hero-step-num">2</span>Get root causes &amp; locator fixes</span>
+          <span class="hero-step"><span class="hero-step-num">3</span>Copy bugs or manager summary</span>
+        </div>
         <div class="empty-cta">
-          <button type="button" class="btn btn-sec" id="emptyUploadBtn">Upload JSON</button>
+          <button type="button" class="btn btn-accent" id="emptyUploadBtn">Upload Playwright JSON</button>
           <button type="button" class="btn btn-accent" id="emptyAnalyseBtn" disabled title="Upload a Playwright JSON report first">Analyze test results</button>
-          <button type="button" class="btn btn-blue" id="emptySampleBtn">Try with Sample Report</button>
+          <button type="button" class="btn btn-blue" id="emptySampleBtn">Try Sample Report</button>
         </div>
       </div>
 
@@ -1102,6 +1186,7 @@
       </section>
     </div><div id="dashboard" style="display:none">
       <div class="run-meta" id="runMeta"></div>
+      <div class="triage-headline" id="triageHeadline" style="display:none" role="status" aria-live="polite"></div>
       <div class="kpi-grid" id="kpiGrid"></div>
       <div class="report-tabbar">
         <div class="tabs" id="tabs" role="tablist" aria-label="Report Views">
@@ -1153,6 +1238,7 @@
           <div class="filters" id="projFilterBar" aria-label="Filter by browser"></div>
           <div class="search-wrap">
             <input type="text" class="search" id="searchInput" aria-label="Search failures" placeholder="Search feature, file, or selector">
+            <button type="button" class="btn btn-sec btn-sm search-clear" id="searchClearBtn" aria-label="Clear search" title="Clear search" style="display:none">&times;</button>
             <button type="button" class="btn btn-sec btn-sm" id="searchBtn">Search</button>
           </div>
         </div>
@@ -1351,9 +1437,16 @@
     </div>
   </div>
 
+  <div class="early-access-bar">
+    <div class="early-access-inner">
+      <span><strong>TestingSatya Pro for CI (Coming Soon):</strong> Run this automatically inside GitHub Actions, Azure DevOps &amp; Jenkins — 100% inside your own network, with PR triage summaries &amp; Slack/Jira drafts.</span>
+      <a class="btn btn-sec btn-sm" href="https://www.linkedin.com/in/amol9patilap/" target="_blank" rel="noopener noreferrer">Request Early Access</a>
+    </div>
+  </div>
+
   <footer class="site-footer">
     <span><strong>TestingSatya</strong> &middot; Playwright Test Failure Intelligence Platform</span>
-    <span class="footer-copy">&copy; 2026 Amol Patil. All rights reserved.</span>
+    <span class="footer-copy">&copy; 2027 Amol Patil. All rights reserved.</span>
     <span class="footer-links">
       <a href="https://www.linkedin.com/in/amol9patilap/" target="_blank" rel="noopener noreferrer">Contact</a>
       <button type="button" class="footer-faq" id="faqBtn">FAQ</button>
@@ -1451,14 +1544,19 @@
     }
 
     function setJsonUploadDisabled(dis) {
-      document.getElementById('uploadJsonBtn').disabled = dis;
-      document.getElementById('emptyUploadBtn').disabled = dis;
-      document.getElementById('jsonDropBox').classList.toggle('locked', dis);
+      const btn = document.getElementById('uploadJsonBtn');
+      const ebtn = document.getElementById('emptyUploadBtn');
+      btn.disabled = false;
+      btn.textContent = dis ? 'Replace JSON' : 'Upload JSON';
+      ebtn.disabled = false;
+      document.getElementById('jsonDropBox').classList.remove('locked');
     }
 
     function setHtmlUploadDisabled(dis) {
-      document.getElementById('uploadHtmlBtn').disabled = dis;
-      document.getElementById('htmlDropBox').classList.toggle('locked', dis);
+      const btn = document.getElementById('uploadHtmlBtn');
+      btn.disabled = false;
+      btn.textContent = dis ? 'Replace HTML' : 'Upload HTML';
+      document.getElementById('htmlDropBox').classList.remove('locked');
     }
 
     function updateClearBtn() {
@@ -3357,7 +3455,11 @@
       document.getElementById('tagSearchInput').value = '';
       renderTagPicker();
       document.getElementById('jsonStatus').textContent = 'Select or drop testingsatya-report.json';
-      document.getElementById('htmlStatus').textContent = 'Select or drop report or page HTML';
+      document.getElementById('htmlStatus').textContent = 'Select or drop playwright-report/index.html or page HTML';
+      const thEl = document.getElementById('triageHeadline');
+      if (thEl) { thEl.style.display = 'none'; thEl.innerHTML = ''; }
+      const scBtn = document.getElementById('searchClearBtn');
+      if (scBtn) scBtn.style.display = 'none';
       document.getElementById('dashboard').style.display = 'none';
       document.getElementById('emptyState').style.display = 'block';
       document.querySelectorAll('#filterBar .f-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-filter') === 'ALL'));
@@ -3949,6 +4051,7 @@
       copyBank = [];
       renderTagPicker();
       renderRunMeta();
+      renderTriageHeadline();
       renderKpis();
       renderFilterBar();
       renderEng();
@@ -3956,6 +4059,40 @@
       renderMgr();
       renderArch();
       renderCrossBrowser();
+    }
+
+    function renderTriageHeadline() {
+      const el = document.getElementById('triageHeadline');
+      if (!el) return;
+      const scoped = getTagFilteredIssues();
+      const active = uniqueIssues(scoped.filter(x => !x.isKnown && !x.isFlaky));
+      const bugs = bugCauses(scoped.filter(x => isDraftEligible(x))).length;
+      const auto = active.filter(x => (x.cls ? x.cls.verdictType : 'unknown') === 'auto').length;
+      const env = active.filter(x => (x.cls ? x.cls.verdictType : 'unknown') === 'env').length;
+      const flaky = getTagFilteredFlaky().length;
+      const failedRuns = getTagFilteredTests().filter(x => x.isFailed).length;
+      if (!active.length && !flaky) {
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }
+      el.className = 'triage-headline' + (bugs > 0 ? ' has-bug' : (active.length || flaky ? ' has-warn' : ''));
+      el.style.display = 'flex';
+      const parts = [];
+      if (bugs) parts.push('<strong>' + escHtml(bugs) + '</strong> suspected bug' + (bugs === 1 ? '' : 's'));
+      if (auto) parts.push('<strong>' + escHtml(auto) + '</strong> automation/locator fix' + (auto === 1 ? '' : 'es'));
+      if (env) parts.push('<strong>' + escHtml(env) + '</strong> network/env issue' + (env === 1 ? '' : 's'));
+      if (flaky) parts.push('<strong>' + escHtml(flaky) + '</strong> flaky test' + (flaky === 1 ? '' : 's'));
+      const prefix = failedRuns
+        ? '<strong>' + escHtml(failedRuns) + ' failed run' + (failedRuns === 1 ? '' : 's') + '</strong> &rarr; '
+        : '<strong>0 failed runs</strong> &rarr; ';
+      const btns = [];
+      if (bugs) btns.push('<button type="button" class="btn btn-accent btn-sm" data-hl-action="qa">Review Bug Reports (' + escHtml(bugs) + ')</button>');
+      if (auto) btns.push('<button type="button" class="btn btn-sec btn-sm" data-hl-action="auto">Fix Automation (' + escHtml(auto) + ')</button>');
+      if (state.projects.length > 1 && active.length) btns.push('<button type="button" class="btn btn-sec btn-sm" data-hl-action="xb">Compare Browsers</button>');
+      el.innerHTML =
+        '<div class="triage-headline-text">' + prefix + (parts.length ? parts.join(' &middot; ') : escHtml(active.length) + ' item(s) to triage') + '</div>' +
+        (btns.length ? '<div class="triage-headline-actions">' + btns.join('') + '</div>' : '');
     }
 
     function renderRunMeta() {
@@ -4221,7 +4358,9 @@
             : (state.kpiCard === 'FLAKY' ? 'No flaky tests detected in this report.'
               : (state.kpiCard === 'KNOWN' ? 'No known / expected failures in this report.'
                 : (state.kpiCard === 'SKIPPED' ? 'No skipped tests in this report.' : 'No failures match this filter.'))));
-        listEl.innerHTML = '<div class="note">' + escHtml(emptyMsg) + '</div>';
+        const hasActiveFilters = state.filter !== 'ALL' || state.projFilter !== 'ALL' || !!state.search.trim() || state.kpiCard !== null || (state.selectedTags && state.selectedTags.size > 0);
+        const resetHtml = hasActiveFilters ? '<div style="margin-top:8px;"><button type="button" class="btn btn-sec btn-sm reset-all-filters">Reset all filters</button></div>' : '';
+        listEl.innerHTML = '<div class="note">' + escHtml(emptyMsg) + resetHtml + '</div>';
         inspEl.innerHTML = '<div class="note">' + escHtml(emptyMsg) + '</div>';
         return;
       }
@@ -4637,10 +4776,9 @@
       el.querySelectorAll('.qa-remove').forEach(b => b.addEventListener('click', () => {
         const x = state.issues[Number(b.getAttribute('data-i'))];
         toggleBug(x);
-        const open = document.querySelector('#inspector .tc-name');
-        const cur = open && state.issues.find(i => i.title === open.textContent);
+        const cur = state.selectedId != null ? state.issues.find(i => i.id === state.selectedId) : null;
         if (cur) renderInspector(cur);
-        renderQa(); renderMgr(); renderArch();
+        renderQa(); renderMgr(); renderArch(); renderTriageHeadline();
       }));
       el.querySelectorAll('.qa-copy').forEach(b => b.addEventListener('click', () => copyFromBank(Number(b.getAttribute('data-copy-id')), b)));
     }    function wireQaChk() {
@@ -5005,7 +5143,7 @@
         ? reportFlaky.map(f => '<div class="note" style="margin-bottom:8px;"><strong>' + escHtml(f.title) + '</strong> (' + escHtml(f.project) + ') &mdash; ' + escHtml(toFiniteNum(f.attemptCount, 1)) + ' attempts, retry cost ' + escHtml(fmtMs(f.retryWaste)) + '<br>' + escHtml(f.signature) + '</div>').join('')
         : '<div class="note">No flaky retries detected.</div>';
 
-      const sumCard = '<div class="card mgr-sum-card"><div class="mgr-sum-head"><h4>Manager Summary</h4><div class="mgr-sum-actions"><button type="button" class="btn btn-accent btn-sm" id="mgrEmailBtn" title="Copy formatted summary for email">Email Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrCopyBtn" title="Copy plain-text summary for chat or notes">Copy Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrCsvBtn">Export CSV</button></div></div><div class="mgr-sum-body">' + sum.bodyHtml + '</div></div>';
+      const sumCard = '<div class="card mgr-sum-card"><div class="mgr-sum-head"><h4>Manager Summary</h4><div class="mgr-sum-actions"><button type="button" class="btn btn-accent btn-sm" id="mgrEmailBtn" title="Copy formatted summary for email">Email Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrCopyBtn" title="Copy plain-text summary for chat or notes">Copy Summary</button><button type="button" class="btn btn-sec btn-sm" id="mgrMdBtn" title="Download Markdown summary for GitHub PR, Confluence, or Notion">Export Markdown</button><button type="button" class="btn btn-sec btn-sm" id="mgrCsvBtn">Export CSV</button></div></div><div class="mgr-sum-body">' + sum.bodyHtml + '</div></div>';
       el.innerHTML = sumCard + '<div class="grid-cards"><div class="card"><h4>Failure Breakdown</h4>' + catBars + '</div><div class="card"><h4>Recurring Issues</h4>' + grpHtml + '</div><div class="card"><h4>Flaky Tests</h4>' + flakyHtml + '</div></div>';
 
       el.querySelectorAll('.rc-test').forEach(b => b.addEventListener('click', () => {
@@ -5014,20 +5152,53 @@
         openIssueDialog(found);
       }));
       const copyRich = (btn, plain, html) => {
-        const put = e => {
-          e.preventDefault();
-          e.clipboardData.setData('text/plain', plain);
-          if (html) e.clipboardData.setData('text/html', html);
-        };
         const label = btn.textContent;
-        document.addEventListener('copy', put);
-        const ok = document.execCommand('copy');
-        document.removeEventListener('copy', put);
-        btn.textContent = ok ? 'Copied' : 'Copy failed';
-        setTimeout(() => { btn.textContent = label; }, 1500);
+        const done = ok => {
+          btn.textContent = ok ? 'Copied' : 'Copy failed';
+          setTimeout(() => { btn.textContent = label; }, 1500);
+        };
+        const legacyCopy = () => {
+          const put = e => {
+            e.preventDefault();
+            e.clipboardData.setData('text/plain', plain);
+            if (html) e.clipboardData.setData('text/html', html);
+          };
+          document.addEventListener('copy', put);
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) {}
+          document.removeEventListener('copy', put);
+          done(ok);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.write === 'function' && typeof ClipboardItem !== 'undefined' && html) {
+          const item = new ClipboardItem({
+            'text/plain': new Blob([plain], { type: 'text/plain' }),
+            'text/html': new Blob([html], { type: 'text/html' })
+          });
+          navigator.clipboard.write([item]).then(() => done(true), legacyCopy);
+        } else {
+          legacyCopy();
+        }
       };
       document.getElementById('mgrEmailBtn').addEventListener('click', function () { copyRich(this, sum.plainText, sum.emailHtml); });
       document.getElementById('mgrCopyBtn').addEventListener('click', function () { copyTextValue(sum.summaryPlain, this); });
+      document.getElementById('mgrMdBtn').addEventListener('click', () => {
+        const mdLines = [
+          '# TestingSatya Report Summary',
+          '',
+          sum.summaryPlain || sum.plainText || '',
+          '',
+          '## Failure Breakdown',
+          ''
+        ];
+        const catKeys = Object.keys(cats);
+        if (catKeys.length) catKeys.forEach(k => mdLines.push('- **' + k + ':** ' + toFiniteNum(cats[k], 0)));
+        else mdLines.push('- No failures recorded.');
+        if (reportFlaky.length) {
+          mdLines.push('', '## Flaky Tests (' + reportFlaky.length + ')', '');
+          reportFlaky.forEach(f => mdLines.push('- `' + maskSecrets(f.title) + '` (' + maskSecrets(f.project) + ', ' + toFiniteNum(f.attemptCount, 1) + ' attempts)'));
+        }
+        downloadText('testingsatya-summary.md', mdLines.join('\n'), 'text/markdown;charset=utf-8');
+      });
       document.getElementById('mgrCsvBtn').addEventListener('click', () => {
         const cell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(t)) t = SQ + t; return DQ + t.split(DQ).join(DQ + DQ) + DQ; };
         const rows = ['Title,Browser,File,Category,Conclusion,RaiseBug,DurationMs,Attempts'];
@@ -5975,7 +6146,7 @@
     }
 
     function readJsonFile(f) {
-      if (!f || (state.rawJson && !state.isSample)) return;
+      if (!f) return;
       hideNotice();
       const wasSample = state.isSample;
       const r = new FileReader();
@@ -5986,21 +6157,23 @@
           state.htmlName = '';
           state.sources = null;
           document.getElementById('htmlFile').value = '';
-          document.getElementById('htmlStatus').textContent = 'Select or drop report or page HTML';
+          document.getElementById('htmlStatus').textContent = 'Select or drop playwright-report/index.html or page HTML';
+          setHtmlUploadDisabled(false);
         }
         state.isSample = false;
         state.rawJson = ev.target.result;
         state.rawJsonName = f.name;
+        document.getElementById('jsonFile').value = '';
         setJsonUploadDisabled(true);
         updateClearBtn();
         document.getElementById('jsonStatus').textContent = 'Ready: ' + f.name + ' (click Analyze test results)';
-        showNotice('Uploaded ' + f.name + '. Now Click on Analyze test results to inspect.', 'info');
+        showNotice('Loaded ' + f.name + '. Click Analyze test results to inspect.', 'info');
       };
       r.readAsText(f);
     }
 
     function readHtmlFile(f) {
-      if (!f || (state.pageHtml && !state.isSample)) return;
+      if (!f) return;
       const r = new FileReader();
       r.onload = ev => {
         if (state.isSample) {
@@ -6012,12 +6185,14 @@
           state.flaky = [];
           document.getElementById('jsonFile').value = '';
           document.getElementById('jsonStatus').textContent = 'Select or drop testingsatya-report.json';
+          setJsonUploadDisabled(false);
           document.getElementById('dashboard').style.display = 'none';
           document.getElementById('emptyState').style.display = 'block';
         }
         state.htmlText = ev.target.result;
         state.pageHtml = isPlaywrightReport(state.htmlText) ? '' : state.htmlText;
         state.htmlName = f.name;
+        document.getElementById('htmlFile').value = '';
         const loaded = state;
         readReportSources(loaded.htmlText).then(src => {
           loaded.sources = src;
@@ -6031,7 +6206,7 @@
           reclassifyAll();
           render();
         }
-        showNotice('Uploaded ' + f.name + '. ' + (loaded.issues.length ? 'Results updated with the HTML report.' : loaded.rawJson ? 'Now Click on Analyze test results to inspect.' : 'Now upload the JSON report to analyze.'), 'info');
+        showNotice('Loaded ' + f.name + '. ' + (loaded.issues.length ? 'Results updated with the HTML report.' : loaded.rawJson ? 'Click Analyze test results to inspect.' : 'Now upload the JSON report to analyze.'), 'info');
       };
       r.readAsText(f);
     }
@@ -6068,7 +6243,7 @@
     }
 
     try {
-      if ((localStorage.getItem('testingsatya_theme') || localStorage.getItem('ghanta_theme')) === 'light') applyTheme('light');
+      if (localStorage.getItem('testingsatya_theme') === 'light') applyTheme('light');
     } catch (e) {}
 
     document.getElementById('themeBtn').addEventListener('click', () => applyTheme(document.body.classList.contains('light') ? 'dark' : 'light'));
@@ -6159,8 +6334,8 @@
     });
     document.getElementById('noticeClose').addEventListener('click', hideNotice);
 
-    wireDrop('jsonDropBox', readJsonFile, () => !!state.rawJson && !state.isSample);
-    wireDrop('htmlDropBox', readHtmlFile, () => !!state.htmlText && !state.isSample);
+    wireDrop('jsonDropBox', readJsonFile);
+    wireDrop('htmlDropBox', readHtmlFile);
 
     document.getElementById('tagPickerToggle').addEventListener('click', () => {
       state.tagMenuOpen = true;
@@ -6213,14 +6388,16 @@
       }
     });
 
-    document.getElementById('uploadJsonBtn').addEventListener('click', () => { if (!state.rawJson || state.isSample) document.getElementById('jsonFile').click(); });
-    document.getElementById('emptyUploadBtn').addEventListener('click', () => { if (!state.rawJson || state.isSample) document.getElementById('jsonFile').click(); });
-    document.getElementById('uploadHtmlBtn').addEventListener('click', () => { if (!state.htmlText || state.isSample) document.getElementById('htmlFile').click(); });
+    document.getElementById('uploadJsonBtn').addEventListener('click', () => document.getElementById('jsonFile').click());
+    document.getElementById('emptyUploadBtn').addEventListener('click', () => document.getElementById('jsonFile').click());
+    document.getElementById('uploadHtmlBtn').addEventListener('click', () => document.getElementById('htmlFile').click());
     document.getElementById('jsonFile').addEventListener('change', e => readJsonFile(e.target.files[0]));
     document.getElementById('htmlFile').addEventListener('change', e => readHtmlFile(e.target.files[0]));
     document.getElementById('analyseBtn').addEventListener('click', runAnalysis);
     document.getElementById('emptyAnalyseBtn').addEventListener('click', runAnalysis);
+    let sampleOpener = null;
     function openSamplePicker() {
+      sampleOpener = document.activeElement;
       const m = document.getElementById('sampleModal');
       if (!m) { loadSample('bdd'); return; }
       m.classList.add('open');
@@ -6230,6 +6407,8 @@
       const m = document.getElementById('sampleModal');
       if (!m || !m.classList.contains('open')) return;
       m.classList.remove('open');
+      if (sampleOpener && typeof sampleOpener.focus === 'function') sampleOpener.focus();
+      sampleOpener = null;
     }
 
     document.getElementById('sampleCloseBtn').addEventListener('click', closeSamplePicker);
@@ -6271,11 +6450,19 @@
     });
 
 
+    const syncSearchClear = () => {
+      const btn = document.getElementById('searchClearBtn');
+      const inp = document.getElementById('searchInput');
+      if (btn && inp) btn.style.display = inp.value ? 'inline-flex' : 'none';
+    };
+
     document.getElementById('searchInput').addEventListener('input', e => {
       state.kpiCard = null;
       state.totalExpandedId = null;
       state.search = e.target.value;
+      syncSearchClear();
       renderKpis();
+      renderFilterBar();
       renderEng();
     });
 
@@ -6284,17 +6471,51 @@
         state.kpiCard = null;
         state.totalExpandedId = null;
         state.search = e.target.value;
+        syncSearchClear();
         renderKpis();
+        renderFilterBar();
         renderEng();
       }
+    });
+
+    document.getElementById('searchClearBtn').addEventListener('click', () => {
+      const inp = document.getElementById('searchInput');
+      inp.value = '';
+      state.search = '';
+      state.kpiCard = null;
+      state.totalExpandedId = null;
+      syncSearchClear();
+      renderKpis();
+      renderFilterBar();
+      renderEng();
+      inp.focus();
     });
 
     document.getElementById('searchBtn').addEventListener('click', () => {
       state.kpiCard = null;
       state.totalExpandedId = null;
       state.search = document.getElementById('searchInput').value;
+      syncSearchClear();
       renderKpis();
+      renderFilterBar();
       renderEng();
+    });
+
+    document.getElementById('triageHeadline').addEventListener('click', e => {
+      const btn = e.target.closest('[data-hl-action]');
+      if (!btn) return;
+      const act = btn.getAttribute('data-hl-action');
+      if (act === 'qa') setActiveTab('qa');
+      else if (act === 'xb') setActiveTab('xb');
+      else if (act === 'auto') {
+        state.kpiCard = null;
+        state.totalExpandedId = null;
+        state.filter = 'auto';
+        setActiveTab('eng');
+        renderKpis();
+        renderFilterBar();
+        renderEng();
+      }
     });
 
     function selectListItem(card) {
@@ -6326,6 +6547,22 @@
     });
 
     document.getElementById('failureList').addEventListener('click', e => {
+      if (e.target.closest('.reset-all-filters')) {
+        state.kpiCard = null;
+        state.totalExpandedId = null;
+        state.filter = 'ALL';
+        state.projFilter = 'ALL';
+        state.search = '';
+        state.selectedTags = new Set();
+        document.getElementById('searchInput').value = '';
+        syncSearchClear();
+        renderTagPicker();
+        renderKpis();
+        renderFilterBar();
+        renderTriageHeadline();
+        renderEng();
+        return;
+      }
       const card = e.target.closest('.item-card');
       selectListItem(card);
       if (card && window.innerWidth <= 980) document.getElementById('inspector').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -6445,6 +6682,7 @@
       trapModalFocus(e, 'faqModal');
       trapModalFocus(e, 'fixtureModal');
       trapModalFocus(e, 'howtoModal');
+      trapModalFocus(e, 'sampleModal');
 
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -6471,6 +6709,8 @@
         state.totalExpandedId = null;
         state.selectedAttempt = list[next].defaultAttempt || 0;
         renderEng();
+        const activeCard = document.querySelector('#failureList .item-card.selected');
+        if (activeCard && typeof activeCard.scrollIntoView === 'function') activeCard.scrollIntoView({ block: 'nearest' });
       }
     });
   </script>
