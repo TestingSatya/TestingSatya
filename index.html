@@ -562,7 +562,7 @@
     }
     .f-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); font-weight: 700; }
     /* Global tag selector: anchored overlay. Opening it never changes toolbar/page layout. */
-    .global-filter-wrap { position: relative; z-index: 30; flex: 0 1 360px; width: 360px; max-width: 100%; min-width: 0; margin: 0 0 0 auto; }
+    .global-filter-wrap { position: relative; z-index: 30; flex: 0 1 280px; width: 280px; max-width: 100%; min-width: 0; margin: 0 0 0 auto; }
     .tag-picker-toggle, .tag-picker-search-box { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0; min-height: 38px; justify-content: space-between; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 8px; padding: 8px 11px; cursor: pointer; font: inherit; text-align: left; }
     .tag-picker-toggle:hover, .tag-picker-toggle[aria-expanded="true"], .tag-picker-search-box:focus-within { border-color: var(--accent); }
     .tag-picker-toggle[hidden], .tag-picker-search-box[hidden] { display: none !important; }
@@ -761,8 +761,10 @@
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 15px; min-width: 0; }
     .card h4 { font-size: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
     .bar-row { margin-bottom: 10px; }
-    .bar-lbl { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 4px; flex-wrap: wrap; }
-    .bar-track { height: 8px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
+      .bar-lbl { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; margin-bottom: 4px; flex-wrap: nowrap; }
+      .bar-lbl > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+      .bar-lbl > span:last-child, .bar-lbl > strong:last-child { flex-shrink: 0; white-space: nowrap; }
+      .bar-track { height: 8px; background: var(--surface2); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
     .note {
       font-size: 12px;
@@ -1662,6 +1664,7 @@
       s = s.replace(new RegExp('((?:set-)?cookie[ ]*:[ ]*)[^' + NL + ']+', 'gi'), '$1***');
       s = s.replace(/eyJ[A-Za-z0-9_-]{6,}[.][A-Za-z0-9_-]{6,}[.][A-Za-z0-9_-]{6,}/g, '***');
       s = s.replace(/(?:ghp_|gho_|ghs_|github_pat_|sk_live_|sk_test_|pk_live_|pk_test_|xoxb-|xoxp-|AKIA|AIza)[A-Za-z0-9_-]{8,}/g, '***');
+      s = s.replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]*PRIVATE KEY-----/g, '***PRIVATE KEY REDACTED***');
       s = s.replace(/sk-[A-Za-z0-9_-]{16,}/g, '***');
       return s;
     }
@@ -3618,11 +3621,17 @@
 
       return Array.from(byHits.values()).map(g => {
         const topStep = Object.keys(g.stepCounts).sort((a, b) => g.stepCounts[b] - g.stepCounts[a])[0] || '';
-        const title = topStep
+        const baseTitle = topStep
           || (g.type === 'Navigation target' ? 'Page failed to open: ' + g.value
             : g.type === 'Authentication' ? 'Sign-in / access failed across tests'
             : g.type === 'Locator' ? 'Same element could not be found'
             : g.value);
+        const dupCount = Array.from(byHits.values()).filter(o => {
+          const ot = Object.keys(o.stepCounts).sort((a, b) => o.stepCounts[b] - o.stepCounts[a])[0] || '';
+          const ob = ot || (o.type === 'Navigation target' ? 'Page failed to open: ' + o.value : o.type === 'Authentication' ? 'Sign-in / access failed across tests' : o.type === 'Locator' ? 'Same element could not be found' : o.value);
+          return ob === baseTitle;
+        }).length;
+        const title = dupCount > 1 && g.type ? baseTitle + ' (' + g.type + ')' : baseTitle;
         return {
           type: g.type,
           title: title,
@@ -3761,17 +3770,17 @@
       const statusKeys = Object.keys(XB_LABEL);
       const rowTotal = b => d.rows.length - count(b, 'notrun');
       const stats = d.browsers.map(b => {
-        const done = count(b, 'passed') + count(b, 'failed') + count(b, 'flaky');
+        const done = count(b, 'passed') + count(b, 'failed') + count(b, 'flaky') + count(b, 'known');
         const only = d.rows.filter(r => /^Browser-/.test(r.pattern) && r.st[b] === 'failed').length;
-        return '<tr><td>' + escHtml(b) + '</td><td><strong>' + rowTotal(b) + '</strong></td>' + statusKeys.map(s => '<td>' + count(b, s) + '</td>').join('') + '<td>' + only + '</td><td>' + (done ? Math.round(count(b, 'passed') * 100 / done) + '%' : 'N/A') + '</td></tr>';
+        return '<tr><td>' + escHtml(b) + '</td><td><strong>' + rowTotal(b) + '</strong></td>' + statusKeys.map(s => '<td>' + count(b, s) + '</td>').join('') + '<td>' + only + '</td><td>' + (done ? formatPercent(Math.round(count(b, 'passed') * 1000 / done) / 10) : 'N/A') + '</td></tr>';
       }).join('');
       const totRuns = d.browsers.reduce((n, b) => n + rowTotal(b), 0);
       const totByStatus = statusKeys.map(s => d.browsers.reduce((n, b) => n + count(b, s), 0));
-      const totDone = d.browsers.reduce((n, b) => n + count(b, 'passed') + count(b, 'failed') + count(b, 'flaky'), 0);
+      const totDone = d.browsers.reduce((n, b) => n + count(b, 'passed') + count(b, 'failed') + count(b, 'flaky') + count(b, 'known'), 0);
       const totPassed = d.browsers.reduce((n, b) => n + count(b, 'passed'), 0);
       const totOnly = d.browsers.reduce((n, b) => n + d.rows.filter(r => /^Browser-/.test(r.pattern) && r.st[b] === 'failed').length, 0);
       const totalRow = d.browsers.length > 1
-        ? '<tr style="border-top:2px solid var(--border);font-weight:700;"><td>All browsers</td><td>' + totRuns + '</td>' + totByStatus.map(n => '<td>' + n + '</td>').join('') + '<td>' + totOnly + '</td><td>' + (totDone ? Math.round(totPassed * 100 / totDone) + '%' : 'N/A') + '</td></tr>'
+        ? '<tr style="border-top:2px solid var(--border);font-weight:700;"><td>All browsers</td><td>' + totRuns + '</td>' + totByStatus.map(n => '<td>' + n + '</td>').join('') + '<td>' + totOnly + '</td><td>' + (totDone ? formatPercent(Math.round(totPassed * 1000 / totDone) / 10) : 'N/A') + '</td></tr>'
         : '';
       const failing = d.rows.filter(r => d.browsers.some(b => r.st[b] === 'failed' || r.st[b] === 'flaky'));
       const shared = d.rows.filter(r => r.pattern === 'Shared failure').length;
@@ -3913,6 +3922,7 @@
       state.totalExpandedId = null;
       renderTagPicker();
       renderKpis();
+      renderTriageHeadline();
       renderFilterBar();
       renderEng();
       renderQa();
@@ -4053,6 +4063,7 @@
       renderRunMeta();
       renderTriageHeadline();
       renderKpis();
+      renderTriageHeadline();
       renderFilterBar();
       renderEng();
       renderQa();
@@ -4147,7 +4158,9 @@
       const el = document.getElementById('filterBar');
       if (!el) return;
       renderProjFilters();
-      const scoped = uniqueIssues(inBrowser(getTagFilteredIssues().filter(x => !x.isKnown && !x.isFlaky)));
+      const q = (state.search || '').toLowerCase();
+      const searchMatch = it => !q || [it.title, it.file, it.errorMsg, it.selector].some(v => String(v || '').toLowerCase().indexOf(q) !== -1);
+      const scoped = uniqueIssues(inBrowser(getTagFilteredIssues().filter(x => !x.isKnown && !x.isFlaky))).filter(searchMatch);
       const defs = [
         ['ALL', 'All', scoped.length],
         ['auto', 'Fix Automation', scoped.filter(x => (x.cls ? x.cls.verdictType : 'unknown') === 'auto').length],
@@ -4207,8 +4220,11 @@
       if (it.apiCalls && it.apiCalls.length) return true;
       const cat = (it.cls && it.cls.category) || '';
       if (cat === 'API / Backend Defect' || cat === 'Server Error (5xx)') return true;
+      const tags = Array.isArray(it.tags) ? it.tags.map(t => String(t || '').toLowerCase().replace(/^@/, '')) : [];
+      if (tags.indexOf('api') !== -1 || tags.indexOf('graphql') !== -1) return true;
+      if (/(^|[\\/])api([\\/]|$)/i.test(String(it.file || ''))) return true;
       const blob = ((it.errorMsg || '') + ' ' + (it.steps || []).map(s => s.title).join(' ')).toLowerCase();
-      return /apirequestcontext|tobeok|\bexpected\s+http\s+\d{3}|\bhttp-status\b|\bapi\s+request\b/.test(blob);
+      return /apirequestcontext|tobeok|\bexpected\s+http\s+\d{3}|\bhttp-status\b|\bapi\s+request\b|\bgraphql\b/.test(blob);
     }
 
     function extractApiDetails(it, att) {
@@ -4235,7 +4251,7 @@
         urlDisplay = maskSecrets(lastCall.url);
         try {
           const u = new URL(lastCall.url);
-          endpointLabel = '<strong>' + escHtml(lastCall.method || 'GET') + '</strong> ' + escHtml(u.host + u.pathname);
+          endpointLabel = '<strong>' + escHtml(lastCall.method || 'GET') + '</strong> ' + escHtml(maskSecrets(u.host + u.pathname));
         } catch (e) {
           endpointLabel = '<strong>' + escHtml(lastCall.method || 'GET') + '</strong> ' + escHtml(urlDisplay);
         }
@@ -4412,7 +4428,29 @@
           pos += 46 + v.getUint16(pos + 28, true) + v.getUint16(pos + 30, true) + v.getUint16(pos + 32, true);
           if (uncompSize > 20 * 1024 * 1024 || totalOut + uncompSize > 50 * 1024 * 1024) continue;
           let data = b.subarray(from, from + size);
-          if (method === 8) data = new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+          if (method === 8) {
+            const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+            const reader = stream.getReader();
+            const chunks = [];
+            let entryBytes = 0;
+            let bombed = false;
+            while (true) {
+              const step = await reader.read();
+              if (step.done) break;
+              entryBytes += step.value.byteLength;
+              if (entryBytes > 20 * 1024 * 1024 || totalOut + entryBytes > 50 * 1024 * 1024) {
+                bombed = true;
+                try { await reader.cancel(); } catch (e) {}
+                break;
+              }
+              chunks.push(step.value);
+            }
+            if (bombed) break;
+            const merged = new Uint8Array(entryBytes);
+            let off = 0;
+            for (const c of chunks) { merged.set(c, off); off += c.byteLength; }
+            data = merged;
+          }
           totalOut += data.byteLength;
           if (totalOut > 50 * 1024 * 1024) break;
           const json = JSON.parse(new TextDecoder().decode(data));
@@ -6145,8 +6183,14 @@
       runAnalysis();
     }
 
+    const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
+
     function readJsonFile(f) {
       if (!f) return;
+      if (f.size > MAX_UPLOAD_BYTES) {
+        showNotice('File is too large (' + Math.round(f.size / (1024 * 1024)) + ' MB). Max supported size in-browser is 50 MB.', 'err');
+        return;
+      }
       hideNotice();
       const wasSample = state.isSample;
       const r = new FileReader();
@@ -6174,6 +6218,10 @@
 
     function readHtmlFile(f) {
       if (!f) return;
+      if (f.size > MAX_UPLOAD_BYTES) {
+        showNotice('HTML file is too large (' + Math.round(f.size / (1024 * 1024)) + ' MB). Max supported size in-browser is 50 MB.', 'err');
+        return;
+      }
       const r = new FileReader();
       r.onload = ev => {
         if (state.isSample) {
@@ -6462,6 +6510,7 @@
       state.search = e.target.value;
       syncSearchClear();
       renderKpis();
+      renderTriageHeadline();
       renderFilterBar();
       renderEng();
     });
@@ -6486,6 +6535,7 @@
       state.totalExpandedId = null;
       syncSearchClear();
       renderKpis();
+      renderTriageHeadline();
       renderFilterBar();
       renderEng();
       inp.focus();
@@ -6497,6 +6547,7 @@
       state.search = document.getElementById('searchInput').value;
       syncSearchClear();
       renderKpis();
+      renderTriageHeadline();
       renderFilterBar();
       renderEng();
     });
